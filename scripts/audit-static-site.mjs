@@ -196,7 +196,7 @@ const redirects = fs.readFileSync(path.join(outputRoot, "_redirects"), "utf8");
 if (!/^\/\s+\/en\s+302\s*$/m.test(redirects)) errors.push("Root locale redirect to /en is missing.");
 
 const headers = fs.readFileSync(path.join(outputRoot, "_headers"), "utf8");
-if (!headers.includes("/api/data/*") || !headers.includes("/api/karma") || !headers.includes("Content-Type: application/json")) {
+if (!headers.includes("/api/data/*") || !headers.includes("/api/topics/*") || !headers.includes("/api/karma") || !headers.includes("Content-Type: application/json")) {
   errors.push("Static API JSON response headers are missing.");
 }
 if (!headers.includes("/en/opengraph-image*") || !headers.includes("/en/twitter-image*")) {
@@ -244,6 +244,28 @@ for (const topic of ontology.domains.flatMap((domain) => domain.topics)) {
   const robotsMatch = html.match(/<meta name="robots" content="([^"]+)"/);
   const shouldIndex = hasCompleteEditorialReview(topic.topic_id);
   if (shouldIndex) reviewedTopics += 1;
+
+  const sourceTopicFile = path.join(repositoryRoot, "src", "data", "topics", `${topic.topic_id}.json`);
+  if (fs.existsSync(sourceTopicFile)) {
+    const apiPath = `/api/topics/${topic.topic_id}`;
+    const apiFile = fileForPath(apiPath);
+    if (!apiFile) {
+      errors.push(`Missing exported topic API entry: ${topic.topic_id}`);
+    } else {
+      try {
+        const apiRecord = JSON.parse(fs.readFileSync(apiFile, "utf8"));
+        if (apiRecord.topic?.id !== topic.topic_id || !apiRecord.content || typeof apiRecord.success !== "boolean") {
+          errors.push(`Invalid exported topic API entry: ${topic.topic_id}`);
+        }
+        const expectedStatus = hasCompleteEditorialReview(topic.topic_id) ? "reviewed" : "draft";
+        if (apiRecord.editorialStatus !== expectedStatus) {
+          errors.push(`Incorrect editorial status in topic API entry: ${topic.topic_id}`);
+        }
+      } catch {
+        errors.push(`Invalid exported topic API JSON: ${topic.topic_id}`);
+      }
+    }
+  }
 
   if (!html.includes(`<link rel="canonical" href="${topicUrl}"`)) {
     errors.push(`Incorrect or missing canonical URL for topic ${topic.topic_id}`);
