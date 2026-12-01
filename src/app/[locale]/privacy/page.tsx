@@ -12,6 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: S
   if (!routing.locales.includes(locale)) return {};
   return {
     title: getMessages(locale).Privacy.title,
+    alternates: { canonical: `/${locale}/privacy` },
     robots: { index: true, follow: true },
   };
 }
@@ -20,7 +21,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   if (!routing.locales.includes(locale)) notFound();
   const copy = getMessages(locale).Privacy;
-  const sections = [
+  const sections: [string, string][] = [
     [copy.signinTitle, copy.signin],
     [copy.readingTitle, copy.reading],
     [copy.notesTitle, copy.notes],
@@ -29,6 +30,12 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
     [copy.staffTitle, copy.staff],
     [copy.googleTitle, copy.google],
   ];
+  if (locale === "en") {
+    sections.push([
+      "Mobile app",
+      "The Learn About Jainism mobile app stores saved topics, reading progress, and cached article copies on your device. This information is not synced to a reader account. When you open or refresh an article, the app sends a request to learnaboutjainism.com; our hosting provider may process ordinary technical request information to deliver, secure, and troubleshoot the content. The app does not include advertising or analytics and does not request access to your location, camera, microphone, contacts, or notifications.",
+    ]);
+  }
 
   return (
     <main className="editorial-page" id="main-content">

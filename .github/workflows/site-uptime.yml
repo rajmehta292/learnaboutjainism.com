@@ -27,7 +27,8 @@ jobs:
             https://learnaboutjainism.com/robots.txt \
             https://learnaboutjainism.com/sitemap.xml \
             https://learnaboutjainism.com/api/karma \
-            https://learnaboutjainism.com/api/data/ontology
+            https://learnaboutjainism.com/api/data/ontology \
+            https://learnaboutjainism.com/api/topics/D01.T001
           do
             curl --fail --silent --show-error --retry 3 --retry-delay 5 --output /dev/null "$url"
             echo "OK $url"

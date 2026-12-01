@@ -2,6 +2,9 @@
   "name": "learn-about-jainism-app",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
   "engines": {
     "node": ">=20.9.0"
   },
@@ -10,7 +13,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint src functions scripts",
+    "mobile:start": "npm run start --workspace=mobile",
+    "mobile:ios": "npm run ios --workspace=mobile",
+    "mobile:android": "npm run android --workspace=mobile",
+    "mobile:lint": "npm run lint --workspace=mobile",
+    "mobile:typecheck": "npm run typecheck --workspace=mobile",
+    "mobile:assets": "npm run assets:generate --workspace=mobile",
+    "mobile:build:ios": "npm run build:ios --workspace=mobile",
+    "mobile:build:android": "npm run build:android --workspace=mobile",
+    "mobile:submit:ios": "npm run submit:ios --workspace=mobile",
+    "mobile:submit:android": "npm run submit:android --workspace=mobile",
     "content:audit": "node scripts/audit-content.mjs",
     "content:voice-audit": "node scripts/audit-content.mjs --voice-csv docs/content-voice-review-queue.csv",
     "site:audit": "node scripts/audit-static-site.mjs"
@@ -18,8 +31,8 @@
   "dependencies": {
     "next": "^16.4.6",
     "next-intl": "^4.13.3",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -34,6 +47,7 @@
   "overrides": {
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.8"
-    }
+    },
+    "cross-spawn": "7.1.2"
   }
 }

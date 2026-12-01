@@ -28,6 +28,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Lint mobile app
+        run: npm run mobile:lint
+
+      - name: Typecheck mobile app
+        run: npm run mobile:typecheck
+
       - name: Audit content structure
         run: npm run content:audit
 

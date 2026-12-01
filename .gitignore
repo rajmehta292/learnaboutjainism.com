@@ -25,6 +25,12 @@
 # misc
 .DS_Store
 *.pem
+*.p12
+*.pfx
+*.key
+*.csr
+*.cer
+*.mobileprovision
 
 # debug
 npm-debug.log*
@@ -43,3 +49,17 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# User-owned notes; keep them out of Git and remote build archives.
+/jainism-study-notes.md
+
+# Expo mobile workspace
+**/.expo/
+apps/mobile/ios/
+apps/mobile/android/
+apps/mobile/credentials.json
+apps/mobile/*.jks
+apps/mobile/*.keystore
+apps/mobile/*.p8
+apps/mobile/GoogleService-Info.plist
+apps/mobile/google-services.json

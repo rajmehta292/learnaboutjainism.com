@@ -1,0 +1,66 @@
+# Start here: project map
+
+This guide is for someone who is new to programming or joining the project for the first time.
+
+## What is being built?
+
+Learn About Jainism is one project with two kinds of app:
+
+- The **website** is a Next.js static site hosted on Cloudflare Pages.
+- The **mobile app** is one Expo / React Native project that produces separate iOS and Android builds.
+
+The iOS and Android apps share their screens, article catalog, and local reading-list code. They are not separate codebases. Expo generates the native iOS and Android build projects when it needs them; those generated folders are not kept in Git.
+
+## Read in this order
+
+1. [The root README](../README.md) explains how to run the website and lists the main folders.
+2. [The mobile app guide](../apps/mobile/README.md) explains the phone app and its local data.
+3. [The mobile release checklist](MOBILE_STORE_RELEASE.md) explains signing and store submission in plain language.
+4. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains an accurate first draft of the app descriptions.
+5. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content.
+6. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
+
+## Folder map
+
+| Folder or file | What it contains | When you would work there |
+| --- | --- | --- |
+| `src/app` | Website pages and static public API routes | Changing the website or the JSON article endpoint used by the phone app |
+| `src/components` | Reusable website building blocks | Updating website menus, article tools, and search controls |
+| `src/data` | Topic catalog, article drafts, and study datasets | Editing library content or the topic index |
+| `apps/mobile/src/app` | Phone app screens and navigation | Changing iPhone, Android, or app preview screens |
+| `apps/mobile/src/components` | Reusable mobile screen pieces | Updating repeated mobile rows, labels, and page layout |
+| `apps/mobile/src/lib` | Mobile theme, local reading state, and website API access | Changing colors, saved topics, offline article cache, or data loading |
+| `apps/mobile/assets` | App icon sources and generated image files | Updating the app icon or splash screen |
+| `functions` | Cloudflare Pages Functions | Changing website sign-in, account data, feedback, or editorial workflow APIs |
+| `functions/migrations` | SQL migrations for Cloudflare D1 | Changing the website's database tables |
+| `public` | Files copied directly into the live website | Adding website icons, redirects, headers, or static files |
+| `messages` | Website English, Hindi, and Gujarati text | Updating website labels and translated pages |
+| `docs` | Project guides, editorial standards, and release checklists | Learning how the project works or documenting a decision |
+| `scripts` | Content checks and build-support scripts | Maintaining project data or checking the static website export |
+| `.github/workflows` | Automated GitHub checks and site availability checks | Updating the actions that run after a pull request or deployment |
+
+The web app stays at the repository root because Cloudflare Pages already builds it from there. Keeping that location avoids breaking the live website while the mobile app is added beside it.
+
+## How the mobile app gets articles
+
+The topic index and reading paths come from `src/data/ontology.json` and `src/data/learningPaths.json`. The website exposes each indexed article at:
+
+```text
+https://learnaboutjainism.com/api/topics/D01.T001
+```
+
+The phone app reads article text from that public endpoint and stores opened articles on the device so previously opened pages remain available without a connection. It can also ask the existing Cloudflare function for a newer, reviewed edition of a topic.
+
+The website's Google sign-in uses secure website cookies. The mobile app does not reuse that login or connect to reader accounts. Saved topics and completed reading are stored locally on the phone.
+
+## Secrets and permissions
+
+The article API is public, so the mobile app does not need a private API key. The only app endpoint is an ordinary public website address. Platform signing credentials belong in Expo's protected credential storage; never put Apple `.p8` keys, Android keystores, Google service-account files, or passwords in Git.
+
+The app requests internet access to load articles. It does not ask for location, camera, microphone, contacts, or notification access. If a feature needs a new permission later, update the app configuration, privacy policy, store privacy answers, and this guide together.
+
+## Current publishing setup
+
+Account dashboards were checked on **December 1, 2026**. The Expo app project is linked to the `djmehta-team` team as `learn-about-jainism` (project ID `6cac843e-1ddb-410c-a75f-6338894613f1`), and an Android signing keystore is stored in Expo's credential vault. The Apple Developer Program membership is active but has no App Store Connect app record or signing credentials yet. Google Play Console is signed in to a personal developer account and has no app record yet. Its account creation date still needs to be checked because some personal accounts must complete a closed test before applying for public release.
+
+Do not assume a store review has passed just because a build uploads. Apple and Google each review their own listing and app binary.
