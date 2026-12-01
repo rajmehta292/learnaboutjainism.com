@@ -5,7 +5,7 @@ This checklist is written for a project owner who is new to app publishing. It c
 ## Before publishing
 
 - [ ] Read [the mobile app guide](../apps/mobile/README.md).
-- [ ] Deploy the website's `/api/topics/{topic_id}` static route to the Cloudflare Pages production branch and verify `https://learnaboutjainism.com/api/topics/D01.T001` returns JSON. The new route is in this working tree; the live URL still returns 404 until the website change reaches production. Pages builds from the GitHub `main` branch for production; other branches create previews.
+- [x] Deploy the website's `/api/topics/{topic_id}` static route to the Cloudflare Pages production branch and verify `https://learnaboutjainism.com/api/topics/D01.T001` returns JSON. Verified on December 1, 2026: the endpoint returned topic `D01.T001` with `success: true`. Pages builds from the GitHub `main` branch for production; other branches create previews.
 - [ ] Confirm the permanent app identifiers in `apps/mobile/app.json`: `com.learnaboutjainism.app` for both iOS and Android. Store identifiers are difficult or impossible to change after a record is created.
 - [ ] Use Expo account `djmehta-team` as the owner of the Expo project.
 - [ ] Confirm the listing name, support contact, privacy page, and public screenshots. The privacy policy URL is <https://learnaboutjainism.com/en/privacy>.
@@ -66,7 +66,7 @@ In everyday terms: **the app does use encryption while fetching web pages, but i
 
 This is an app-specific determination from the current source and dependencies, not a permanent approval for future versions. If the app adds encrypted local storage, a cryptography package, encrypted messaging, VPN features, or another encryption protocol, check the new build and answer again. Apple is explicit that the publisher is responsible for the declaration.
 
-Apple's App Store answer is separate from any U.S. government export reporting. BIS describes an annual self-classification report for certain products exported under the EAR's License Exception ENC 740.17(b)(1) when the exporter self-classifies them. The app currently does not provide cryptography as a product or self-classify such an item, so no separate BIS report is apparent from the facts reviewed; revisit this if the app's cryptographic behavior or distribution model changes. This distinction is included so the Apple setting is not mistaken for a blanket legal ruling.
+Apple's App Store answer is separate from U.S. export-control classification and reporting. BIS says an annual self-classification report applies to certain encryption items exported under License Exception ENC 740.17(b)(1) when the exporter self-classifies them. The Apple property-list setting does not determine whether a BIS filing is due. This project has not made a formal U.S. export classification or filed a BIS report. Keep the technical evidence with the release record, and get export-control advice if the app later adds its own cryptography or if you need a formal determination for international distribution.
 
 Official references:
 
@@ -75,6 +75,7 @@ Official references:
 - [Expo: iOS TestFlight and the exempt-encryption setting](https://docs.expo.dev/submit/testflight/)
 - [BIS: annual self-classification reports](https://www.bis.gov/learn-support/encryption-controls/annual-self-classification)
 - [BIS: License Exception ENC 740.17(b)(1)](https://www.bis.gov/learn-support/encryption-controls/license-exception-enc-740.17-b-1)
+- [BIS: mass-market encryption categories](https://www.bis.gov/learn-support/encryption-controls/mass-market)
 
 ## Google Play
 
@@ -93,6 +94,17 @@ The internal and closed testing tracks are not public distribution. Public avail
 
 The app stores reading-list IDs and cached articles on the device and does not synchronize them to a reader account. The app needs internet access to fetch articles. It does not ask for location, camera, microphone, contacts, or notification access and includes no advertising or analytics SDK.
 
+### Store privacy answers: what is known and what still needs checking
+
+Use this inventory before filling out App Store Connect's App Privacy or Google Play's Data safety form. These forms describe what the shipped app and its code actually do; the app owner is responsible for accurate answers.
+
+- **Saved topics, reading progress, and cached article text:** stored only on the phone. The app does not upload or sync them. Data that stays on-device is not “collected” under Apple's or Google's published definitions.
+- **Article requests:** the app sends HTTPS requests to `learnaboutjainism.com` for public article content. A network request necessarily exposes connection information such as an IP address to the hosting network. The Cloudflare Pages project has no Cloudflare Web Analytics tag configured, and the mobile app has no analytics SDK. That does not by itself establish how Cloudflare processes or retains ordinary network and security metadata.
+- **Before answering the forms:** check Cloudflare's current log, security, and retention settings and review the final dependency list. If a provider only uses request information transiently to serve the request, Apple's and Google's rules treat that differently from retaining it in accessible logs. Google also says ephemeral processing must be included in the form response even when it is not shown in the public Data safety section; transfers to a service provider acting on your instructions are not reported as “sharing.” Do not mark “no data collected” until this check is complete.
+- **Required links and forms:** Apple requires a public privacy-policy URL and privacy answers for the app. Google requires a Data safety form and privacy-policy link for apps on closed, open, or production tracks, even when the app collects no user data. An app released only on internal testing is exempt from Google's Data safety section.
+
+For this app, the privacy-policy page is <https://learnaboutjainism.com/en/privacy>. It explains on-device reading data and that the hosting provider may process ordinary technical request information. Revisit the policy and store answers if the app adds accounts, synchronization, analytics, advertising, or other data transfer.
+
 The app's privacy policy section is on the website's English privacy page. If the app later adds account login, analytics, ads, push alerts, or another data-sharing service, update the app, privacy page, App Privacy answers, Play Data safety form, and this checklist before releasing the change.
 
 ## Official publishing references
@@ -103,5 +115,8 @@ The app's privacy policy section is on the website's English privacy page. If th
 - [Submit apps to the stores](https://docs.expo.dev/deploy/submit-to-app-stores/)
 - [Expo environment variables](https://docs.expo.dev/eas/environment-variables/)
 - [Apple: app privacy details](https://developer.apple.com/app-store/app-privacy-details/)
+- [Apple: manage app privacy in App Store Connect](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)
 - [Apple: submit an app for review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)
 - [Google Play: testing requirement for personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Google Play: Data safety form requirements](https://support.google.com/googleplay/android-developer/answer/10787469)
+- [Cloudflare: GDPR and end-user request data](https://www.cloudflare.com/trust-hub/gdpr/)
