@@ -1,0 +1,49 @@
+import ontologyData from "../../../../src/data/ontology.json";
+import learningPathData from "../../../../src/data/learningPaths.json";
+
+type SourceTopic = { topic_id: string; title: string };
+type SourceDomain = { domain_id: string; domain: string; topics: SourceTopic[] };
+
+export type TopicSummary = {
+  id: string;
+  title: string;
+  domainId: string;
+  domainTitle: string;
+};
+
+export type StudyDomain = {
+  id: string;
+  title: string;
+  topics: TopicSummary[];
+};
+
+export type ReadingPath = {
+  id: string;
+  title: string;
+  description: string;
+  guiding_questions: string[];
+  topic_ids: string[];
+};
+
+const sourceDomains = (ontologyData as { domains: SourceDomain[] }).domains;
+
+export const studyDomains: StudyDomain[] = sourceDomains.map((domain) => ({
+  id: domain.domain_id,
+  title: domain.domain,
+  topics: domain.topics.map((topic) => ({
+    id: topic.topic_id,
+    title: topic.title,
+    domainId: domain.domain_id,
+    domainTitle: domain.domain,
+  })),
+}));
+
+export const topicList = studyDomains.flatMap((domain) => domain.topics);
+export const topicById = new Map(topicList.map((topic) => [topic.id, topic]));
+export const readingPaths = (learningPathData as { paths: ReadingPath[] }).paths;
+
+export function topicsForPath(path: ReadingPath) {
+  return path.topic_ids
+    .map((id) => topicById.get(id))
+    .filter((topic): topic is TopicSummary => Boolean(topic));
+}

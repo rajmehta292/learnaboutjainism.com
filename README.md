@@ -2,9 +2,11 @@
 
 A learning library for exploring Jain ideas, texts, communities, and practices. English remains the article language; Gujarati and Hindi reading views cover the main learning pages and clearly identify untranslated articles.
 
+New to the project? Start with [the beginner-friendly project map](docs/START_HERE.md), then use [the mobile app guide](apps/mobile/README.md) for iOS and Android.
+
 ## Editorial status
 
-The catalogue is broader than its reviewed content. At the current baseline, it contains 52 subject areas and 1,676 indexed topics. Existing topic summaries and other JSON datasets are drafts; the site marks them as such. No topic currently meets the project's complete review-record standard. See [the editorial playbook](docs/CONTENT_EDITORIAL_PLAYBOOK.md) for the workflow and [the current audit](docs/CURRENT_DESIGN_AND_VOICE_AUDIT.md) for known gaps.
+The catalogue is broader than its reviewed content. At the current baseline, it contains 50 subject areas and 1,401 indexed topics. Existing topic summaries and other JSON datasets are drafts; the site marks them as such. No topic currently meets the project's complete review-record standard. See [the editorial playbook](docs/CONTENT_EDITORIAL_PLAYBOOK.md) for the workflow and [the current audit](docs/CURRENT_DESIGN_AND_VOICE_AUDIT.md) for known gaps.
 
 ## Run locally
 
@@ -15,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000/en>, <http://localhost:3000/hi>, or <http://localhost:3000/gu>. The home page, reading paths, catalogue controls, editorial method, and practice overview have draft Gujarati and Hindi translations. The 1,676 topic articles remain in English; the language selector explains this and offers the English article. Gujarati and Hindi pages are marked `noindex` until fluent readers review the translations. The production root `/` redirects to `/en` through Cloudflare Pages configuration.
+Open <http://localhost:3000/en>, <http://localhost:3000/hi>, or <http://localhost:3000/gu>. The home page, reading paths, catalogue controls, editorial method, and practice overview have draft Gujarati and Hindi translations. The 1,401 indexed topic articles remain in English; the language selector explains this and offers the English article. Gujarati and Hindi pages are marked `noindex` until fluent readers review the translations. The production root `/` redirects to `/en` through Cloudflare Pages configuration.
 
 ## Project commands
 
@@ -28,6 +30,10 @@ npm run content:audit -- --csv docs/content-review-queue.csv --datasets-csv docs
 npm run content:voice-audit # phrase-pattern queue for human editing
 npm run build               # production build
 npm start                    # serve a production build
+npm run mobile:start         # start the Expo app for iOS, Android, or web preview
+npm run mobile:assets        # regenerate the app icon and splash PNGs from the SVG sources
+npm run mobile:build:ios     # create an iOS store build with Expo Build
+npm run mobile:build:android # create an Android store build with Expo Build
 ```
 
 The automated audits check structure and flag potential review priorities. Voice-pattern matches point editors to generic contrasts, superlatives, and other phrases that may sound formulaic. They do not establish AI authorship, check facts, or replace qualified human review. Do not mark a page reviewed just to clear a check.
@@ -39,11 +45,16 @@ The automated audits check structure and flag potential review priorities. Voice
 - `src/data/ontology.json` — the topic index.
 - `src/data/topics` — topic draft records keyed by stable catalogue ID.
 - `src/data/*.json` — supplemental catalogs and study datasets; review them using the process in the playbook.
+- `src/app/api/topics/[topic_id]/route.ts` — public static article endpoint used by the mobile app.
+- `apps/mobile` — the Expo application that builds for both iOS and Android from one codebase.
+- `functions` — Cloudflare Pages Functions for web reader accounts, feedback, and editorial workflows.
+- `functions/migrations` — SQL migrations for Cloudflare D1.
 - `scripts/audit-content.mjs` — coverage, safety, and writing-style review queues.
 - `docs/content-voice-review-queue.csv` — current phrase-pattern candidates for human editing.
 - `docs/CONTENT_EDITORIAL_PLAYBOOK.md` — standards, review schema, and sequencing plan.
 - `docs/LAUNCH_CHECKLIST.md` — hosting and domain steps before public launch.
 - `docs/HOSTING_AND_STUDY_GUIDE_PLAN.md` — Cloudflare Pages feasibility and study-note-derived learning paths.
+- `docs/MOBILE_STORE_RELEASE.md` — signing, privacy, testing, and store-submission steps for both platforms.
 
 ## Launch
 
