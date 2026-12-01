@@ -215,7 +215,7 @@ for (const url of sitemapUrls) {
 }
 
 const sitemapUrlSet = new Set(sitemapUrls);
-const fixedSitemapPaths = ["/en", "/en/start-here", "/en/ontology", "/en/about-this-library"];
+const fixedSitemapPaths = ["/en", "/en/start-here", "/en/ontology", "/en/about-this-library", "/en/privacy"];
 const allowedSitemapUrls = new Set(fixedSitemapPaths.map((pathname) => `${origin}${pathname}`));
 for (const pathname of fixedSitemapPaths) {
   if (!sitemapUrlSet.has(`${origin}${pathname}`)) errors.push(`A core public page is missing from the sitemap: ${pathname}`);
