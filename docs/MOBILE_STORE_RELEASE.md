@@ -6,9 +6,11 @@ This checklist is written for a project owner who is new to app publishing. It c
 
 - [ ] Read [the mobile app guide](../apps/mobile/README.md).
 - [x] Deploy the website's `/api/topics/{topic_id}` static route to the Cloudflare Pages production branch and verify `https://learnaboutjainism.com/api/topics/D01.T001` returns JSON. Verified on December 1, 2026: the endpoint returned topic `D01.T001` with `success: true`. Pages builds from the GitHub `main` branch for production; other branches create previews.
-- [ ] Confirm the permanent app identifiers in `apps/mobile/app.json`: `com.learnaboutjainism.app` for both iOS and Android. Store identifiers are difficult or impossible to change after a record is created.
-- [ ] Use Expo account `djmehta-team` as the owner of the Expo project.
-- [ ] Confirm the listing name, support contact, privacy page, and public screenshots. The privacy policy URL is <https://learnaboutjainism.com/en/privacy>.
+- [x] Confirm the permanent app identifiers in `apps/mobile/app.json`: `com.learnaboutjainism.app` for both iOS and Android. Store identifiers are difficult or impossible to change after a record is created.
+- [x] Use Expo account `djmehta-team` as the owner of the Expo project.
+- [x] Save the listing name, support contact, and privacy page. The public Play support email is `raj.dmehta292@gmail.com`; the privacy policy URL is <https://learnaboutjainism.com/en/privacy>.
+- [ ] Deploy and open the privacy-policy page's `#delete-mobile-data` section before publishing the Apple privacy label or submitting Google Play's Data safety form.
+- [ ] Capture public screenshots from the app running on real iOS and Android devices.
 - [ ] Review the article-status note and the App Store / Play listing text so draft content is not described as fully reviewed.
 - [ ] Confirm the privacy answers against the final build and its hosting behavior.
 
@@ -21,11 +23,24 @@ Expo can manage the signing credentials needed to install and distribute the app
 - **iOS** uses an Apple distribution certificate and provisioning profile.
 - **Android** uses an Android upload keystore. Google Play creates and manages the app-signing key after the first upload.
 - **Play uploads** may require a restricted Google Play service-account JSON credential. If needed, store it through Expo's protected credential service and grant only the app-upload permissions the account needs.
-- **App Store Connect API key** setup can be managed through Expo's submission flow if needed. Keep the key in Expo's credential storage and grant only app-management permissions.
+- **App Store Connect uploads** use an API key through Expo Submit. A team API key works across all apps and cannot be restricted to one app. Apple and Expo also support an individual key, which inherits the user's role and app access and is supported for Expo Submit. Use only a user whose access is limited to this app; keep the key in Expo's encrypted credential storage. Do not create or upload a team-wide key unless the account owner explicitly approves that broader access.
 
 Never commit `.p8`, `.jks`, `.keystore`, `GoogleService-Info.plist`, `google-services.json`, service-account JSON, `credentials.json`, or account passwords. The root `.gitignore` excludes common key files.
 
 No Firebase, Google OAuth, push notification, location, camera, microphone, or contacts credential is currently required. Website Google login is not included in the mobile app.
+
+## Current release status (December 1, 2026)
+
+- Expo has the Android upload key and the Apple distribution certificate and App Store provisioning profile. The Apple credentials are for `com.learnaboutjainism.app`, belong to team `UGTZZ4DQJW`, and expire December 1, 2027. No App Store Connect API key was created.
+- The [Android production build](https://expo.dev/accounts/djmehta-team/projects/learn-about-jainism/builds/a1f2e186-e60a-40a4-b9de-caf7d8d689ac) succeeded: version 1.0.0, build 5. The Android App Bundle was downloaded and its bundled feedback link was checked.
+- The [iOS production build](https://expo.dev/accounts/djmehta-team/projects/learn-about-jainism/builds/3d8a976e-66fd-4e61-8d80-34e79d1fe1bd) succeeded: version 1.0.0, build 4. The app bundle contains the website feedback link.
+- The App Store Connect app record exists as app `6841794856`; Apple’s Terms of Service were accepted. Its first iOS version remains in “Prepare for Submission.” The App Privacy answers and policy links are saved but not published.
+- The Google Play app record exists as app `4975828122651721183`. Its creation declarations were confirmed, the privacy-policy URL is saved, and the no-sign-in, no-ads, non-government, no-financial-features, and no-health-features answers are saved.
+- The Android App Bundle for build 4 is uploaded to an unpublished Google Play internal-testing release draft; replace it with build 5 before testing. The build 5 upload was still being optimized the last time the Play page was checked, so confirm that its row appears before saving. The draft has not been published, and Play warns it will reach no users until testers are selected. No iOS build has been uploaded to App Store Connect, and neither store listing has been submitted for review. Neither an App Store Connect API key nor a Google Play service-account key has been created.
+- Apple has a saved English listing draft with the name, subtitle, description, keywords, promotional text, support and marketing URLs, Education and Reference categories, and a calculated 13+ age rating. The rating answers mark age controls, user content, ads, medical advice, sexual depictions, and gambling as absent; limited text references to mature or historical topics are marked infrequent.
+- Google Play has a saved English listing text draft, the Education category, a target age of 13–15, 16–17, and 18+, and the public support email `raj.dmehta292@gmail.com`. The listing still needs at least two phone screenshots. The 512 × 512 app icon and 1024 × 500 feature graphic are saved in the listing and in `apps/mobile/assets/store/`.
+- Store screenshots still need to be captured from a native iOS or Android build. No Android emulator or connected-device tooling is configured on the development computer, and the app's browser preview is not a supported target because of its native SQLite dependency.
+- Apple copyright is listed as `2026 Raj Dharmesh Mehta`, and the owner has confirmed that the app has rights to its content and images. The App Review name and email are saved, but Apple requires a phone number before submission. Google Play's IARC questionnaire has the verified account email and app category ready; a fresh confirmation is pending before accepting its Terms of Use and generating the official rating.
 
 ## Build and test using Expo
 
@@ -40,13 +55,13 @@ Cloud builds work from Windows; a local Mac is not required for Expo's cloud iOS
 
 ## Apple App Store
 
-The Apple Developer Program membership is active. No App Store Connect app record was present when accounts were checked on December 1, 2026.
+The Apple Developer Program membership is active. App Store Connect has a **Learn About Jainism** app record (`6841794856`) using bundle ID `com.learnaboutjainism.app`. Apple’s account Terms of Service were accepted. The first version is in “Prepare for Submission.” Its listing, age/category, copyright, content-rights answers, and privacy disclosures are saved. The App Privacy draft lists IP-derived coarse location and article requests as product interaction, linked to the reader, used for analytics and app functionality, and not for tracking. The privacy policy and data-rights links are saved, but the deletion section must be deployed before the links are published with a version. iOS build 4 is ready but has not been uploaded; screenshots are also missing. The App Review contact name and email are saved, but Apple requires a phone number before submission.
 
-1. Create the App Store Connect app record with the exact iOS bundle ID from `app.json`.
-2. Add an app icon, description, category, support URL, privacy policy URL, age rating, and required screenshots.
-3. Complete the App Privacy answers for this exact app build. Saved topics and reading progress are stored on-device; article requests go to the website. Include any handling by integrated libraries and the hosting provider in the decision.
-4. Upload an iOS production build. It will first appear in TestFlight after Apple's processing.
-5. Install it, review the listing, add the required device screenshots, then submit the version for App Review.
+1. Review the saved app name, subtitle, description, category, support URL, privacy policy URL, copyright, age rating, and required screenshots.
+2. Review the saved App Privacy draft against the final app and deployed privacy page, then publish the privacy label. Saved topics and reading progress stay on-device; retained article request records are handled by Cloudflare.
+3. Add the missing Apple App Review phone number. The saved name and email go to Apple’s reviewers and are not the public support contact.
+4. Upload the iOS production build (version 1.0.0, build 4). It will first appear in TestFlight after Apple processes it.
+5. Install and review it on an iPhone or iPad, add screenshots captured from the real app, then submit the version for App Review.
 6. Choose the release option and make the app available after approval.
 
 An uploaded TestFlight build is not automatically public. App Store Connect requires complete metadata, a selected build, and a separate review submission.
@@ -79,33 +94,39 @@ Official references:
 
 ## Google Play
 
-The signed-in Play Console account is a **personal** developer account. No app record was present when accounts were checked on December 1, 2026. Check the account's creation date before planning a public release. Google requires personal accounts created after November 13, 2023 to run a closed test with at least 12 testers opted in continuously for 14 days, then apply for production access.
+The signed-in Play Console account is a **personal** developer account. The app record exists as app `4975828122651721183` under package `com.learnaboutjainism.app`, created as a free app. The account owner confirmed the Developer Program Policies, Play App Signing Terms of Service, and U.S. export-law declaration. The privacy-policy URL and public support email are saved. The app was also declared to require no sign-in, contain no ads, and have no government, financial, or health features. The category is Education, the target audience is ages 13 and older, and the English text listing has been saved as a draft.
 
-1. Create the Play app using the exact Android package name from `app.json`.
-2. Complete the listing, app access, ads, target audience, content rating, data safety, and privacy policy sections.
-3. Upload the first Android App Bundle to internal testing. The configured Expo submit profile targets this track as a draft.
-4. Install and review the app on Android devices. Fix issues and upload a new version if needed.
-5. If the personal-account testing rule applies, recruit at least 12 testers and keep them opted in to the closed test for 14 continuous days. After that, answer Google's production-access questions.
-6. Promote the approved build to production and submit it for Play review.
+The Play listing and first drafts of the Data safety form are saved. The Data safety draft says the app collects approximate location and app interactions through retained website requests, does not share data outside its service providers, encrypts data in transit, and offers a data-rights URL. The policy and deletion instructions must be live before the form is sent for review. The official content rating is paused at IARC's Terms of Use step pending a fresh confirmation before accepting the legal terms. The Education category and target ages 13–15, 16–17, and 18+ are already saved. A Google Play email confirms identity verification on January 30, 2026, but the Console does not display the account's original creation date. Google requires personal accounts created after November 13, 2023 to run a closed test with at least 12 people opted in continuously for 14 days, then apply for production access. The Console displays this gate; until the original creation date is confirmed, plan to meet it. Google's [app testing requirements](https://support.google.com/googleplay/android-developer/answer/14151465) describe the rule.
+
+The Console currently marks the account as a **Trader** and shows a verified developer email address and phone number as part of the public developer profile. The account owner approved `raj.dmehta292@gmail.com` as the public app-support email; it is saved in Store settings. The developer profile's verified phone number remains visible under Play's separate trader details.
+
+Google's testing requirement applies to personal accounts created after November 13, 2023. Verify the account's original creation date before planning public release; until then, treat the 12-tester, 14-day closed test as required.
+
+1. Finish the content rating and Data safety forms. The IARC form is paused at its Terms of Use checkbox; accept only after the account owner confirms at the time of acceptance. The verified Play-account email is already filled in.
+2. Replace the old internal-testing draft with Android App Bundle version 1.0.0, build 5, then save the draft. Play says it will not reach anyone until testers are selected.
+3. Install and review the app on Android devices. Fix issues and upload a new version if needed.
+4. If the personal-account testing rule applies, recruit at least 12 testers and keep them opted in to the closed test for 14 continuous days. After that, answer Google's production-access questions.
+5. Promote the approved build to production and submit it for Play review.
 
 The internal and closed testing tracks are not public distribution. Public availability begins only after production access and Play review.
 
 ## Privacy and permissions
 
-The app stores reading-list IDs and cached articles on the device and does not synchronize them to a reader account. The app needs internet access to fetch articles. It does not ask for location, camera, microphone, contacts, or notification access and includes no advertising or analytics SDK.
+The app stores reading-list IDs and cached articles on the device and does not synchronize them to a reader account. It needs internet access to fetch articles. It does not ask for location, camera, microphone, contacts, or notification access and includes no advertising or analytics SDK. Cloudflare's default sampled traffic analytics are separate from an analytics SDK installed in the app.
 
 ### Store privacy answers: what is known and what still needs checking
 
 Use this inventory before filling out App Store Connect's App Privacy or Google Play's Data safety form. These forms describe what the shipped app and its code actually do; the app owner is responsible for accurate answers.
 
 - **Saved topics, reading progress, and cached article text:** stored only on the phone. The app does not upload or sync them. Data that stays on-device is not “collected” under Apple's or Google's published definitions.
-- **Article requests:** the app sends HTTPS requests to `learnaboutjainism.com` for public article content. A network request necessarily exposes connection information such as an IP address to the hosting network. The Cloudflare Pages project has no Cloudflare Web Analytics tag configured, and the mobile app has no analytics SDK. That does not by itself establish how Cloudflare processes or retains ordinary network and security metadata.
-- **Before answering the forms:** check Cloudflare's current log, security, and retention settings and review the final dependency list. If a provider only uses request information transiently to serve the request, Apple's and Google's rules treat that differently from retaining it in accessible logs. Google also says ephemeral processing must be included in the form response even when it is not shown in the public Data safety section; transfers to a service provider acting on your instructions are not reported as “sharing.” Do not mark “no data collected” until this check is complete.
+- **Article requests:** the app fetches public articles from `learnaboutjainism.com` over HTTPS, using `/api/topics/{topic_id}` and an optional `/api/content/{topic_id}` request. The request path contains the topic identifier being opened. The mobile dependency tree has no advertising or analytics SDK. The Pages Function used for `/api/content/{topic_id}` does not add request headers to its own logs; Cloudflare's network analytics are a separate layer.
+- **Cloudflare retention, checked December 1, 2026:** the domain is on Cloudflare's Free plan. In the signed-in dashboard, the HTTP Requests dataset showed sampled request records with source IP address, country, request path, timestamp, and response status. Cloudflare's current dataset guide says sampled HTTP requests are available on all plans and retained for **at least 31 days**; the records can omit individual requests, and available fields and exact retention depend on the plan. Cloudflare Pages Function logs are real-time only and are not stored. The separate legacy Logpull raw-log retention setting is off by default, but that does not disable the sampled HTTP request analytics visible in the dashboard. A Cloudflare API call to read that Logpull setting was not authorized, so no claim is made that raw Logpull logs are enabled. See [Cloudflare's dataset and retention table](https://developers.cloudflare.com/observability/logs/datasets/), [Pages Function logging limits](https://developers.cloudflare.com/pages/functions/debugging-and-logging/), and [Logpull retention setting](https://developers.cloudflare.com/logs/logpull/enabling-log-retention/).
+- **Recommended store privacy declarations for this build:** do not select “no data collected.” For Apple, disclose IP-derived **Coarse Location** and the requested article as **Product Interaction** (or Other Usage Data if App Store Connect's current wording groups it differently); mark the data linked because the retained request record contains an IP address and topic path. Do not mark Tracking: the app has no advertising identifier, ad network, cross-company profile, or analytics SDK. Do not report “Sensitive Info” as a belief supplied by the reader: a topic request shows a page being loaded, not that reader's religious beliefs. For Google Play, disclose **Approximate location** (Google explicitly includes location inferred from an IP address) and **App interactions** for article requests. Declare collection because the logs are retained beyond the time needed to answer the request. Do not declare sharing if Cloudflare is processing these requests as the site's hosting/service provider under its service terms; Google excludes service-provider transfers from “sharing.” Mark the requests as required for online article loading, encrypted in transit, and used for app functionality and security/troubleshooting. Do not claim reading progress or saved topics are collected: those remain only on the phone. Confirm these answers against the exact form options and Cloudflare account terms before submitting. See [Apple's privacy data types and IP guidance](https://developer.apple.com/app-store/app-privacy-details/) and [Google Play's Data safety definitions](https://support.google.com/googleplay/android-developer/answer/10787469).
 - **Required links and forms:** Apple requires a public privacy-policy URL and privacy answers for the app. Google requires a Data safety form and privacy-policy link for apps on closed, open, or production tracks, even when the app collects no user data. An app released only on internal testing is exempt from Google's Data safety section.
 
-For this app, the privacy-policy page is <https://learnaboutjainism.com/en/privacy>. It explains on-device reading data and that the hosting provider may process ordinary technical request information. Revisit the policy and store answers if the app adds accounts, synchronization, analytics, advertising, or other data transfer.
+For this app, the privacy-policy page is <https://learnaboutjainism.com/en/privacy>. The current production page has only a general note about technical request information. This change expands it to explain that Cloudflare receives the request IP and article path, shows sampled request analytics in the owner dashboard for at least 31 days, and may omit individual requests. It also adds a `#delete-mobile-data` section explaining how to clear local app data and what can be requested about provider-held logs. Deploy that source before publishing the Apple privacy links or sending the Google Data safety form for review. Revisit the policy and store answers if the hosting plan, logging configuration, app permissions, or data transfers change.
 
-The app's privacy policy section is on the website's English privacy page. If the app later adds account login, analytics, ads, push alerts, or another data-sharing service, update the app, privacy page, App Privacy answers, Play Data safety form, and this checklist before releasing the change.
+The app's privacy policy section is on the website's English privacy page. Its source now includes the deletion instructions needed by the stores, but production does not show those instructions until the website change is deployed. If the app later adds account login, analytics, ads, push alerts, or another data-sharing service, update the app, privacy page, App Privacy answers, Play Data safety form, and this checklist before releasing the change.
 
 ## Official publishing references
 
@@ -113,10 +134,20 @@ The app's privacy policy section is on the website's English privacy page. If th
 - [Expo monorepos](https://docs.expo.dev/guides/monorepos/)
 - [Build apps for app stores](https://docs.expo.dev/deploy/build-project/)
 - [Submit apps to the stores](https://docs.expo.dev/deploy/submit-to-app-stores/)
+- [Expo Submit for iOS](https://docs.expo.dev/submit/ios/)
+- [Expo's guidance on storing signing and submission credentials](https://docs.expo.dev/app-signing/security/)
 - [Expo environment variables](https://docs.expo.dev/eas/environment-variables/)
 - [Apple: app privacy details](https://developer.apple.com/app-store/app-privacy-details/)
 - [Apple: manage app privacy in App Store Connect](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)
+- [Apple: App Store Connect API key types and permissions](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/)
 - [Apple: submit an app for review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)
 - [Google Play: testing requirement for personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
+- [Google Play: create and set up an app](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en)
+- [Google Play: Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en)
 - [Google Play: Data safety form requirements](https://support.google.com/googleplay/android-developer/answer/10787469)
+- [BIS: encryption controls](https://www.bis.gov/learn-support/encryption-controls)
 - [Cloudflare: GDPR and end-user request data](https://www.cloudflare.com/trust-hub/gdpr/)
+- [Cloudflare Pages Functions: debugging and logging](https://developers.cloudflare.com/pages/functions/debugging-and-logging/)
+- [Cloudflare Logs: enabling HTTP log retention](https://developers.cloudflare.com/logs/logpull/enabling-log-retention/)
+- [Cloudflare Observability: datasets and retention](https://developers.cloudflare.com/observability/logs/datasets/)
+- [Google Play: data types, including IP-inferred location](https://support.google.com/googleplay/android-developer/answer/10787469)

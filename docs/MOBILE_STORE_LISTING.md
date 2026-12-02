@@ -7,7 +7,10 @@ This copy describes the current English-language app. Review it against the fina
 - **Name:** Learn About Jainism
 - **Category:** Education
 - **Privacy policy:** <https://learnaboutjainism.com/en/privacy>
-- **Support:** <https://learnaboutjainism.com/en/feedback>
+- **Support URL:** <https://learnaboutjainism.com/en/feedback> (reports are added to the site's public GitHub issue tracker and review list)
+- **Google Play support email:** `raj.dmehta292@gmail.com` (the account owner approved it for public display).
+- **Categories:** Education on both stores; Apple also has Reference as a secondary category.
+- **Audience:** Apple currently calculates a 13+ age rating from the answers below. Google Play's target age is set to 13–15, 16–17, and 18+.
 - **App does not require an account.**
 - **Review status:** Many entries are study drafts awaiting human editorial review. The app labels these entries and only presents sources when a complete review record exists.
 
@@ -42,7 +45,10 @@ This copy describes the current English-language app. Review it against the fina
 ## Still needed for the store forms
 
 - App Store screenshots from the final iOS build and Play screenshots from the final Android build.
-- A publisher support email for Google Play, if the current account contact is not intended to be public.
-- Store privacy and data-safety answers based on the final app build and the hosting provider's data handling.
-- Age/content ratings from each store's questionnaire.
-- The Google Play account creation date, to determine whether the 12-tester, 14-day closed-test rule applies.
+- Google Play icon and feature graphic are uploaded to the saved listing draft. Their editable source and PNG exports are in `apps/mobile/assets/store/`.
+- The Google Play listing text is saved as a draft. Apple name, subtitle, description, keywords, promotional text, URLs, categories, and age rating are also saved in App Store Connect.
+- At least two native Android phone screenshots and iPhone screenshots captured from the final builds.
+- An Apple App Review phone number. The reviewer contact name and email have been saved; Apple requires a phone number before submission.
+- Google Play Data safety and Apple App Privacy disclosures are saved as drafts. Publish/send them only after the website deletion instructions are live. Cloudflare's sampled HTTP request analytics retain an IP address, country, article path, timestamp, and response status for at least 31 days. See the researched answers and sources in [the release checklist](MOBILE_STORE_RELEASE.md#privacy-and-permissions).
+- Complete the IARC questionnaire and generate Google's official content rating. A fresh confirmation is pending before accepting the IARC Terms of Use; the verified Play-account email is already in the form.
+- At least 12 testers willing to join Google's closed test for 14 continuous days. The Play Console displays this production-access gate for this account.

@@ -11,7 +11,7 @@ npm ci
 npm run mobile:start
 ```
 
-The Expo screen shows a QR code. Install **Expo Go** on a phone, connect it to the same network, and scan the code. Press `w` in the terminal to open the web preview. Use a development build later if the app adds a native feature that Expo Go does not include.
+The Expo screen shows a QR code. Install **Expo Go** on a phone, connect it to the same network, and scan the code. This app is intended for iOS and Android. Its browser preview is not a supported release target because the local reading database depends on native SQLite; use a phone build for a faithful preview. Use a development build later if the app adds a native feature that Expo Go does not include.
 
 The repository uses Node 22, as recorded in `.nvmrc`. If the app does not start, check `node --version` before troubleshooting other steps.
 
@@ -23,7 +23,13 @@ The repository uses Node 22, as recorded in `.nvmrc`. If the app does not start,
 - **About** explains the library and links to the website's privacy and editorial pages.
 - An article can be saved or marked complete. Reading progress and article copies are stored on the device with Expo SQLite's key-value store.
 
-The app reads the public topic index and article endpoint from the website. Article requests use HTTPS. Previously opened articles are cached on the device. The app currently has no mobile sign-in, push alerts, ads, or analytics. Website reader accounts remain website-only.
+The About screen links to the website feedback form. Reports submitted there are added to the site's public GitHub issue tracker and review list. The form warns readers not to include names, contact details, or other private information.
+
+The app reads the public topic index and article endpoint from the website. Article requests use HTTPS. Previously opened articles are cached on the device. The app currently has no mobile sign-in, push alerts, ads, or analytics SDK. Website reader accounts remain website-only.
+
+When an article is loaded, Cloudflare (the website's hosting and network provider) can see the request's IP address and article path. The Cloudflare owner dashboard shows sampled request details such as country, time, and response status for at least 31 days. This is separate from reading progress: saved and completed topics stay on the phone. Read [the store release guide](../../docs/MOBILE_STORE_RELEASE.md#privacy-and-permissions) for the privacy form notes and sources.
+
+To remove saved topics, completed reading, and cached articles, delete the app from an iPhone or clear its storage in Android Settings. The website does not keep a reader account or server-side reading history for this app. Read the public [privacy policy and mobile-data deletion steps](https://learnaboutjainism.com/en/privacy#delete-mobile-data) before using or publishing the store privacy forms.
 
 The website's article inventory is still under human review. The app marks drafts clearly and only displays source lists when a complete editorial review record exists.
 
@@ -59,11 +65,14 @@ npm run mobile:android        # open the project for a connected Android device/
 npm run mobile:lint           # check mobile source with ESLint
 npm run mobile:typecheck      # check TypeScript types
 npm run mobile:assets         # regenerate the icon and splash images from SVG sources
+npm run assets:store --workspace=mobile # generate Google Play icon and feature graphic
 npm run mobile:build:ios      # build an iOS store binary in Expo's cloud
 npm run mobile:build:android  # build an Android store binary in Expo's cloud
 ```
 
 Cloud builds and uploads require an Expo account login and store signing credentials. Read [the store release checklist](../../docs/MOBILE_STORE_RELEASE.md) before using a build or submit command.
+
+The Google Play feature graphic is an editable SVG at `assets/store/google-play-feature-graphic.svg`. From the mobile folder, run `npm run assets:store` to make the PNG feature graphic and 512 × 512 Play icon. Store screenshots must be captured from the app running on an iOS or Android device; don't make up screenshots or use the website preview as if it were the native app.
 
 ## Keys, accounts, and device permissions
 
