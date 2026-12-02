@@ -10,7 +10,7 @@ This checklist is written for a project owner who is new to app publishing. It c
 - [x] Use Expo account `djmehta-team` as the owner of the Expo project.
 - [x] Save the listing name, support contact, and privacy page. The public Play support email is `raj.dmehta292@gmail.com`; the privacy policy URL is <https://learnaboutjainism.com/en/privacy>.
 - [x] Deploy and open the privacy-policy page's `#delete-mobile-data` section. Verified on the production site on December 2, 2026; the page explains on-device deletion and Cloudflare request-log limits.
-- [ ] Capture public screenshots from the app running on real iOS and Android devices.
+- [ ] Capture store screenshots from the app running on an iPhone or iOS Simulator and an Android phone or emulator.
 - [ ] Review the article-status note and the App Store / Play listing text so draft content is not described as fully reviewed.
 - [x] Review the privacy answers against the current build and hosting behavior; keep them consistent if either changes.
 
@@ -45,6 +45,18 @@ No Firebase, Google OAuth, push notification, location, camera, microphone, or c
 
 The Apple version page also displays two warnings for China mainland distribution: a security-assessment filing and an AI-generated-content services declaration. These requirements apply if the app is made available in mainland China. Do not claim either filing is complete; resolve availability or complete the filings before releasing there.
 
+### Owner actions still needed before a public release
+
+| Item | What is needed |
+| --- | --- |
+| Apple upload access | Approve an upload key for the current Account Holder, or add a separate App Store Connect Developer user limited to this app and use that user's individual key. The current Account Holder key would access all apps. |
+| Apple EU trader status | Complete Apple's separate EU trader declaration and decide which contact details may be shown publicly. The phone saved for App Review is private and is not approved for public display. |
+| Store screenshots | Capture the real app while it runs on an iPhone or Mac with iOS Simulator, plus an Android phone or emulator. Apple requires at least one screenshot for an iPhone with Dynamic Island and, because this app supports iPad, at least one screenshot from a 13-inch iPad. Google Play requires 2–8 Android phone screenshots. Upload them to each listing. See [Apple's screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications) and [Google Play's screenshot requirements](https://support.google.com/googleplay/android-developer/answer/9866151). This Windows computer has no Android emulator configured, and no iPhone, iPad, or Mac is connected here. |
+| Google Play closed test | Recruit at least 12 testers, add their Google Group or email list, and have all 12 opt in and remain opted in for 14 consecutive days before applying for production access. |
+| China mainland availability | Decide whether to complete Apple's security-assessment and AI-generated-content filings or leave China mainland unavailable. |
+
+The builds and listing drafts are ready for these final inputs. Uploading a build does not publish it; Apple and Google still review the completed listing and app separately.
+
 ## Build and test using Expo
 
 1. Sign in to Expo from the app folder with `npx eas-cli@latest login`.
@@ -67,7 +79,7 @@ The App Store Connect Apps page also warns that Apple trader status must be prov
 3. Resolve Apple's separate EU trader-status declaration and country availability. Keep the private App Review contact separate from any public trader details.
 4. The App Review contact details are already saved privately in App Store Connect. They are for Apple's reviewers and are separate from the public support email.
 5. Set up an App Store Connect upload credential in Expo's secure credential storage, then upload the iOS production build (version 1.0.0, build 4). It will first appear in TestFlight after Apple processes it.
-6. Install and review it on an iPhone or iPad, add screenshots captured from the real app, then submit the version for App Review.
+6. Install and review it on an iPhone or iPad, or run it in Apple's iOS Simulator on a Mac. Add screenshots captured from the app in use, then submit the version for App Review.
 7. Choose the release option and make the app available after approval.
 
 An uploaded TestFlight build is not automatically public. App Store Connect requires complete metadata, a selected build, and a separate review submission.
@@ -120,7 +132,7 @@ Before submitting the listing, the owner should confirm that the account-level T
 
 Google's testing requirement applies to personal accounts created after November 13, 2023. Verify the account's original creation date before planning public release; until then, treat the 12-tester, 14-day closed test as required.
 
-1. Finish the default store listing with screenshots captured from the Android app running on a real device. The icon, feature graphic, and text are already saved.
+1. Finish the default store listing with at least two screenshots captured from the Android app running on a phone or Android emulator. The icon, feature graphic, and text are already saved.
 2. Create and roll out the internal testing release draft containing build 5, then select testers so Google can distribute it to them.
 3. Install and review the app on Android devices. Fix issues and upload a new version if needed.
 4. If the personal-account testing rule applies, recruit at least 12 testers and keep them opted in to the closed test for 14 continuous days. After that, answer Google's production-access questions.

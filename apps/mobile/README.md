@@ -72,7 +72,7 @@ npm run mobile:build:android  # build an Android store binary in Expo's cloud
 
 Cloud builds and uploads require an Expo account login and store signing credentials. Read [the store release checklist](../../docs/MOBILE_STORE_RELEASE.md) before using a build or submit command.
 
-The Google Play feature graphic is an editable SVG at `assets/store/google-play-feature-graphic.svg`. From the mobile folder, run `npm run assets:store` to make the PNG feature graphic and 512 × 512 Play icon. Store screenshots must be captured from the app running on an iOS or Android device; don't make up screenshots or use the website preview as if it were the native app.
+The Google Play feature graphic is an editable SVG at `assets/store/google-play-feature-graphic.svg`. From the mobile folder, run `npm run assets:store` to make the PNG feature graphic and 512 × 512 Play icon. Store screenshots must show the app running on an iPhone or iOS Simulator and an Android phone or emulator. Do not make up screenshots or use the website preview as if it were the native app. Apple and Google require screenshots to represent the real app experience.
 
 ## Keys, accounts, and device permissions
 
