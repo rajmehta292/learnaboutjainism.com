@@ -12,8 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Retained local database files are legacy and are not part of the application runtime.
-    "prisma/**",
+    // Historical prototypes and tools are kept for reference, not linted as app code.
+    "archive/**",
   ]),
 ]);
 

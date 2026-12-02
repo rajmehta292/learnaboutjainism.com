@@ -30,11 +30,11 @@ npm run content:audit -- --csv docs/content-review-queue.csv --datasets-csv docs
 npm run content:voice-audit # phrase-pattern queue for human editing
 npm run build               # production build
 npm start                    # serve a production build
-npm run mobile:start         # start the Expo app for iOS, Android, or web preview
+npm run mobile:start         # start the Expo development server for a phone app preview
 npm run mobile:assets        # regenerate the app icon and splash PNGs from the SVG sources
 npm run assets:store --workspace=mobile # generate Google Play store artwork
-npm run mobile:build:ios     # create an iOS store build with Expo Build
-npm run mobile:build:android # create an Android store build with Expo Build
+npm run mobile:build:ios     # create an iOS store build with EAS Build
+npm run mobile:build:android # create an Android store build with EAS Build
 ```
 
 The automated audits check structure and flag potential review priorities. Voice-pattern matches point editors to generic contrasts, superlatives, and other phrases that may sound formulaic. They do not establish AI authorship, check facts, or replace qualified human review. Do not mark a page reviewed just to clear a check.
@@ -47,15 +47,19 @@ The automated audits check structure and flag potential review priorities. Voice
 - `src/data/topics` — topic draft records keyed by stable catalogue ID.
 - `src/data/*.json` — supplemental catalogs and study datasets; review them using the process in the playbook.
 - `src/app/api/topics/[topic_id]/route.ts` — public static article endpoint used by the mobile app.
-- `apps/mobile` — the Expo application that builds for both iOS and Android from one codebase.
+- `apps/mobile` — the Expo application that builds for both iOS and Android from one codebase. Use a phone for a faithful preview; its browser preview is not a release target.
 - `functions` — Cloudflare Pages Functions for web reader accounts, feedback, and editorial workflows.
 - `functions/migrations` — SQL migrations for Cloudflare D1.
-- `scripts/audit-content.mjs` — coverage, safety, and writing-style review queues.
+- `scripts` — current build, content-audit, and site-audit helpers; see [the scripts guide](scripts/README.md).
+- `research` — source and rights reference material for editorial research; see [the research guide](research/README.md).
+- `archive` — historical planning notes, prototype databases, and one-off tools that are not used by the live app; see [the archive guide](archive/README.md).
 - `docs/content-voice-review-queue.csv` — current phrase-pattern candidates for human editing.
 - `docs/CONTENT_EDITORIAL_PLAYBOOK.md` — standards, review schema, and sequencing plan.
 - `docs/LAUNCH_CHECKLIST.md` — hosting and domain steps before public launch.
 - `docs/HOSTING_AND_STUDY_GUIDE_PLAN.md` — Cloudflare Pages feasibility and study-note-derived learning paths.
 - `docs/MOBILE_STORE_RELEASE.md` — signing, privacy, testing, and store-submission steps for both platforms.
+
+The website stays at the repository root because the live Cloudflare Pages project builds from there. The phone app is a separate workspace under `apps/mobile`; both apps share the public topic API and content catalog where appropriate.
 
 ## Launch
 
