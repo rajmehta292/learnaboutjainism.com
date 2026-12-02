@@ -2,6 +2,8 @@
 
 This is the shared iOS and Android app. It uses Expo and React Native: one set of screens is compiled into an iPhone app and an Android app.
 
+If you are new to the repository, start with the [project map](../../docs/START_HERE.md), then read the [store release checklist](../../docs/MOBILE_STORE_RELEASE.md) before making a production build.
+
 ## Start the app
 
 From the repository root:

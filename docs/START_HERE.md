@@ -17,7 +17,7 @@ The iOS and Android apps share their screens, article catalog, and local reading
 2. [The mobile app guide](../apps/mobile/README.md) explains the phone app and its local data.
 3. [The mobile release checklist](MOBILE_STORE_RELEASE.md) explains signing and store submission in plain language.
 4. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains an accurate first draft of the app descriptions.
-5. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content.
+5. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
 6. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
 
 ## Folder map
@@ -36,10 +36,17 @@ The iOS and Android apps share their screens, article catalog, and local reading
 | `public` | Files copied directly into the live website | Adding website icons, redirects, headers, or static files |
 | `messages` | Website English, Hindi, and Gujarati text | Updating website labels and translated pages |
 | `docs` | Project guides, editorial standards, and release checklists | Learning how the project works or documenting a decision |
-| `scripts` | Content checks and build-support scripts | Maintaining project data or checking the static website export |
+| `scripts` | Current build, content-audit, and site-audit helpers | See [the scripts guide](../scripts/README.md) before running a helper |
+| `research` | Source links, research notes, rights notes, and reference texts | Finding and checking sources before an editor reviews content |
+| `archive` | Old planning, prototype database files, and one-off tools | Looking up project history; these files do not power the live site or mobile app |
+| `package.json` and `package-lock.json` | Workspace list, common commands, and exact JavaScript dependency versions | Adding a dependency or looking up a command; use `npm install` so the lockfile stays in sync |
+| `AGENTS.md`, `CLAUDE.md`, `BRAND_GUIDELINES.md` | Project-specific coding and brand instructions | Checking project rules before changing code or public-facing design |
+| `README.md` | Main project overview and common commands | Starting local development or finding the next guide |
 | `.github/workflows` | Automated GitHub checks and site availability checks | Updating the actions that run after a pull request or deployment |
 
 The web app stays at the repository root because Cloudflare Pages already builds it from there. Keeping that location avoids breaking the live website while the mobile app is added beside it.
+
+The folders named `research` and `archive` hold reference material and project history. The website and mobile app do not load code or data from `archive`; current source code and content live under `src`, `apps/mobile`, and `functions`.
 
 ## How the mobile app gets articles
 
