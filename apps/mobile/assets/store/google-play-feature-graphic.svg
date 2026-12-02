@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FBF8F0"/>
+      <stop offset="1" stop-color="#F0E8D8"/>
+    </linearGradient>
+    <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D18A42" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#A84E2E" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="500" fill="url(#paper)"/>
+  <path d="M0 414 C230 360 345 540 586 465 C772 407 854 326 1024 372 L1024 500 L0 500Z" fill="#E6DAC6" opacity=".48"/>
+  <circle cx="782" cy="250" r="204" fill="url(#halo)"/>
+  <circle cx="782" cy="250" r="171" fill="none" stroke="#A84E2E" stroke-width="11"/>
+  <circle cx="782" cy="250" r="151" fill="none" stroke="#C47C2D" stroke-width="2" opacity=".65"/>
+  <path d="M689 329 L717 273 C730 285 747 291 771 291 C808 291 825 271 825 231 L825 133 L878 133 L878 232 C878 307 843 353 775 353 C741 353 712 345 689 329Z" fill="#203A31"/>
+  <circle cx="852" cy="109" r="29" fill="#C47C2D"/>
+  <circle cx="782" cy="250" r="189" fill="none" stroke="#A84E2E" stroke-width="1.5" stroke-dasharray="3 10" opacity=".55"/>
+  <circle cx="782" cy="47" r="5" fill="#C47C2D"/>
+  <circle cx="985" cy="250" r="5" fill="#C47C2D"/>
+  <circle cx="782" cy="453" r="5" fill="#C47C2D"/>
+  <circle cx="579" cy="250" r="5" fill="#C47C2D"/>
+  <path d="M78 122 H172" stroke="#A84E2E" stroke-width="5" stroke-linecap="round"/>
+  <text x="78" y="218" fill="#203A31" font-family="Georgia, 'Times New Roman', serif" font-size="67" font-weight="700">Learn About</text>
+  <text x="78" y="298" fill="#203A31" font-family="Georgia, 'Times New Roman', serif" font-size="78" font-weight="700">Jainism</text>
+  <text x="82" y="353" fill="#765643" font-family="Arial, Helvetica, sans-serif" font-size="23" letter-spacing="1.2">TEACHINGS  ·  TEXTS  ·  ETHICS</text>
+  <text x="82" y="384" fill="#765643" font-family="Arial, Helvetica, sans-serif" font-size="23" letter-spacing="1.2">HISTORY  ·  LIVING TRADITIONS</text>
+</svg>

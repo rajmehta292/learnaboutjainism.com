@@ -32,6 +32,7 @@ npm run build               # production build
 npm start                    # serve a production build
 npm run mobile:start         # start the Expo app for iOS, Android, or web preview
 npm run mobile:assets        # regenerate the app icon and splash PNGs from the SVG sources
+npm run assets:store --workspace=mobile # generate Google Play store artwork
 npm run mobile:build:ios     # create an iOS store build with Expo Build
 npm run mobile:build:android # create an Android store build with Expo Build
 ```
