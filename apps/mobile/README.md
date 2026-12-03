@@ -56,7 +56,13 @@ The website's article inventory is still under human review. The app marks draft
 
 Store package IDs become the permanent identity of the app. Keep them stable after creating the App Store Connect and Google Play records.
 
-Expo generates the native `ios/` and `android/` folders when needed. Do not make those folders by hand or commit them unless the app later adopts a native customization that requires it.
+Expo can generate the native `ios/` and `android/` folders from the app configuration. Normally these generated folders are not kept in Git. If Apple confirms we should use Xcode Cloud for iOS, we will generate and commit a stable `ios/` project because Apple's cloud workflow expects a consistent Xcode project. If a future iOS release needs Xcode Cloud, see the [iOS release guide](../../docs/MOBILE_STORE_RELEASE.md#ios-build-4-local-upload-to-testflight) before changing that setup.
+
+## Testing on an iPad
+
+You do not need to buy a 13-inch iPad. If your 2018 entry-level model is **iPad (6th generation)**, update it to iPadOS 16.4 or later; this app's Expo SDK needs 16.4+, and TestFlight currently needs iPadOS 16.0+. Check the model name in **Settings > General > About** and update from **Settings > General > Software Update**. The older iPad can test the iPad layout, but not the iPhone-sized layout.
+
+For the eventual App Store listing, Apple requires a 13-inch iPad screenshot because the app supports iPad. A Mac running Xcode's 13-inch iPad Simulator can capture it; you do not need to own that iPad. This screenshot is needed for App Store review, not to upload a build to TestFlight. See the [store release guide](../../docs/MOBILE_STORE_RELEASE.md#iphone-and-ipad-testing-without-buying-a-large-ipad) for the plain-language release steps.
 
 ## Useful commands
 
@@ -68,11 +74,11 @@ npm run mobile:lint           # check mobile source with ESLint
 npm run mobile:typecheck      # check TypeScript types
 npm run mobile:assets         # regenerate the icon and splash images from SVG sources
 npm run assets:store --workspace=mobile # generate Google Play icon and feature graphic
-npm run mobile:build:ios      # build an iOS store binary in Expo's cloud
+npm run mobile:build:ios      # create a new signed EAS build; build 4 is already available
 npm run mobile:build:android  # build an Android store binary in Expo's cloud
 ```
 
-Cloud builds and uploads require an Expo account login and store signing credentials. Read [the store release checklist](../../docs/MOBILE_STORE_RELEASE.md) before using a build or submit command.
+Cloud builds require an Expo login and signing credentials. iOS build 4 has been uploaded; Apple reports upload **COMPLETE** and build **VALID**. It is assigned to the internal **Family** group and Raj's tester status is **INSTALLED**. It is also in Apple beta review for external TestFlight; two testers have been added to **Family and Friends**, but App Store Connect currently says **No Builds Available** until review finishes. Automatic tester notifications are enabled. Do not run the uploader again for this build. The `.p8` key stays on this computer and was not sent to Expo. See the [build 4 upload guide](../../docs/MOBILE_STORE_RELEASE.md#ios-build-4-local-upload-to-testflight).
 
 The Google Play feature graphic is an editable SVG at `assets/store/google-play-feature-graphic.svg`. From the mobile folder, run `npm run assets:store` to make the PNG feature graphic and 512 × 512 Play icon. Store screenshots must show the app running on an iPhone or iOS Simulator and an Android phone or emulator. Do not make up screenshots or use the website preview as if it were the native app. Apple and Google require screenshots to represent the real app experience.
 
@@ -80,6 +86,13 @@ The Google Play feature graphic is an editable SVG at `assets/store/google-play-
 
 The app uses no private API key. Its public content server address is not a secret and can be changed with `EXPO_PUBLIC_API_ROOT` when needed.
 
-Expo Build stores iOS distribution credentials and Android upload credentials for the project. Do not save copies of these secrets in the repository. Google Play submission may use a restricted service-account JSON file stored through Expo's secure credential service. The app itself does not need that file.
+There are two Apple credentials with different jobs:
+
+- **Signing certificate and provisioning profile:** Expo stores these and EAS uses them to sign the iPhone app file. Apple has not clarified whether this arrangement is allowed for this account.
+- **App Store Connect API key (`.p8`):** this is separate. It lets a tool make approved requests to Apple after an app is signed. The Team key `Jainism Local Uploader` has the Developer role, can reach all apps on this Apple team, and is stored outside this repository at `%LOCALAPPDATA%\LearnAboutJainism\AppleKeys\AuthKey_366S8QRPY3.p8`. It is not stored in Expo. It was used locally to upload build 4 directly to Apple; Apple's API reports upload **COMPLETE** and build **VALID**.
+
+**Current iOS status:** Build 4 (iOS 1.0.0, build 4) was uploaded directly from this computer to App Store Connect using the local API key after you explicitly told me to proceed. Apple's API reports upload **COMPLETE** and build **VALID**. Raj is already in the internal **Family** TestFlight group, and Apple's tester state is **INSTALLED**. External TestFlight review is now **Waiting for Review**. Two testers have been added to the **Family and Friends** group; App Store Connect currently shows **No Builds Available** while Apple reviews the build. Automatic tester notifications are enabled. Open TestFlight on the iPhone signed into `raj.dmehta292@gmail.com` to launch the internal build. Do not upload build 4 again or remove Expo's current signing credentials. You explained that you are directing the AI tool as you would a local script; Apple has not provided a written interpretation of the agreement's Service Provider clauses or their application to this workflow and EAS signing setup. See the [build 4 upload guide](../../docs/MOBILE_STORE_RELEASE.md#ios-build-4-local-upload-to-testflight).
+
+Do not save copies of signing keys or upload credentials in the repository, and never put them in `EXPO_PUBLIC_*`. Google Play submission may use a restricted service-account JSON file stored through Expo's secure credential service. The app itself does not need that file.
 
 The app only needs internet connectivity to fetch articles. It does not request location, camera, microphone, contacts, or notification permissions. Avoid adding a permission unless a shipped feature requires it.
