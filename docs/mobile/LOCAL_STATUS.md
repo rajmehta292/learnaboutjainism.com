@@ -1,8 +1,8 @@
 # Local mobile project status
 
-Generated locally: 2026-12-03T11:50:10.612Z
+Generated locally: 2026-12-03T11:59:42.018Z
 
-This snapshot reads project files and Git only by default. With the optional --apple flag, it reads the latest iOS build-upload state from App Store Connect using the existing local Developer-role API key. It never prints the key or changes Apple data. It does not contact Google Play, Expo, Cloudflare, or GitHub.
+This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Both are read-only. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit. It does not read signing files or change provider data.
 
 ## App identity
 
@@ -29,20 +29,25 @@ This snapshot reads project files and Git only by default. With the optional --a
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 8 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T11:50:10.612Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
+- Apple reports iOS 1.0.0 build 8 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T11:59:42.018Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
+
+## Live Expo/EAS read-only check
+
+- Latest ios build: 1.0.0 (8), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T11:50:30.122Z; built from a different Git commit (current source is newer or from another branch) [b0598b6d3dd9]. Latest android build: 1.0.0 (5), FINISHED, Expo SDK 58.0.0, updated 2026-12-02T08:50:22.952Z; built from a different Git commit (current source is newer or from another branch) [0a255597f1a4].
+- This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.
 
 ## Source-control snapshot
 
 - Branch: codex/mobile-product-phase
-- Changed or untracked paths: 0
+- Changed or untracked paths: 5
 - Last date present in the release tracker: 2026-12-03
 - Credential-like files tracked in Git: 0
 
 ## Checks this snapshot does not refresh
 
 - Apple: TestFlight group/review, screenshots, privacy answers, age rating, content rights, and regional declarations.
-- Expo: build results and signing credential expiry.
+- Expo: signing-credential expiry and build details beyond latest platform status.
 - Google Play: testing track, tester-count period, listing, Data safety, and policy tasks.
 - Website hosting: this command does not query Cloudflare; use the latest dated check in the release tracker.
 - Feedback: TestFlight reports and the website issue inbox.

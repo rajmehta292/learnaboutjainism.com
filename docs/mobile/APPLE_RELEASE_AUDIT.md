@@ -1,6 +1,6 @@
 # Apple release audit
 
-Checked against Apple's current public guidance and read-only App Store Connect checks at 11:48 UTC on December 3, 2026. Store rules and account dashboards can change; recheck the linked Apple pages and App Store Connect before each submission.
+Checked against Apple's current public guidance and read-only App Store Connect checks at 11:59 UTC on December 3, 2026. Store rules and account dashboards can change; recheck the linked Apple pages and App Store Connect before each submission.
 
 ## Read this first
 
@@ -8,7 +8,7 @@ An uploaded build is not the same thing as an approved TestFlight build or a rel
 
 ## Overall verdict: not ready for public release
 
-The latest candidate is version 1.0.0 build 8. EAS completed its signed iOS archive, and Apple's Build Upload API accepted it on December 3, 2026. At 11:48 UTC Apple still marked build 8 `VALID` and assigned it to the owner's internal Family group. Its build log confirms the iOS 27.1 SDK. Build 8 includes local-reflection reminders and the latest TestFlight visual-feedback fixes, but still needs owner-device checks. Build 4 remains in `WAITING_FOR_REVIEW`, so Apple will not accept another build of version 1.0.0 into beta review until that review finishes. The external group does not yet have build 8, and the build-specific What to Test note has not been saved in App Store Connect. No public App Store submission has been made. Required screenshots, actual-device verification, and final declarations are still outstanding.
+The latest candidate is version 1.0.0 build 8. EAS completed its signed iOS archive, and Apple's Build Upload API accepted it on December 3, 2026. At 11:59 UTC Apple still marked build 8 `VALID` and assigned it to the owner's internal Family group. EAS reports its source commit as `b0598b6d3dd9`, which differs from the current project branch; build 8 does not include the latest source-only journal, practice reminder, or subject close control. Its build log confirms the iOS 27.1 SDK. Build 8 includes local-reflection reminders and the latest TestFlight visual-feedback fixes, but still needs owner-device checks. Build 4 remains in `WAITING_FOR_REVIEW`, so Apple will not accept another build of version 1.0.0 into beta review until that review finishes. The external group does not yet have build 8, and the build-specific What to Test note has not been saved in App Store Connect. No public App Store submission has been made. Required screenshots, actual-device verification, and final declarations are still outstanding.
 
 ## Status table
 
@@ -16,7 +16,7 @@ The latest candidate is version 1.0.0 build 8. EAS completed its signed iOS arch
 | --- | --- | --- |
 | App identity | `com.learnaboutjainism.app`; Apple app record 6841794856 | Set up |
 | Apple SDK upload requirement | Since April 28, 2026, uploads must use Xcode 26 or later and the iOS/iPadOS 26 SDK. Build 8's Xcode log shows the iOS 27.1 SDK, which exceeds today's minimum and the announced April 2027 SDK floor. | Recheck the requirement before later uploads |
-| Build upload | Latest read-only App Store Connect status at 11:48 UTC: build 8 `VALID`, assigned to internal Family | Install build 8 internally and run the feedback checks |
+| Build upload | Latest read-only App Store Connect status at 11:59 UTC: build 8 `VALID`, assigned to internal Family | Install build 8 internally and run the feedback checks |
 | Internal TestFlight | Build 8 is assigned to the internal Family group; build 5 remains the earlier valid version | Open TestFlight with the owner's Apple Account, install build 8, and test it on the available iPhone and iPad |
 | External TestFlight | External group Family and Friends has two tester records. Build 8 is not assigned. Read-only check found build 4 `WAITING_FOR_REVIEW`; build 8 is not in review. | Wait until build 4 is no longer in beta review. Then an Account Holder, Admin, or App Manager can attach build 8, add the What to Test note, and submit it for Beta App Review |
 | Beta test information | Plain-language What to Test note for build 8 is drafted in `FEEDBACK_LOG.md`; a fresh read-only preflight confirms reviewer contact and app beta description are ready, but build 8's note is not saved in App Store Connect | Save the note in App Store Connect after build 4's review finishes and after build 8 passes device checks |

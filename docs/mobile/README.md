@@ -29,7 +29,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 
 ## Generated status snapshot
 
-Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, source-only features, Git state, and the external account checks that still need a fresh look. `npm run mobile:status -- --apple` reads selected App Store Connect release facts. The report does not print the key or change provider data.
+Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, source-only features, and Git state. Add `-- --apple` for read-only App Store Connect build/TestFlight status, or `-- --eas` for latest iOS and Android EAS build status; combine them as `npm run mobile:status -- --apple --eas`. The EAS check stores no signed download/log links, and neither check creates or submits a build. The report does not print the Apple key or change provider data.
 ## Where the code is
 
 - `apps/mobile/src/app` contains phone screens.
@@ -38,7 +38,7 @@ Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md
 - `src/app/[locale]` contains localized website screens.
 - `messages` contains English, Hindi, and Gujarati website copy.
 
-From the repository root, `npm run mobile:start` starts the app preview. `npm run mobile:typecheck`, `npm run mobile:lint`, and `npm run lint` check the code. Run `npm run mobile:status -- --apple` for a read-only App Store Connect snapshot and `npm run mobile:beta:check` for the external beta readiness check. These checks do not replace testing on actual iPhones and Android phones.
+From the repository root, `npm run mobile:start` starts the app preview. `npm run mobile:typecheck`, `npm run mobile:lint`, and `npm run lint` check the code. Run `npm run mobile:status -- --apple --eas` for a combined read-only release snapshot and `npm run mobile:beta:check` for the external beta readiness check. These checks do not replace testing on actual iPhones and Android phones.
 
 ## Security rule
 

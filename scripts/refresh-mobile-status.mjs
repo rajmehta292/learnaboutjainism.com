@@ -151,6 +151,40 @@ async function getLatestAppleUpload(version) {
   return { build: buildNumber, state, processingState, betaGroups, externalGroupState, betaReviewState, sameVersionReviewBlockers, detailNote };
 }
 
+function getLatestEasBuild(platform) {
+  const mobileRoot = path.join(root, "apps/mobile");
+  const args = ["eas-cli@latest", "build:list", "--platform", platform, "--limit", "1", "--json"];
+  const command = process.platform === "win32" ? (process.env.ComSpec ?? "cmd.exe") : "npx";
+  const commandArgs = process.platform === "win32"
+    ? ["/d", "/s", "/c", "npx " + args.join(" ")]
+    : args;
+  try {
+    const output = execFileSync(command, commandArgs, {
+      cwd: mobileRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      windowsHide: true,
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const records = JSON.parse(output);
+    const build = Array.isArray(records) ? records[0] : null;
+    if (!build) return { platform, state: "no builds found" };
+
+    // EAS JSON includes short-lived signed artifact and log URLs. Keep only these non-secret fields.
+    return {
+      platform,
+      state: String(build.status ?? "unknown"),
+      version: String(build.appVersion ?? "unknown"),
+      build: String(build.appBuildVersion ?? "unknown"),
+      sdk: String(build.sdkVersion ?? "unknown"),
+      commit: String(build.gitCommitHash ?? "unknown"),
+      updatedAt: String(build.updatedAt ?? build.createdAt ?? "unknown"),
+    };
+  } catch {
+    return { platform, state: "not refreshed; check Expo sign-in in apps/mobile" };
+  }
+}
+
 const mobilePackage = await readJson("apps/mobile/package.json");
 const appConfig = await readJson("apps/mobile/app.json");
 const expo = appConfig.expo;
@@ -184,23 +218,40 @@ const websitePreferencesMigrationExists = await readFile(path.join(root, "functi
   .then(() => true, () => false);
 const now = new Date().toISOString();
 const branch = runGit(["branch", "--show-current"]);
-const appleRequested = process.argv.slice(2).length === 1 && process.argv[2] === "--apple";
-if (process.argv.slice(2).length && !appleRequested) {
-  throw new Error("Supported option: --apple (read-only App Store Connect build-upload check).");
+const requestedOptions = process.argv.slice(2);
+const unsupportedOptions = requestedOptions.filter((option) => !["--apple", "--eas"].includes(option));
+if (unsupportedOptions.length) {
+  throw new Error("Supported options: --apple and --eas (read-only provider status checks).");
 }
+const appleRequested = requestedOptions.includes("--apple");
+const easRequested = requestedOptions.includes("--eas");
 const appleUpload = appleRequested ? await getLatestAppleUpload(expo.version) : null;
 const appleStatus = !appleRequested
   ? "Not queried; run npm run mobile:status -- --apple to read the latest iOS build-upload state."
   : appleUpload
     ? "Apple reports iOS " + expo.version + " build " + appleUpload.build + " upload state " + appleUpload.state + " and TestFlight build state " + appleUpload.processingState + " at " + now + ". Assigned groups: " + (appleUpload.betaGroups.length ? appleUpload.betaGroups.join(", ") : "none shown") + ". External Family and Friends: " + appleUpload.externalGroupState + ". This build's beta review: " + appleUpload.betaReviewState + ". Same-version reviews still in progress: " + (appleUpload.sameVersionReviewBlockers.length ? appleUpload.sameVersionReviewBlockers.join(", ") : "none reported") + (appleUpload.detailNote ? ". " + appleUpload.detailNote : "")
     : "No matching iOS build upload was returned by Apple at " + now + ".";
+const currentCommit = runGit(["rev-parse", "HEAD"]);
+const easBuilds = easRequested ? [getLatestEasBuild("ios"), getLatestEasBuild("android")] : [];
+const easStatus = !easRequested
+  ? "Not queried; run npm run mobile:status -- --eas to read the latest iOS and Android builds."
+  : easBuilds.map((build) => {
+    if (build.version === undefined) return "Latest " + build.platform + " build: " + build.state + ".";
+    const sourceRelation = build.commit === "unknown"
+      ? "source commit not reported"
+      : build.commit === currentCommit
+        ? "built from current Git commit"
+        : "built from a different Git commit (current source is newer or from another branch)";
+    return "Latest " + build.platform + " build: " + build.version + " (" + build.build + "), " + build.state
+      + ", Expo SDK " + build.sdk + ", updated " + build.updatedAt + "; " + sourceRelation + " [" + build.commit.slice(0, 12) + "].";
+  }).join(" ");
 
 const lines = [
   "# Local mobile project status",
   "",
   "Generated locally: " + now,
   "",
-  "This snapshot reads project files and Git only by default. With the optional --apple flag, it reads the latest iOS build-upload state from App Store Connect using the existing local Developer-role API key. It never prints the key or changes Apple data. It does not contact Google Play, Expo, Cloudflare, or GitHub.",
+  "This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Both are read-only. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit. It does not read signing files or change provider data.",
   "",
   "## App identity",
   "",
@@ -230,6 +281,11 @@ const lines = [
   "- " + appleStatus,
   "- This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.",
   "",
+  "## Live Expo/EAS read-only check",
+  "",
+  "- " + easStatus,
+  "- This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.",
+  "",
   "## Source-control snapshot",
   "",
   "- Branch: " + (branch || "detached"),
@@ -241,7 +297,7 @@ const lines = [
   "## Checks this snapshot does not refresh",
   "",
   "- Apple: TestFlight group/review, screenshots, privacy answers, age rating, content rights, and regional declarations.",
-  "- Expo: build results and signing credential expiry.",
+  "- Expo: signing-credential expiry and build details beyond latest platform status.",
   "- Google Play: testing track, tester-count period, listing, Data safety, and policy tasks.",
   "- Website hosting: this command does not query Cloudflare; use the latest dated check in the release tracker.",
   "- Feedback: TestFlight reports and the website issue inbox.",
@@ -255,3 +311,4 @@ console.log("App version " + expo.version + "; iOS " + expo.ios?.bundleIdentifie
 console.log("App-config Android permissions: " + androidPermissions.length + "; iOS usage prompts: " + iosPermissions.length + "; notification plugin: " + Boolean(notificationPlugin) + "; remote notifications disabled: " + Boolean(notificationPlugin && !remoteNotificationsEnabled) + ".");
 console.log("Git branch " + (branch || "detached") + "; changed paths " + changes.length + "; credential-like tracked files " + secretLikeTracked.length + ".");
 console.log(appleStatus);
+console.log(easStatus);
