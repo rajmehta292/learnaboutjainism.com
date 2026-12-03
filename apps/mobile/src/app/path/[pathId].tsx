@@ -39,7 +39,7 @@ export default function ReadingPathScreen() {
         ))}
       </View>
 
-      <Text style={styles.note}>These are optional reading sequences, not instructions for religious practice. Linked topic entries may still be drafts.</Text>
+      <Text style={styles.note}>Follow these topics in order, or choose one that interests you. Save a topic to return to it later.</Text>
     </Page>
   );
 }

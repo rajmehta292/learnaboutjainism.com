@@ -610,6 +610,93 @@ html:lang(hi-IN) .reader-tools {
   background: var(--color-surface-alt);
 }
 
+.mobile-coming {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(230px, 0.7fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  margin-block: clamp(3.5rem, 7vw, 5.5rem);
+  padding: clamp(1.5rem, 5vw, 3.4rem);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: linear-gradient(125deg, var(--color-surface-alt), var(--color-surface) 78%);
+}
+
+.mobile-coming .eyebrow {
+  color: var(--color-saffron);
+}
+
+.mobile-coming h2 {
+  max-width: 620px;
+  margin-bottom: 0.8rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.mobile-coming__lead {
+  max-width: 660px;
+  margin-bottom: 1.2rem;
+  color: var(--color-ink-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.mobile-coming__copy ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  color: var(--color-ink);
+  list-style: none;
+}
+
+.mobile-coming__copy li {
+  display: grid;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: 0.65rem;
+  line-height: 1.55;
+}
+
+.mobile-coming__copy li::before {
+  content: "—";
+  color: var(--color-saffron);
+}
+
+.mobile-coming__availability {
+  padding: 1.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 58%);
+}
+
+.mobile-coming__platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.mobile-coming__platforms span {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-ink-muted);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
+.mobile-coming__availability p {
+  margin-bottom: 1.2rem;
+  color: var(--color-ink-muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.mobile-coming__availability .button {
+  width: 100%;
+  justify-content: center;
+}
+
 .pathway-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -670,6 +757,12 @@ html:lang(hi-IN) .reader-tools {
   margin: 0 auto 1.2rem;
   color: var(--color-ink-muted);
   font-size: 1.02rem;
+}
+
+@media (max-width: 760px) {
+  .mobile-coming {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Page introductions and reading paths */

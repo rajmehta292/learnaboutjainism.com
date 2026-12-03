@@ -26,7 +26,7 @@
     "footerFeedback": "Suggest a correction or accessibility fix",
     "editionStatus": "",
     "footerLine": "Information about Jainism.",
-    "needsReview": "Needs verification",
+    "needsReview": "More to explore",
     "adminLogin": "Librarian sign-in",
     "account": "Sign in",
     "footerPrivacy": "Privacy"
@@ -107,6 +107,16 @@
         "action": "Read about the library"
       }
     ],
+    "mobile": {
+      "eyebrow": "Coming soon",
+      "title": "A Jain companion for your day",
+      "body": "We are shaping a mobile experience for thoughtful daily learning and practice, with gentle reminders you control, optional reflection prompts, and a private journal.",
+      "featureOne": "Choose which practices you want to include in your day.",
+      "featureTwo": "Set reminders for a reflection or a samayik practice that fits your tradition.",
+      "featureThree": "Keep personal journal entries private on your device.",
+      "availability": "The mobile app is being prepared for iPhone and Android. Store links will appear here when testing is complete.",
+      "button": "Explore the topic library"
+    },
     "closingEyebrow": "More to read",
     "closingTitle": "Browse more topics",
     "closingBody": "Open a topic page or follow a reading path.",
@@ -351,7 +361,7 @@
     "entryBody": "Read related topics in the library.",
     "howReviewWorks": "Browse topics",
     "browseTopics": "Browse topics",
-    "needsReview": "Needs verification"
+    "needsReview": "More to explore"
   },
   "Pending": {
     "metadataTitle": "Article language",
@@ -402,8 +412,8 @@
     "deleteAccount": "Delete my account",
     "deleteConfirm": "Delete your account, reading history, saved topics, and notes? This cannot be undone.",
     "deleteError": "Your account could not be deleted. Try again.",
-    "configurationError": "Google sign-in is not connected yet. Please try again later.",
-    "databaseError": "Account storage is not ready yet. Please try again later.",
+    "configurationError": "Google sign-in is not available right now. Please try again later.",
+    "databaseError": "Your reading account is unavailable right now. Please try again later.",
     "cancelledError": "Google sign-in was cancelled.",
     "expiredError": "That sign-in link expired. Please start again.",
     "googleError": "Google could not complete sign-in. Please try again.",

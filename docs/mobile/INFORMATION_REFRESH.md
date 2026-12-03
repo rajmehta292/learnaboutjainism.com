@@ -1,0 +1,34 @@
+# Keeping app and release information current
+
+There is no safe universal “sync everything” credential. Apple, Google, Expo, Cloudflare, GitHub, website feedback, and TestFlight each hold different facts and permissions. This guide is the repeatable refresh process; it avoids broad API keys and keeps personal data out of Git.
+
+## Generate the local status snapshot
+
+Run `npm run mobile:status` from the repository root for a local snapshot. Add `-- --apple` to read selected iOS build, group, and beta-review state with the existing local Developer-role key; it is read-only and never prints the key. It cannot perform external distribution. For Cloudflare, a read-only account check on December 3, 2026 found `learnaboutjainism.com` on the Free Website plan, the Pages project `learnaboutjainism`, and zero Logpush jobs. The account permission did not expose the Logs retention-flag endpoint. Cloudflare's current docs state that Pages Function logs are live-only and not stored, while the separate HTTP request analytics dataset retains at least 31 days on Free domains and is sampled. Recheck the exact account plan, dataset, and retention when forms are prepared; Google Play, Expo, and user feedback dashboards also need their own checks.
+## At each release or store review
+
+1. **Source control:** check `git status`, active branch, recent commits, and the current app version/build number.
+2. **Code:** review app config, native permissions, installed dependencies, and the privacy-policy page. Confirm no feature was added that changes data collection.
+3. **Apple:** inspect build processing, TestFlight review and group availability, beta notes, current App Store version, screenshots, updated age-rating questionnaire, privacy answers, content rights, territories, and any China-specific declarations.
+4. **Google:** inspect app bundle state, target API requirements, testing track and tester-count gate, listing screenshots, age rating, Data safety, content rights, and trader contact disclosure.
+5. **Expo:** confirm project link and build result, signing credential expiry, and build logs. Never put credential values in notes or Git.
+6. **Cloudflare/site:** verify the current Pages deployment and feedback route; distinguish ephemeral Pages Function log streams from retained sampled HTTP request analytics and review any configured Logpush destination. Do not interpret zero Logpush jobs as zero provider analytics.
+7. **Feedback:** review TestFlight feedback and the website feedback issue/review queue; summarize without names or emails.
+8. **Update docs:** change the dated status in [the Apple audit](APPLE_RELEASE_AUDIT.md), [feedback log](FEEDBACK_LOG.md), [product backlog](PRODUCT_BACKLOG.csv), and [release tracker](RELEASE_TRACKER.csv). Mark unknown as “not verified,” never as complete.
+9. **Verify:** run lint/typecheck/build or site audit appropriate to the code change; record exact command, date, result, and untested device classes.
+
+## Access and secrets
+
+- Sign in through the account owner's browser session when needed. Do not request or record passwords or one-time codes.
+- Use a narrowly scoped API credential only when the relevant service offers it and the task truly needs it. A Team App Store Connect key can affect all apps in the team even if a local script targets one app.
+- Store credentials in OS-protected storage, service credential vaults, or approved secret managers, never in `.env` files committed to Git.
+- Do not publish tester emails, App Review phone details, private feedback screenshots, account identifiers beyond public app IDs, private journal content, or access tokens.
+- A status screenshot is evidence for that moment, not a promise that an external review is complete.
+
+## TestFlight feedback refresh
+
+Run `npm run mobile:feedback` to read screenshot feedback and crash-report summaries from Apple using the existing local Developer-role key. Apple permits that role to read TestFlight feedback. By default the command does not save screenshots or crash logs, display account contact fields, or write comments to files. Free-text comments are shown after basic email and phone redaction. If visual inspection is needed, `npm run mobile:feedback -- --download-screenshots` saves screenshot attachments in `%LOCALAPPDATA%\LearnAboutJainism\TestFlightFeedback`, outside Git. Read the output carefully, then add only a privacy-safe, name-free summary to [the feedback log](FEEDBACK_LOG.md) and [the backlog](PRODUCT_BACKLOG.csv). Do not copy raw screenshots, contact details, or crash logs into Git.
+
+## Small automation roadmap
+
+Automate only non-secret checks first: CI can lint/typecheck, validate localization keys, audit web build links, check version consistency, and create a release evidence checklist. Keep App Store/Play legal forms and privacy declarations owner-reviewed. Any automated dashboard reader should use the smallest possible permission, store tokens outside Git, log only status fields, and never submit, publish, or alter legal answers without explicit owner review.

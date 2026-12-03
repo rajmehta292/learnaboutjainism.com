@@ -6,7 +6,7 @@ import { colors, spacing } from "../../lib/theme";
 const links = [
   { label: "Visit the website", url: "https://learnaboutjainism.com/en" },
   { label: "Read the privacy policy", url: "https://learnaboutjainism.com/en/privacy" },
-  { label: "How this library is reviewed", url: "https://learnaboutjainism.com/en/about-this-library" },
+  { label: "About the library", url: "https://learnaboutjainism.com/en/about-this-library" },
   { label: "Send feedback", url: "https://learnaboutjainism.com/en/feedback" },
 ];
 
@@ -16,13 +16,13 @@ export default function AboutScreen() {
       <Eyebrow>About the project</Eyebrow>
       <Text style={styles.title}>A careful guide to a living tradition</Text>
       <Text style={styles.body}>
-        Learn About Jainism is a learning library for exploring Jain ideas, texts, communities, and practices. It aims to make room for different Jain traditions and to show where the library’s content is still being reviewed.
+        Learn About Jainism is a learning library for exploring Jain ideas, texts, communities, and practices. It makes room for the many traditions and voices found across Jain communities.
       </Text>
 
       <View style={styles.notice}>
-        <Text style={styles.noticeTitle}>Editorial status</Text>
+        <Text style={styles.noticeTitle}>Explore with care</Text>
         <Text style={styles.noticeText}>
-          The catalogue is broader than its reviewed content. Many topics remain drafts. Read them as a starting point for study, and consult qualified teachers and reliable sources for religious practice.
+          Articles vary in depth, and Jain communities carry many perspectives. Explore more than one source and learn from teachers within your community.
         </Text>
       </View>
 
@@ -37,7 +37,7 @@ export default function AboutScreen() {
       </View>
 
       <Text style={styles.localData}>
-        Saved topics, completed reading, and cached articles are kept on this device. The app does not ask for location, camera, microphone, contact, or notification access.
+        Saved topics, reading progress, and cached articles stay on this device. Read the privacy policy for details about online article requests.
       </Text>
     </Page>
   );

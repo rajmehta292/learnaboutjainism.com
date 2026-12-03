@@ -1,0 +1,259 @@
+import { Link } from "expo-router";
+import { useEffect, useState } from "react";
+import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import Eyebrow from "../../components/Eyebrow";
+import Page from "../../components/Page";
+import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
+import {
+  applyReflectionReminderSettings,
+  emptyReminderSettings,
+  loadReflectionReminderSettings,
+  requestReflectionNotificationPermission,
+  type ReflectionReminderSettings,
+} from "../../lib/reflection-reminders";
+import { colors, spacing } from "../../lib/theme";
+
+const weekdays = [
+  { id: 1, short: "Sun", full: "Sunday" },
+  { id: 2, short: "Mon", full: "Monday" },
+  { id: 3, short: "Tue", full: "Tuesday" },
+  { id: 4, short: "Wed", full: "Wednesday" },
+  { id: 5, short: "Thu", full: "Thursday" },
+  { id: 6, short: "Fri", full: "Friday" },
+  { id: 7, short: "Sat", full: "Saturday" },
+];
+
+function formatTime(hour: number, minute: number) {
+  const period = hour < 12 ? "AM" : "PM";
+  const shownHour = hour % 12 || 12;
+  return `${shownHour}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
+function toggle<T extends string | number>(list: T[], value: T) {
+  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+}
+
+export default function ReflectScreen() {
+  const [settings, setSettings] = useState<ReflectionReminderSettings>(emptyReminderSettings);
+  const [draft, setDraft] = useState<ReflectionReminderSettings>(emptyReminderSettings);
+  const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void loadReflectionReminderSettings().then((value) => {
+      if (!active) return;
+      setSettings(value);
+      setDraft(value);
+      setReady(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const selectedThemes = draft.themes.length ? draft.themes : ["ahimsa" as ReflectionThemeId];
+  const reflection = reflectionForToday(selectedThemes);
+
+  function changeTime(deltaMinutes: number) {
+    const total = (draft.hour * 60 + draft.minute + deltaMinutes + 1440) % 1440;
+    setDraft((value) => ({ ...value, hour: Math.floor(total / 60), minute: total % 60 }));
+  }
+
+  async function save() {
+    if (!ready || saving) return;
+    setMessage("");
+    if (Platform.OS !== "web" && draft.enabled) {
+      if (draft.weekdays.length === 0 || draft.themes.length === 0) {
+        setMessage("Choose at least one day and one reflection theme first.");
+        return;
+      }
+      try {
+        const permission = await requestReflectionNotificationPermission();
+        if (permission === "unavailable") {
+          setMessage("Device reminders are available in the iPhone, iPad, and Android apps.");
+          return;
+        }
+        if (permission === "denied") {
+          Alert.alert(
+            "Notifications are turned off",
+            "You can allow reminders in your device settings. Your chosen schedule has not been activated.",
+            [
+              { text: "Not now", style: "cancel" },
+              { text: "Open Settings", onPress: () => { void Linking.openSettings(); } },
+            ],
+          );
+          return;
+        }
+      } catch {
+        setMessage("We could not check notification permission. Please try again.");
+        return;
+      }
+    }
+
+    setSaving(true);
+    try {
+      const result = await applyReflectionReminderSettings(draft, settings);
+      setSettings(result.settings);
+      setDraft(result.settings);
+      setMessage(result.cleanupPending
+        ? "Your choice is saved. The device will finish clearing the previous schedule."
+        : result.settings.enabled ? "Your reflection reminder is saved on this device." : "Your reflection reminders are off.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Your reminder choice could not be saved.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Page>
+      <Eyebrow>A quiet pause</Eyebrow>
+      <Text style={styles.title}>Reflect</Text>
+      <Text style={styles.intro}>A short prompt can make room for care and attention in an ordinary day. Take what is useful and leave what is not.</Text>
+
+      <View style={styles.reflectionCard}>
+        <Text style={styles.cardEyebrow}>A prompt for today · {reflectionThemes.find((theme) => theme.id === reflection.theme)?.label}</Text>
+        <Text style={styles.reflectionTitle}>{reflection.title}</Text>
+        <Text style={styles.prompt}>{reflection.prompt}</Text>
+        <Text style={styles.context}>{reflection.context}</Text>
+        <Link href={{ pathname: "/topic/[topicId]", params: { topicId: reflection.topicId } }} asChild>
+          <Pressable accessibilityRole="link" style={styles.topicLink}>
+            <Text style={styles.topicLinkText}>{reflection.topicLabel}  ›</Text>
+          </Pressable>
+        </Link>
+      </View>
+
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>An invitation, not a rule</Text>
+        <Text style={styles.noticeText}>Jain teachings and daily practices are expressed in many ways. These prompts are starting points for reflection, not instructions or a measure of anyone&apos;s practice.</Text>
+      </View>
+
+      <Text style={styles.sectionTitle}>Choose your reminders</Text>
+      <Text style={styles.helper}>Nothing is scheduled unless you choose a time, at least one day and theme, turn reminders on, and save.</Text>
+
+      <View style={styles.settingCard}>
+        <View style={styles.switchRow}>
+          <View style={styles.switchCopy}>
+            <Text style={styles.settingTitle}>Daily reflection reminders</Text>
+            <Text style={styles.settingDescription}>A gentle local notification at the time you choose.</Text>
+          </View>
+          <Switch
+            accessibilityLabel="Turn daily reflection reminders on or off"
+            value={draft.enabled}
+            onValueChange={(enabled) => { setDraft((value) => ({ ...value, enabled })); setMessage(""); }}
+            disabled={!ready || saving || Platform.OS === "web"}
+            trackColor={{ false: colors.line, true: colors.leaf }}
+          />
+        </View>
+        <Text style={styles.privacyNote}>The lock-screen message stays general. Your selected themes and schedule are stored on this device and are not sent to the website.</Text>
+      </View>
+
+      <Text style={styles.subhead}>Time</Text>
+      <View style={styles.timeCard}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" onPress={() => changeTime(-15)} style={styles.timeAdjust}>
+          <Text style={styles.timeAdjustText}>− 15 min</Text>
+        </Pressable>
+        <Text accessibilityLabel={`Reminder time ${formatTime(draft.hour, draft.minute)}`} style={styles.time}>{formatTime(draft.hour, draft.minute)}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes later" onPress={() => changeTime(15)} style={styles.timeAdjust}>
+          <Text style={styles.timeAdjustText}>+ 15 min</Text>
+        </Pressable>
+      </View>
+      <Text style={styles.footnote}>The time follows your device&apos;s local time zone. Delivery can vary with device power-saving settings.</Text>
+
+      <Text style={styles.subhead}>Days</Text>
+      <View style={styles.choiceRow}>
+        {weekdays.map((day) => {
+          const selected = draft.weekdays.includes(day.id);
+          return (
+            <Pressable
+              key={day.id}
+              accessibilityRole="checkbox"
+              accessibilityLabel={day.full}
+              accessibilityState={{ checked: selected }}
+              onPress={() => { setDraft((value) => ({ ...value, weekdays: toggle(value.weekdays, day.id).sort((a, b) => a - b) })); setMessage(""); }}
+              style={[styles.dayChoice, selected && styles.choiceSelected]}
+            >
+              <Text style={[styles.dayText, selected && styles.choiceTextSelected]}>{day.short}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Text style={styles.subhead}>Reflection themes</Text>
+      <View style={styles.themeList}>
+        {reflectionThemes.map((theme) => {
+          const selected = draft.themes.includes(theme.id);
+          return (
+            <Pressable
+              key={theme.id}
+              accessibilityRole="checkbox"
+              accessibilityLabel={`${theme.label}: ${theme.description}`}
+              accessibilityState={{ checked: selected }}
+              onPress={() => { setDraft((value) => ({ ...value, themes: toggle(value.themes, theme.id) })); setMessage(""); }}
+              style={[styles.themeChoice, selected && styles.choiceSelected]}
+            >
+              <View style={styles.themeCopy}>
+                <Text style={[styles.themeTitle, selected && styles.choiceTextSelected]}>{theme.label}</Text>
+                <Text style={styles.themeDescription}>{theme.description}</Text>
+              </View>
+              <Text style={[styles.checkmark, selected && styles.choiceTextSelected]}>{selected ? "✓" : "○"}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <Pressable accessibilityRole="button" onPress={() => { void save(); }} disabled={!ready || saving || Platform.OS === "web"} style={({ pressed }) => [styles.saveButton, (pressed || saving) && styles.savePressed, (!ready || saving || Platform.OS === "web") && styles.disabled]}>
+        <Text style={styles.saveButtonText}>{saving ? "Saving…" : "Save reminder choices"}</Text>
+      </Pressable>
+      {message ? <Text accessibilityRole="status" style={styles.status}>{message}</Text> : null}
+      {Platform.OS === "web" ? <Text style={styles.footnote}>Open this screen in the iPhone, iPad, or Android app to schedule a reminder.</Text> : null}
+      <Text style={styles.footerNote}>You can change or turn off reminders here at any time. No sound, badge, account, or network connection is needed for these local reminders.</Text>
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { color: colors.ink, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
+  intro: { color: colors.quiet, fontSize: 16, lineHeight: 24 },
+  reflectionCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section },
+  cardEyebrow: { color: colors.leaf, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
+  reflectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
+  prompt: { color: colors.ink, fontSize: 17, lineHeight: 26, marginTop: 12 },
+  context: { color: colors.quiet, fontSize: 13, lineHeight: 20, marginTop: 12 },
+  topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
+  topicLinkText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
+  notice: { backgroundColor: colors.stone, borderRadius: 14, padding: 16, marginTop: 14 },
+  noticeTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, marginBottom: 6 },
+  noticeText: { color: colors.quiet, fontSize: 13, lineHeight: 20 },
+  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 25, lineHeight: 32, marginTop: spacing.section },
+  helper: { color: colors.quiet, fontSize: 13, lineHeight: 20, marginTop: 6 },
+  settingCard: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 15, marginTop: 14 },
+  switchRow: { alignItems: "center", flexDirection: "row", gap: 12 },
+  switchCopy: { flex: 1 },
+  settingTitle: { color: colors.ink, fontWeight: "700", fontSize: 15 },
+  settingDescription: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  privacyNote: { color: colors.quiet, fontSize: 12, lineHeight: 18, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10, marginTop: 12 },
+  subhead: { color: colors.ink, fontSize: 16, fontWeight: "700", marginTop: 20, marginBottom: 9 },
+  timeCard: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, minHeight: 60, paddingHorizontal: 10 },
+  timeAdjust: { borderRadius: 8, minHeight: 42, justifyContent: "center", paddingHorizontal: 9 },
+  timeAdjustText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
+  time: { color: colors.ink, fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  footnote: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 7 },
+  choiceRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
+  dayChoice: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, borderColor: colors.line, borderWidth: 1, backgroundColor: colors.paper },
+  dayText: { color: colors.quiet, fontSize: 12, fontWeight: "700" },
+  choiceSelected: { backgroundColor: colors.leaf, borderColor: colors.leaf },
+  choiceTextSelected: { color: colors.white },
+  themeList: { gap: 8 },
+  themeChoice: { minHeight: 58, alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: 12, backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+  themeCopy: { flex: 1 },
+  themeTitle: { color: colors.ink, fontSize: 14, fontWeight: "700" },
+  themeDescription: { color: colors.quiet, fontSize: 12, lineHeight: 17, marginTop: 3 },
+  checkmark: { color: colors.quiet, fontSize: 18 },
+  saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: colors.leaf, borderRadius: 11, marginTop: 20, paddingHorizontal: 16 },
+  savePressed: { opacity: 0.8 },
+  disabled: { opacity: 0.55 },
+  saveButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
+  status: { color: colors.ink, fontSize: 13, lineHeight: 19, marginTop: 10 },
+  footerNote: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 18, marginBottom: 20 },
+});

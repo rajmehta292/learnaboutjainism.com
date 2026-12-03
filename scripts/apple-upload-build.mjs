@@ -9,16 +9,16 @@ const APP_ID = "6841794856";
 const APP_NAME = "Learn About Jainism";
 const BUNDLE_ID = "com.learnaboutjainism.app";
 const VERSION = "1.0.0";
-const BUILD_NUMBER = "4";
+const BUILD_4_NUMBER = "4";
 const KEY_ID = "366S8QRPY3";
 const ISSUER_ID = "b6d5da9b-7118-4e78-987a-edf9ef868bf8";
-const EXPECTED_SHA256 = "8ab87e0920d065760d26b1e1b89b9bba6d28f22574707bd82ffe84e36d2aadab";
+const BUILD_4_SHA256 = "8ab87e0920d065760d26b1e1b89b9bba6d28f22574707bd82ffe84e36d2aadab";
 const LOCAL_APP_DATA = process.env.LOCALAPPDATA ?? path.join(homedir(), "AppData", "Local");
 const DEFAULT_IPA = path.join(
   LOCAL_APP_DATA,
   "LearnAboutJainism",
   "Builds",
-  "LearnAboutJainism-1.0.0-build-4.ipa",
+  `LearnAboutJainism-${VERSION}-build-${BUILD_4_NUMBER}.ipa`,
 );
 const PRIVATE_KEY_PATH = path.join(
   LOCAL_APP_DATA,
@@ -27,6 +27,42 @@ const PRIVATE_KEY_PATH = path.join(
   `AuthKey_${KEY_ID}.p8`,
 );
 const API_ROOT = "https://api.appstoreconnect.apple.com/v1";
+
+function parseUploadArgs(args) {
+  if (args.length === 0) {
+    return {
+      version: VERSION,
+      buildNumber: BUILD_4_NUMBER,
+      ipaPath: DEFAULT_IPA,
+      expectedSha256: BUILD_4_SHA256,
+    };
+  }
+
+  const values = new Map();
+  for (let index = 0; index < args.length; index += 2) {
+    const option = args[index];
+    const value = args[index + 1];
+    if (!option?.startsWith("--") || !value || values.has(option)) {
+      throw new Error("Use --version <version> --build <number> --ipa <path> --sha256 <64-digit-hash>.");
+    }
+    values.set(option, value);
+  }
+
+  const version = values.get("--version");
+  const buildNumber = values.get("--build");
+  const ipaPath = values.get("--ipa");
+  const expectedSha256 = values.get("--sha256")?.toLowerCase();
+  if (
+    values.size !== 4
+    || !/^\d+\.\d+(?:\.\d+)?$/.test(version ?? "")
+    || !/^\d{1,6}$/.test(buildNumber ?? "")
+    || !ipaPath
+    || !/^[a-f\d]{64}$/.test(expectedSha256 ?? "")
+  ) {
+    throw new Error("Use --version <version> --build <number> --ipa <path> --sha256 <64-digit-hash>.");
+  }
+  return { version, buildNumber, ipaPath, expectedSha256 };
+}
 
 function base64Url(value) {
   return Buffer.from(value).toString("base64url");
@@ -134,16 +170,17 @@ async function main() {
   if (process.platform !== "win32") {
     throw new Error("This prepared uploader is configured for Raj's Windows computer.");
   }
-  const ipaPath = path.resolve(process.argv[2] ?? DEFAULT_IPA);
+  const { version, buildNumber, ipaPath: inputPath, expectedSha256 } = parseUploadArgs(process.argv.slice(2));
+  const ipaPath = path.resolve(inputPath);
   const fileInfo = await stat(ipaPath).catch(() => null);
-  if (!fileInfo?.isFile()) throw new Error(`The build 4 IPA is missing: ${ipaPath}`);
+  if (!fileInfo?.isFile()) throw new Error(`The selected iOS build IPA is missing: ${ipaPath}`);
   const ipa = await readFile(ipaPath);
   const sha256 = createHash("sha256").update(ipa).digest("hex");
-  if (sha256 !== EXPECTED_SHA256) {
-    throw new Error("This file is not the downloaded Learn About Jainism 1.0.0 (4) build. No upload was sent.");
+  if (sha256 !== expectedSha256) {
+    throw new Error("The IPA hash does not match the value supplied for this build. No upload was sent.");
   }
 
-  console.log(`${APP_NAME} — iOS ${VERSION} (build ${BUILD_NUMBER})`);
+  console.log(`${APP_NAME} — iOS ${version} (build ${buildNumber})`);
   console.log(`Bundle ID: ${BUNDLE_ID}`);
   console.log(`IPA: ${ipaPath}`);
   console.log(`File size: ${ipa.length.toLocaleString("en-US")} bytes`);
@@ -184,21 +221,21 @@ async function main() {
     privateKey,
   );
   const previousUpload = recentUploads?.data?.find(({ attributes }) =>
-    attributes?.cfBundleShortVersionString === VERSION
-    && attributes?.cfBundleVersion === BUILD_NUMBER
+    attributes?.cfBundleShortVersionString === version
+    && attributes?.cfBundleVersion === buildNumber
     && attributes?.platform === "IOS",
   );
   if (previousUpload) {
     const previousState = previousUpload.attributes?.state?.state ?? previousUpload.attributes?.state;
-    throw new Error(`Apple already has iOS ${VERSION} build ${BUILD_NUMBER}${previousState ? ` (${previousState})` : ""}. No duplicate upload was started; check App Store Connect > Learn About Jainism > TestFlight.`);
+    throw new Error(`Apple already has iOS ${version} build ${buildNumber}${previousState ? ` (${previousState})` : ""}. No duplicate upload was started; check App Store Connect > Learn About Jainism > TestFlight.`);
   }
 
   const buildUpload = await appStoreConnectRequest("POST", "/buildUploads", privateKey, {
     data: {
       type: "buildUploads",
       attributes: {
-        cfBundleShortVersionString: VERSION,
-        cfBundleVersion: BUILD_NUMBER,
+        cfBundleShortVersionString: version,
+        cfBundleVersion: buildNumber,
         platform: "IOS",
       },
       relationships: {

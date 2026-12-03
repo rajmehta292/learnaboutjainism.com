@@ -1,0 +1,70 @@
+# TestFlight feedback log
+
+## December 2, 2026 — build 4
+
+App Store Connect showed two screenshot-feedback reports from the app owner on device identifier `iPhone18_2` running iOS 27.2.1. Personal contact information is intentionally omitted here.
+
+### 1. Subject areas should open in place
+
+**Request:** Tapping a subject such as Jainism Basics should expand the topic list smoothly on the same screen, and going back should preserve the user's place.
+
+**Change made:** The library now expands/collapses subject areas inline with a short layout animation. It exposes expanded state to accessibility tools, respects the system's Reduce Motion setting, and enables Android's layout animation support where needed. Android hardware Back collapses the open subject. Article Back returns to the previous screen where possible, with a library fallback. React Native documents the Android flag and the current New Architecture behavior in its [LayoutAnimation guide](https://reactnative.dev/docs/layoutanimation).
+
+**Still verify:** On a fresh iOS build, open a subject, scroll, open an article, return, and confirm the subject and scroll position persist. Also verify reduce-motion behavior and VoiceOver/TalkBack labels. Current implementation evidence is code review plus type/lint checks; a physical-device check is still required.
+
+### 2. Tab icons and bottom safe area
+
+**Request:** Tab icons looked poor and the iOS home-indicator area overlapped/cut off the tab bar.
+
+**Change made:** The tab bar uses platform-native symbol sets (SF Symbols on iOS, Material symbols on Android/web) and adds the device's bottom safe-area inset to its height and padding.
+
+**Still verify:** Check iPhone with and without a home indicator, iPad, Android gesture navigation, and Android three-button navigation. Check focused/selected contrast, labels, tap target, and rotation.
+
+## December 2, 2026 — build 5
+
+A fresh App Store Connect feedback pull on December 3 found three additional screenshot reports for build 5 on device identifier `iPhone18_2`, iOS 27.2.1. These were not in the earlier hand-written log. Apple returned five screenshot reports total across builds 4 and 5, and no crash-feedback reports. The report text and attached screenshots were reviewed privately; no raw files or tester contact fields are stored in Git.
+
+### 3. Remove the large frame around the home introduction
+
+**Request:** The “Learn About Jainism” home introduction felt boxed in.
+
+**Change made:** The home introduction is now open on the page with typographic hierarchy and a text-style library link. The main reading paths also use open rows with separators rather than separate outlined cards.
+
+**Still verify:** Compare the home screen on iPhone and iPad, check the library link's contrast and touch target, and confirm the open layout remains clear with large text.
+
+### 4. Remove the outer box around topic lists
+
+**Request:** Expanded and browsed topics should not sit inside a heavy outlined panel.
+
+**Change made:** Library categories and topic collections now flow on the page with subtle separators. Expanded topics no longer repeat the category name under every title.
+
+**Still verify:** Check long and short topic titles, expanded lists, search results, and screen-reader grouping on both platforms.
+
+### 5. Keep each topic arrow beside its title
+
+**Request:** In build 5, the arrow appeared on a separate line, making the list feel dated and hard to scan.
+
+**Change made:** Topic rows now use a trailing platform-native chevron, explicit full-width row layout, and flexible title text so the title and action stay in one row.
+
+**Still verify:** On device, confirm long titles wrap within the text column while the chevron remains aligned at the far edge; check tap targets and VoiceOver/TalkBack announcement.
+
+The three build 5 reports are implemented in signed iOS build 8. Apple marked build 8 `VALID` on December 3, 2026; install and verify the exact build before an owner selects it for external TestFlight review.
+
+## How new feedback is handled
+
+1. Read the report and attached screenshot in App Store Connect or the relevant feedback channel.
+2. Record date, build, device/OS, behavior, expected result, and a privacy-safe summary here or in the backlog.
+3. Remove names, email addresses, device identifiers, and journal/personal content from Git documentation.
+4. Reproduce first, make the smallest complete fix, and add a regression check where practical.
+5. Confirm with the reporter or on the same device class; mark unverified until evidence exists.
+6. Include the fix in a versioned build and list the relevant test steps in TestFlight's “What to Test.”
+
+The website feedback endpoint is separate from TestFlight screenshot feedback. Review both sources at each release; see [the release feedback inbox process](INFORMATION_REFRESH.md).
+
+## Suggested TestFlight instructions for the next feedback build
+
+Use this in build 8's **What to Test** field after the build is `VALID`, the prior build 4 beta review has finished, and physical-device checks pass:
+
+> Please try expanding and collapsing subject areas in Library, open a topic, then go back and check that the list keeps your place. Check that topic titles and arrows stay aligned, and that the home and topic lists feel clear without large boxes. Try saving a topic and reopening one you have already loaded while offline. On Reflect, confirm reminders start off, choose a theme, days, and time, save, then turn reminders off. The operating system may delay or suppress notifications. Send feedback from TestFlight with your device model and OS version.
+
+The text describes only features that are in the current app. Add any new test instruction only after the corresponding feature exists in that build.

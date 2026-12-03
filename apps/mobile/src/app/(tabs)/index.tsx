@@ -22,6 +22,7 @@ export default function StudyScreen() {
         <Link href="/(tabs)/library" asChild>
           <Pressable accessibilityRole="button" style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}>
             <Text style={styles.primaryButtonText}>Browse the library</Text>
+            <Text accessibilityElementsHidden style={styles.primaryButtonArrow}>→</Text>
           </Pressable>
         </Link>
       </View>
@@ -37,7 +38,7 @@ export default function StudyScreen() {
                 <View style={styles.pathCopy}>
                   <Text style={styles.pathTitle}>{path.title}</Text>
                   <Text style={styles.pathDescription}>{path.description}</Text>
-                  <Text style={styles.pathAction}>Open reading path  ›</Text>
+                  <Text style={styles.pathAction}>Open reading path  →</Text>
                 </View>
               </Pressable>
             </Link>
@@ -55,9 +56,9 @@ export default function StudyScreen() {
       ) : null}
 
       <View style={styles.notice}>
-        <Text style={styles.noticeTitle}>About the articles</Text>
+        <Text style={styles.noticeTitle}>Learn with care</Text>
         <Text style={styles.noticeText}>
-          Many library entries are study drafts awaiting human review. The app labels their status and links to the library’s editorial approach.
+          Jain traditions have rich and varied teachings. Explore different sources and communities as you learn; for personal practice, seek guidance from a teacher you trust.
         </Text>
       </View>
     </Page>
@@ -66,27 +67,24 @@ export default function StudyScreen() {
 
 const styles = StyleSheet.create({
   hero: {
-    backgroundColor: colors.paper,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 18,
-    padding: 22,
     marginTop: 8,
+    marginBottom: 12,
   },
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 34, lineHeight: 40, marginBottom: 12 },
-  lead: { color: colors.quiet, fontSize: 16, lineHeight: 24, marginBottom: 22 },
-  primaryButton: { backgroundColor: colors.leaf, borderRadius: 10, alignSelf: "flex-start", paddingHorizontal: 18, paddingVertical: 13 },
-  primaryButtonText: { color: colors.white, fontWeight: "700", fontSize: 15 },
-  buttonPressed: { opacity: 0.82 },
-  paths: { gap: 10 },
-  pathCard: { flexDirection: "row", gap: 14, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: spacing.card },
-  cardPressed: { backgroundColor: colors.stone },
+  title: { color: colors.ink, fontFamily: "serif", fontSize: 36, lineHeight: 43, marginTop: 5, marginBottom: 12 },
+  lead: { color: colors.quiet, fontSize: 16, lineHeight: 24, marginBottom: 12 },
+  primaryButton: { alignSelf: "flex-start", minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },
+  primaryButtonText: { color: colors.leaf, fontWeight: "700", fontSize: 16 },
+  primaryButtonArrow: { color: colors.leaf, fontSize: 20, lineHeight: 24 },
+  buttonPressed: { opacity: 0.65 },
+  paths: { gap: 0 },
+  pathCard: { flexDirection: "row", alignItems: "flex-start", gap: 14, backgroundColor: "transparent", borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 19, paddingHorizontal: 4, minHeight: 92 },
+  cardPressed: { backgroundColor: colors.stone, borderRadius: 8 },
   pathIndex: { color: colors.brass, fontFamily: "serif", fontSize: 20, paddingTop: 2 },
   pathCopy: { flex: 1 },
   pathTitle: { color: colors.ink, fontFamily: "serif", fontSize: 20, lineHeight: 26 },
   pathDescription: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  pathAction: { color: colors.leaf, fontSize: 13, fontWeight: "700", marginTop: 12 },
-  topicList: { gap: 1, overflow: "hidden", borderRadius: 14, borderWidth: 1, borderColor: colors.line },
+  pathAction: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginTop: 12 },
+  topicList: { overflow: "hidden" },
   notice: { marginTop: spacing.section, backgroundColor: colors.stone, borderRadius: 14, padding: 16 },
   noticeTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, marginBottom: 6 },
   noticeText: { color: colors.quiet, fontSize: 13, lineHeight: 20 },
