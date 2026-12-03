@@ -160,8 +160,20 @@ The App Store Connect Apps page also warns that Apple trader status must be prov
 
 For TestFlight, the Test Information page has the beta description, feedback email, marketing URL, privacy-policy URL, and build-specific test instructions. The internal **Family** group remains available to Raj, whose tester state is **INSTALLED**. The external **Family and Friends** group has build 4 and the two requested tester records. Build 4 is **Waiting for Review** for external testing. App Store Connect shows **No Builds Available** while the beta review is pending; automatic notifications are enabled so Apple can notify the testers after approval. The testers' addresses are kept out of repository documentation.
 
+### How the external testers install the app
+
+The two people in the external group do not need App Store Connect accounts or developer permissions. They need an iPhone or iPad that can run iOS/iPadOS 16.4 or later and an Apple Account on the device. Apple says the invitation email address can be different from the Apple Account used on the device.
+
+1. Wait for Apple's TestFlight App Review to approve build 4. Its current status is **Waiting for Review**; the testers currently see **No Builds Available**.
+2. After approval, Apple will email the two invited testers because **Automatically notify testers** was selected when the build was submitted.
+3. On each device, install **TestFlight** from the App Store if it is not already installed. Open the invitation email on that iPhone or iPad, tap **View in TestFlight** (or the invitation link), and accept the invitation.
+4. In TestFlight, tap **Install** next to Learn About Jainism. After installation finishes, tap **Open** to launch the beta.
+5. To send feedback, open the app's page in TestFlight and use **Send Beta Feedback**. Include the device model, iOS/iPadOS version, and what happened; do not include passwords or other private information.
+
+If Apple approves the build but automatic notification does not arrive, open **App Store Connect → Learn About Jainism → TestFlight → iOS Builds**, find build 4, and choose **Notify Testers**. Apple says that sends the invitation notification to the testers. The invitation email can go to an address that is not the Apple Account signed into the device.
+
 1. Open TestFlight on the iPhone signed into `raj.dmehta292@gmail.com`. Build 4 is valid, assigned to the internal group, and the Account Holder is installed as a tester.
-2. Wait for Apple to finish beta review of build 4. Automatic notifications are enabled for the two testers added to **Family and Friends**; App Store Connect currently says the group has **No Builds Available**. Once Apple approves the build, confirm the testers receive an invitation and can install it.
+2. Wait for Apple to finish beta review of build 4. Automatic notifications are enabled for the two testers added to **Family and Friends**; App Store Connect currently says the group has **No Builds Available**. Once approved, follow the [tester install steps](#how-the-external-testers-install-the-app) and confirm they can install it.
 3. Test the build on the available iPhone and iPad; record issues before preparing another build.
 4. If a new iOS build is needed later, ask Apple for written guidance about signing first. Xcode Cloud may be an Apple-owned alternative; its first workflow requires one-time access to a Mac with Xcode.
 5. Review the saved app name, subtitle, description, category, support URL, privacy policy URL, copyright, age rating, and required screenshots.
@@ -290,6 +302,7 @@ The app's privacy policy section is on the website's English privacy page, and i
 - [Apple: add internal TestFlight testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers)
 - [Apple: invite external TestFlight testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers)
 - [Apple: provide TestFlight app information](https://developer.apple.com/help/app-store-connect/test-a-beta-version/provide-test-information/)
+- [Apple: TestFlight tester information](https://developer.apple.com/help/app-store-connect/reference/testflight/testflight-tester-information/)
 - [TestFlight App Store page: iPadOS compatibility](https://apps.apple.com/us/app/testflight/id899247664)
 - [Apple: submit an app for review](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app)
 - [Google Play: testing requirement for personal accounts](https://support.google.com/googleplay/android-developer/answer/14151465)
