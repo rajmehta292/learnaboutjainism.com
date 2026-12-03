@@ -6,10 +6,10 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 
 - The website and the Expo mobile app are separate releases in one repository.
 - iOS build 9 (version 1.0.0) has been processed and marked `VALID` by Apple. It is assigned to the existing internal Family group and was built from app source commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`; later branch commits update website privacy copy, release documentation, and status reporting, not the mobile app. It can be installed from TestFlight on the owner's iPhone now. The 2018 iPad meets the app's OS target if it runs iPadOS 16.4 or later, but uses a different Apple Account, so it can install through the external invite after approval. The signed IPA stays in the protected local Builds folder, outside this repository.
-- Build 9 is not assigned to the external Family and Friends group. Build 4 remains `WAITING_FOR_REVIEW`, so Apple will not review another build of this version until that review finishes. The Account Holder must later assign build 9 and submit it for beta review; the existing Developer-role API key cannot do this. Follow [the owner steps](TESTFLIGHT_OWNER_STEPS.md).
+- Build 9 is not assigned to the external Family and Friends group. The latest read-only preflight reports no same-version beta review still in progress, so the earlier queue blocker has cleared. After the owner checks build 9 on iPhone, the Account Holder must assign it and submit it for beta review; the existing Developer-role API key cannot do this. Follow [the owner steps](TESTFLIGHT_OWNER_STEPS.md).
 - All five TestFlight screenshot reports found so far are recorded in [the feedback log](FEEDBACK_LOG.md). Build 9 contains the feedback refinements, optional local reminders, private on-device journal, reflection-to-journal handoff, and subject-close control. Real-device and accessibility checks are still needed.
 - The App Store version is still a draft. Required store screenshots and some final declarations are outstanding.
-- Android production build 6 (versionCode 6) is still being built by EAS from the current mobile source. It has not been uploaded to Google Play; wait for the build to finish, then install and check it on a real Android phone before creating a Play internal test.
+- Android production build 6 (versionCode 6) finished in EAS from the current mobile source. It has not been uploaded to Google Play. The downloaded AAB structure is verified; test the app on a real Android phone before creating a Play internal test.
 - The live website has a translated “Mobile app coming soon” section in English, Hindi, and Gujarati. The current branch has newer body and journal wording than production; compare the live pages after integrating this source. It describes plans without promising that journaling or account sync are available.
 - Build 9 includes the optional local reflection reminders and on-device journal. Reminder choices and journal entries do not sync to the website or appear in reminder text. Permissions, storage, privacy, and device checks are documented in [Daily reflection and reminder feature](REFLECTION_REMINDERS.md) and [Journal storage and privacy](JOURNAL_PRIVACY.md).
 - Assessment: this iOS app is **not ready for public App Store submission yet**. Build 9 still needs device checks; external testing, required screenshots, editorial review, and final store declarations remain. See the live-state snapshot and audit below.
@@ -30,7 +30,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 
 ## Generated status snapshot
 
-Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, source-only features, and Git state. Add `-- --apple` for read-only App Store Connect build/TestFlight status, or `-- --eas` for latest iOS and Android EAS build status; combine them as `npm run mobile:status -- --apple --eas`. The EAS check stores no signed download/log links, and neither check creates or submits a build. The report does not print the Apple key or change provider data.
+Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, source-only features, and Git state. Add `-- --apple` for read-only App Store Connect build/TestFlight status, `-- --eas` for latest iOS and Android EAS build status, or `-- --website` to fetch public English, Hindi, and Gujarati home/privacy pages and compare them with this branch. For a combined check, run `npm run mobile:status -- --apple --eas --website`. The website check uses public GET requests only; it does not access Cloudflare credentials or data. Provider checks do not create or submit builds and do not print secrets.
 ## Where the code is
 
 - `apps/mobile/src/app` contains phone screens.
@@ -39,7 +39,7 @@ Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md
 - `src/app/[locale]` contains localized website screens.
 - `messages` contains English, Hindi, and Gujarati website copy.
 
-From the repository root, `npm run mobile:start` starts the app preview. `npm run mobile:typecheck`, `npm run mobile:lint`, and `npm run lint` check the code. Run `npm run mobile:status -- --apple --eas` for a combined read-only release snapshot and `npm run mobile:beta:check` for the external beta readiness check. These checks do not replace testing on actual iPhones and Android phones.
+From the repository root, `npm run mobile:start` starts the app preview. `npm run mobile:typecheck`, `npm run mobile:lint`, and `npm run lint` check the code. Run `npm run mobile:status -- --apple --eas --website` for a combined read-only release snapshot and `npm run mobile:beta:check` for the external beta readiness check. These checks do not replace testing on actual iPhones and Android phones.
 
 ## Security rule
 

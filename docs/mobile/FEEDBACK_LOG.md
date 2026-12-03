@@ -63,7 +63,7 @@ The website feedback endpoint is separate from TestFlight screenshot feedback. R
 
 ## Suggested TestFlight instructions for build 9
 
-Build 9 is Apple `VALID`, assigned to the internal Family group, and has not been device-checked or submitted for external beta review. Do not paste this note or submit build 9 externally until build 4's same-version beta review has finished and the owner has completed the checks in `TESTFLIGHT_OWNER_STEPS.md`.
+Build 9 is Apple `VALID`, assigned to the internal Family group, and has not been device-checked or submitted for external beta review. The latest read-only preflight reports no same-version beta review currently in progress. After the owner completes the checks in `TESTFLIGHT_OWNER_STEPS.md`, the Account Holder can paste this note and submit build 9 for external beta review.
 
 > Please try expanding and closing a subject in Library, opening an article, and returning to the same place. Check that long topic titles stay beside their arrows and that the home and topic lists are easy to scan. In Reflect, choose “Write about this reflection”; confirm that Journal shows the same reflection and adds it only after you tap the add button. Try saving a private journal note, then close and reopen the app to confirm it stays on this device. Reminders start off: if you choose to test them, set a theme, days, and time, save, allow notifications, and then turn reminders off. Also try saving a topic and reopening an article already loaded while offline. Do not put personal journal details in feedback. If something feels off, use TestFlight’s “Send Beta Feedback” with your device model and iOS/iPadOS version.
 

@@ -2,15 +2,15 @@
 
 This guide is for the Apple Account Holder using the existing Apple account. External testers do **not** need App Store Connect access. They accept Apple's TestFlight invitation and use the free TestFlight app on an iPhone or iPad.
 
-## What is ready (checked December 3, 2026 at 13:49 UTC)
+## What is ready (checked December 3, 2026 at 19:37 UTC)
 
-- iOS app version: 1.0.0, build 9 is the current source-matched candidate. Apple marked its upload `COMPLETE` and its TestFlight build `VALID`; at 13:49 UTC it was assigned to the internal Family group.
+- iOS app version: 1.0.0, build 9 is the current source-matched candidate. Apple marked its upload `COMPLETE` and its TestFlight build `VALID`; the latest read-only check confirms it is assigned to the internal Family group.
 - Build 9 was built from Git commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`. Its signed IPA stays outside Git in the protected local Builds folder; its SHA-256 is recorded in `RELEASE_TRACKER.csv`.
 - External tester group `Family and Friends` already exists and has two tester records.
 - Apple's Developer-role API key can upload builds and read status, but Apple requires the Account Holder, Admin, or App Manager role to attach tester groups to builds and invite external testers. No key has been broadened.
 - Build 9 includes the updated Library interactions, optional local reminders, private on-device journal, and the explicit Reflect-to-Journal handoff. It still needs a real iPhone/iPad device check before it is offered externally.
 - The build supports iPhone and iPad and requires iOS/iPadOS 16.4 or later. Check **Settings → General → About → iPadOS Version** on the 2018 iPad; no 13-inch iPad is needed. Because that iPad uses a different Apple Account, it will receive the build through the external invite after Apple approves the beta; it is not part of the current internal Family group.
-- Build 4 is still `WAITING_FOR_REVIEW`. Apple allows only one build of the same app version in TestFlight beta review at a time, so build 9 cannot be submitted for external beta review until build 4's review is resolved.
+- The latest read-only beta preflight reports no same-version build currently in `WAITING_FOR_REVIEW` or `IN_REVIEW`; the earlier queue blocker has cleared. Build 9 still needs the owner's iPhone checks before it is assigned and submitted for external beta review.
 
 ## Install build 9 on Raj's iPhone now
 
@@ -27,10 +27,10 @@ The internal and external groups have different access rules. Internal Family cu
 1. Open [App Store Connect](https://appstoreconnect.apple.com/) and sign in with the Apple account that owns Learn About Jainism.
 2. Choose **Apps** → **Learn About Jainism** → **TestFlight**.
 3. Under **External Testing**, open **Family and Friends**.
-4. Refresh the live status with `npm run mobile:status -- --apple --eas` and `npm run mobile:beta:check`. At the last check, build 9 was `VALID` and assigned only to internal Family; build 4 was `WAITING_FOR_REVIEW`.
-5. Do not submit build 9 while build 4 is **Waiting for Review** or **In Review**. Wait for Apple to finish that review, then run the two status commands again.
+4. Refresh the live status with `npm run mobile:status -- --apple --eas` and `npm run mobile:beta:check`. At the latest check, build 9 was `VALID` and assigned only to internal Family; no same-version review was reported in progress.
+5. Apple permits only one same-version build in beta review at a time. Recheck the status immediately before submission; if another version 1.0.0 review has entered **Waiting for Review** or **In Review**, wait for it to finish.
 6. Before offering build 9 externally, install the exact build on Raj's iPhone and complete the checks possible there. If a defect is found, fix it and build a newer candidate. The 2018 iPad is eligible when it runs iPadOS 16.4 or later, but its separate Apple Account cannot access the internal Family build; check it as soon as Apple approves the external beta and the invitation reaches that device.
-7. After build 4's review is resolved and device checks pass, open **External Testing** → **Family and Friends** and choose **Add Builds**. Select build 9 only if it is still `VALID` and the checked build has passed those device checks.
+7. Once device checks pass, open **External Testing** → **Family and Friends** and choose **Add Builds**. Select build 9 only if it is still `VALID` and the checked build has passed those device checks.
 8. In **What to Test**, paste the current text below. Keep **Automatically notify testers** selected if you want Apple to notify the two existing external tester records after approval.
 9. Choose **Submit Review**. This sends the beta build and test information to TestFlight App Review; it does not submit the public App Store version.
 10. After Apple approves it, the two external testers can use the invitation Apple sends, or the owner can choose **Notify Testers** if automatic notifications were off. Their emails are external TestFlight invites; neither person needs a paid Apple Developer membership or App Store Connect access.

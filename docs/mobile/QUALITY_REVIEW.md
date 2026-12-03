@@ -2,6 +2,18 @@
 
 This is ten refinement passes over the current release work, with evidence separated from planned work. A “pass” can identify and fix an issue, or record a check that is still needed; it does not mean the entire mobile product is finished.
 
+## Latest release snapshot
+
+Read-only Apple/EAS and public-route status refreshed December 3, 2026 at 19:37 UTC; Cloudflare deployment metadata was checked separately at 15:09 UTC. Source details are in [LOCAL_STATUS.md](LOCAL_STATUS.md) and [RELEASE_TRACKER.csv](RELEASE_TRACKER.csv). This snapshot supersedes earlier status snapshots in this review, which are kept as dated history.
+
+- Apple reports iOS 1.0.0 build 9 upload `COMPLETE` and TestFlight `VALID`; it is assigned to the internal Family group only. External Family and Friends has no build assigned, and build 9 has not been submitted for beta review. The latest preflight reports no same-version beta review currently `WAITING_FOR_REVIEW` or `IN_REVIEW`; the prior build 4 queue blocker has cleared.
+- Android production build 6 (versionCode 6) finished at 15:10 UTC on EAS from mobile source commit `d8766b6679ce`. It is not uploaded to Google Play. The downloaded AAB was structurally read, but its signature was not cryptographically checked; no Android device check is recorded.
+- The app source, assets, dependencies, and build configuration used by iOS build 9 match that build's source commit. The latest commits only update website copy, release records, and documentation.
+- A fresh Apple feedback pull still returns five screenshot reports across builds 4 and 5 and no crash reports. All five requested visual changes are represented in build 9. The requested swipe-to-collapse gesture is not implemented; the app provides a visible close control and Android Back instead. Device testing must establish whether a gesture is still needed.
+- Cloudflare reports the production Pages deployment is successful on main at commit c508876330f9dcd996d6595dbd76827bc1698e6f. The public English, Hindi, and Gujarati home and privacy routes return HTTP 200; all three Coming Soon headings are visible, but none of the privacy pages contains the current branch's mobile disclosure. The source-link anchor is absent on all three production pages; the deletion anchor is present only in English.
+- The localized mobile privacy copy passed the website build, link audit, and compiled-section checks, but remains on the branch. Production has not been updated; fluent-reader review of Hindi and Gujarati remains open.
+- The owner still needs to install and check build 9 on the iPhone. After that, the Account Holder can assign it to Family and Friends and submit the beta review; testers can install after Apple approves it.
+
 | Pass | Area | Refinement / result | Remaining proof |
 | --- | --- | --- | --- |
 | 1 | Feedback intake | Refreshed Apple's feedback API; found five screenshot reports across builds 4 and 5, including three missing build 5 reports; no crash reports. | Re-run `npm run mobile:feedback` before the next release. |
@@ -13,7 +25,7 @@ This is ten refinement passes over the current release work, with evidence separ
 | 7 | Customer language | Removed internal editorial-status language from key home/article/about/path screens and public listing draft. | Search all localizations and inspect rendered screens. |
 | 8 | Website clarity | Added translated mobile Coming Soon section with feature intent. Production build passed; static audit passed; all three localized exports contain the section. | Inspect the rendered layout at phone/tablet widths and after deployment. |
 | 9 | Privacy | Build 9 includes the local-first optional reminder and on-device journal. Reminder wording stays general; journal text is not sent to the site or placed in notifications. | Check the exact binary's notification, journal, backup, sharing, and privacy disclosures on devices. |
-| 10 | Release safety | Added Apple audit, feedback log, product plan, feedback-refresh command, local status snapshot command, and this evidence table. Build 9 is Apple `VALID` and assigned to internal Family; build 4 remains in beta review and blocks a second same-version external submission. | Owner-device checks, resolution of build 4 review, external Beta App Review, screenshots, Apple/Google declarations, and public release review remain. |
+| 10 | Release safety | Added Apple audit, feedback log, product plan, feedback-refresh command, local status snapshot command, and this evidence table. Build 9 is Apple `VALID` and assigned to internal Family; the latest preflight reports no same-version beta review still in progress. | Owner-device checks, external Beta App Review, screenshots, Apple/Google declarations, and public release review remain. |
 
 ## Ten refinement passes: visual feedback from builds 4 and 5
 
@@ -192,7 +204,7 @@ This pass checks how the verified candidate reaches a device. It does not claim 
 | 4. Credentials | Did the API private key leave the owner's computer? | The local uploader used the protected Developer-role key; only the signed IPA was transferred to Apple. | Keep the `.p8` outside the repository and rotate it if it is ever exposed. |
 | 5. Apple processing | Did Apple's upload complete? | At 13:49 UTC, App Store Connect reported upload `COMPLETE` and TestFlight build `VALID`. | Refresh status immediately before any distribution change. |
 | 6. Device reach | Can the owner install the build without granting developer access to relatives? | Build 9 is assigned to the existing internal Family group; that group currently contains the owner's account. | Install it on the iPhone and run the device checklist. |
-| 7. External boundary | Can relatives install it yet? | No. External Family and Friends has two tester records but build 9 is not assigned; build 4 remains `WAITING_FOR_REVIEW`. | Let build 4's review resolve; Apple limits same-version builds in review. |
+| 7. External boundary | Can relatives install it yet? | Not yet. External Family and Friends has two tester records, but build 9 is not assigned or approved for external testing. The latest preflight reports no same-version review currently in progress. | The owner checks build 9 on iPhone; then the Account Holder assigns it and submits it for beta review. |
 | 8. Account roles | Can the stored Developer key perform the external handoff? | No. Apple's current external-group actions require Account Holder, Admin, or App Manager. The existing key has not been broadened. | The owner performs group assignment and review submission in App Store Connect. |
 | 9. Device fit | Is a large iPad purchase required? | The archive targets iOS/iPadOS 16.4 or later and supports iPhone and iPad. | Verify the 2018 iPad's installed OS is at least 16.4; use simulator/borrowed device for store-size screenshots. |
 | 10. Tester privacy | Does the test note ask people to reveal private practice or journal content? | It explicitly says not to put personal journal details in feedback; reminders remain optional and generic. | After approval, send the external invite and review TestFlight feedback with the same privacy-safe process. |
