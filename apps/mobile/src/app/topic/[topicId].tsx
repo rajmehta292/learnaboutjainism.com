@@ -13,7 +13,7 @@ export default function TopicScreen() {
   const { topicId } = useLocalSearchParams<{ topicId: string }>();
   const id = Array.isArray(topicId) ? topicId[0] : topicId;
   const metadata = topicById.get(id ?? "");
-  const { saved, completed, toggleSaved, markCompleted, clearCompleted } = useReadingState();
+  const { saved, completed, ready, canWrite, pending, storageError, retryLoad, toggleSaved, markCompleted, clearCompleted } = useReadingState();
   const [article, setArticle] = useState<TopicArticle | null>(null);
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
@@ -84,13 +84,23 @@ export default function TopicScreen() {
       ) : null}
 
       <View style={styles.actions}>
-        <Pressable accessibilityRole="button" onPress={() => toggleSaved(metadata.id)} style={styles.actionButton}>
+        <Pressable accessibilityRole="button" disabled={!ready || !canWrite || pending} onPress={() => { void toggleSaved(metadata.id); }} style={[styles.actionButton, (!ready || !canWrite || pending) && styles.disabled]}>
           <Text style={styles.actionText}>{isSaved ? "Remove saved topic" : "Save topic"}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={() => isCompleted ? clearCompleted(metadata.id) : markCompleted(metadata.id)} style={[styles.actionButton, styles.completeButton]}>
+        <Pressable accessibilityRole="button" disabled={!ready || !canWrite || pending} onPress={() => { void (isCompleted ? clearCompleted(metadata.id) : markCompleted(metadata.id)); }} style={[styles.actionButton, styles.completeButton, (!ready || !canWrite || pending) && styles.disabled]}>
           <Text style={[styles.actionText, styles.completeText]}>{isCompleted ? "Completed" : "Mark complete"}</Text>
         </Pressable>
       </View>
+      {storageError ? (
+        <View style={styles.storageError}>
+          <Text style={styles.storageErrorText}>{storageError}</Text>
+          {!canWrite ? (
+            <Pressable accessibilityRole="button" onPress={retryLoad} style={styles.retryButton}>
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       {offline ? <Text style={styles.offline}>Showing the saved copy on this device. We’ll refresh it when you’re online.</Text> : null}
       {loading && !article ? <View style={styles.loading}><ActivityIndicator color={colors.leaf} /><Text style={styles.loadingText}>Loading the article…</Text></View> : null}
@@ -153,6 +163,11 @@ const styles = StyleSheet.create({
   loading: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 22 },
   loadingText: { color: colors.quiet, fontSize: 14 },
   error: { color: "#8B3D2E", fontSize: 14, lineHeight: 21, paddingVertical: 14 },
+  disabled: { opacity: 0.5 },
+  storageError: { backgroundColor: "#F7E8E2", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 13 },
+  storageErrorText: { color: "#7A3328", fontSize: 13, lineHeight: 19 },
+  retryButton: { alignSelf: "flex-start", paddingVertical: 7, marginTop: 2 },
+  retryText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
   section: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: spacing.section, paddingTop: 17 },
   sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginBottom: 10 },
   source: { borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 13 },

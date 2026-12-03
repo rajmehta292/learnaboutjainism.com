@@ -1,79 +1,101 @@
 import Storage from "expo-sqlite/kv-store";
-import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from "react";
+import { topicById } from "../data/catalog";
+import {
+  createSerializedStateWriter,
+  emptyReadingState,
+  parseReadingState,
+  updateReadingState,
+  type ReadingState,
+} from "./reading-state-model.mjs";
 
 const STORAGE_KEY = "learn-about-jainism:reading-state:v1";
-
-export type ReadingState = {
-  saved: string[];
-  completed: string[];
-};
+const VALID_TOPIC_IDS = new Set(topicById.keys());
 
 type ReadingStateContextValue = ReadingState & {
   ready: boolean;
-  toggleSaved: (topicId: string) => void;
-  markCompleted: (topicId: string) => void;
-  clearCompleted: (topicId: string) => void;
+  canWrite: boolean;
+  pending: boolean;
+  storageError: string;
+  retryLoad: () => void;
+  toggleSaved: (topicId: string) => Promise<boolean>;
+  markCompleted: (topicId: string) => Promise<boolean>;
+  clearCompleted: (topicId: string) => Promise<boolean>;
 };
 
-const emptyState: ReadingState = { saved: [], completed: [] };
 const ReadingStateContext = createContext<ReadingStateContextValue | null>(null);
 
-function readState(raw: string | null): ReadingState {
-  if (!raw) return emptyState;
-  try {
-    const value = JSON.parse(raw) as Partial<ReadingState>;
-    return {
-      saved: Array.isArray(value.saved) ? value.saved.filter((id): id is string => typeof id === "string") : [],
-      completed: Array.isArray(value.completed) ? value.completed.filter((id): id is string => typeof id === "string") : [],
-    };
-  } catch {
-    return emptyState;
-  }
-}
-
 export function ReadingStateProvider({ children }: PropsWithChildren) {
-  const [state, setState] = useState(emptyState);
+  const [state, setState] = useState<ReadingState>(emptyReadingState);
   const [ready, setReady] = useState(false);
+  const [canWrite, setCanWrite] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [storageError, setStorageError] = useState("");
+  const [reloadCount, setReloadCount] = useState(0);
+  const pendingCountRef = useRef(0);
+  const [writer] = useState(() => createSerializedStateWriter({
+      initialState: emptyReadingState(),
+      persist: (next) => Storage.setItem(STORAGE_KEY, JSON.stringify(next)),
+      onCommit: setState,
+      onError: (error) => {
+        setStorageError(error !== null
+          ? "Your reading list could not be saved on this device. Please try again."
+          : "");
+      },
+    }));
 
   useEffect(() => {
     let active = true;
+    writer.suspend();
+
     Storage.getItem(STORAGE_KEY)
-      .then((value) => {
-        if (active) setState(readState(value));
+      .then((raw) => {
+        if (!active) return;
+        writer.initialize(parseReadingState(raw, VALID_TOPIC_IDS));
+        setCanWrite(true);
       })
-      .catch(() => undefined)
+      .catch(() => {
+        if (!active) return;
+        writer.suspend();
+        setStorageError("Your reading list could not be opened on this device.");
+      })
       .finally(() => {
         if (active) setReady(true);
       });
-    return () => { active = false; };
-  }, []);
 
-  function update(change: (current: ReadingState) => ReadingState) {
-    setState((current) => {
-      const next = change(current);
-      void Storage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => undefined);
-      return next;
+    return () => { active = false; };
+  }, [reloadCount, writer]);
+
+  const retryLoad = useCallback(() => {
+    writer.suspend();
+    setReady(false);
+    setCanWrite(false);
+    setStorageError("");
+    setReloadCount((count) => count + 1);
+  }, [writer]);
+
+  const update = useCallback((change: (current: ReadingState) => ReadingState) => {
+    if (!writer.isAvailable()) return Promise.resolve(false);
+
+    pendingCountRef.current += 1;
+    setPendingCount(pendingCountRef.current);
+    return writer.update(change).finally(() => {
+      pendingCountRef.current = Math.max(0, pendingCountRef.current - 1);
+      setPendingCount(pendingCountRef.current);
     });
-  }
+  }, [writer]);
 
   const value = useMemo<ReadingStateContextValue>(() => ({
     ...state,
     ready,
-    toggleSaved: (topicId) => update((current) => ({
-      ...current,
-      saved: current.saved.includes(topicId)
-        ? current.saved.filter((id) => id !== topicId)
-        : [topicId, ...current.saved],
-    })),
-    markCompleted: (topicId) => update((current) => ({
-      ...current,
-      completed: current.completed.includes(topicId) ? current.completed : [topicId, ...current.completed],
-    })),
-    clearCompleted: (topicId) => update((current) => ({
-      ...current,
-      completed: current.completed.filter((id) => id !== topicId),
-    })),
-  }), [ready, state]);
+    canWrite,
+    pending: pendingCount > 0,
+    storageError,
+    retryLoad,
+    toggleSaved: (topicId) => update((current) => updateReadingState(current, "toggleSaved", topicId, VALID_TOPIC_IDS)),
+    markCompleted: (topicId) => update((current) => updateReadingState(current, "markCompleted", topicId, VALID_TOPIC_IDS)),
+    clearCompleted: (topicId) => update((current) => updateReadingState(current, "clearCompleted", topicId, VALID_TOPIC_IDS)),
+  }), [canWrite, pendingCount, ready, retryLoad, state, storageError, update]);
 
   return <ReadingStateContext.Provider value={value}>{children}</ReadingStateContext.Provider>;
 }

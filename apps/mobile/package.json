@@ -37,6 +37,7 @@
     "lint": "expo lint src",
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test tests/*.test.mjs",
+    "export": "expo export --platform all --output-dir .expo/ci-export",
     "assets:generate": "node scripts/generate-assets.mjs",
     "assets:store": "node scripts/generate-store-assets.mjs",
     "build:ios": "npx eas-cli@latest build --platform ios --profile production",

@@ -7,7 +7,7 @@ import { useReadingState } from "../../lib/reading-state";
 import { colors, spacing } from "../../lib/theme";
 
 export default function SavedScreen() {
-  const { saved, completed, ready } = useReadingState();
+  const { saved, completed, ready, canWrite, storageError, retryLoad } = useReadingState();
   const savedTopics = saved.map((id) => topicById.get(id)).filter((topic): topic is NonNullable<typeof topic> => Boolean(topic));
   const completedTopics = completed.map((id) => topicById.get(id)).filter((topic): topic is NonNullable<typeof topic> => Boolean(topic));
 
@@ -15,11 +15,21 @@ export default function SavedScreen() {
     <Page>
       <Text style={styles.title}>My study</Text>
       <Text style={styles.intro}>Your saved topics and reading progress stay on this device.</Text>
+      {storageError ? (
+        <View style={styles.errorCard}>
+          <Text style={styles.errorText}>{storageError}</Text>
+          {!canWrite ? (
+            <Pressable accessibilityRole="button" onPress={retryLoad} style={styles.retryButton}>
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <Text style={styles.sectionTitle}>Saved topics</Text>
       {!ready ? <Text style={styles.empty}>Loading your reading list…</Text> : savedTopics.length ? (
         <View style={styles.rows}>{savedTopics.map((topic) => <TopicRow key={topic.id} topic={topic} />)}</View>
-      ) : (
+      ) : canWrite ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>Your list is ready when you are</Text>
           <Text style={styles.empty}>Open a topic and choose “Save topic” to keep it here.</Text>
@@ -29,7 +39,7 @@ export default function SavedScreen() {
             </Pressable>
           </Link>
         </View>
-      )}
+      ) : null}
 
       <Text style={[styles.sectionTitle, styles.completedHeading]}>Completed reading</Text>
       {completedTopics.length ? (
@@ -46,7 +56,7 @@ export default function SavedScreen() {
             );
           })}
         </View>
-      ) : <Text style={styles.empty}>Mark a topic complete when you finish reading it.</Text>}
+      ) : canWrite ? <Text style={styles.empty}>Mark a topic complete when you finish reading it.</Text> : null}
     </Page>
   );
 }
@@ -59,6 +69,10 @@ const styles = StyleSheet.create({
   emptyCard: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 17 },
   emptyTitle: { color: colors.ink, fontWeight: "700", fontSize: 16 },
   empty: { color: colors.quiet, fontSize: 14, lineHeight: 21, paddingVertical: 8 },
+  errorCard: { backgroundColor: "#F7E8E2", borderRadius: 12, padding: 14, marginTop: 16 },
+  errorText: { color: "#7A3328", fontSize: 14, lineHeight: 20 },
+  retryButton: { alignSelf: "flex-start", paddingVertical: 9, marginTop: 4 },
+  retryText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
   secondaryButton: { alignSelf: "flex-start", borderColor: colors.leaf, borderWidth: 1, borderRadius: 9, paddingHorizontal: 15, paddingVertical: 10, marginTop: 7 },
   secondaryButtonText: { color: colors.leaf, fontWeight: "700", fontSize: 14 },
   completedHeading: { marginTop: spacing.section + 4 },
