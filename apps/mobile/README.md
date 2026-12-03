@@ -75,7 +75,7 @@ Never commit passwords, one-time codes, `.p8` files, signing certificates, provi
 
 ### Dependency security note (December 3, 2026)
 
-`npm audit --omit=dev` reports three moderate `minimatch` advisories through Expo's `@expo/fingerprint` package. The installed compatible 10.x version is 10.2.6; the npm registry currently has no patched 10.x version. The patched release is in minimatch 11, outside Expo's declared 10.x range. `npm audit fix --force` proposes downgrading Expo to SDK 52, so do not run it. The advisory is in Expo build/fingerprint tooling and is not proof that the shipped app has a remotely exploitable runtime bug. Recheck after Expo publishes a compatible update, then run the mobile type, lint, build, and install checks before upgrading.
+The npm audit identified a moderate `minimatch` advisory in Expo's build-time `@expo/fingerprint` tool. Expo 58 declares `minimatch` 10.x, which has no patched release; npm's automatic fix would downgrade Expo to SDK 52. The root `package.json` now applies a narrow override to `@expo/fingerprint` only, pinning patched `minimatch` 11.0.8. The app's JavaScript does not bundle this fingerprint tool. Local iOS fingerprint generation, `npm audit`, mobile lint/typecheck, and Expo's SDK dependency check all pass with the override. Because version 11 is outside Expo's declared range, verify it again during the next EAS build and remove the override once Expo adopts a patched version in its supported range. Do not run `npm audit fix --force`.
 
 ## Planned features
 
