@@ -1,6 +1,6 @@
 # Journal storage and privacy
 
-This guide describes the **current working source**, not the iOS TestFlight build 8. Build 8 does not contain the Journal screen or the new Samayik reminder choice. A new build, a real-device check, and a privacy review are required before these features are offered to testers.
+This guide covers the current source and iOS TestFlight build 9. Build 9 is Apple `VALID` and assigned to the internal Family group; it includes the Journal screen and optional Sāmāyika / Samayik reminder choice. The exact binary still needs a real-device check and a privacy review before these features are offered to external testers.
 
 ## What the journal does
 

@@ -12,8 +12,8 @@ This is ten refinement passes over the current release work, with evidence separ
 | 6 | Android layout | Platform icon set and safe-area padding are configured. | Gesture and three-button navigation on device. |
 | 7 | Customer language | Removed internal editorial-status language from key home/article/about/path screens and public listing draft. | Search all localizations and inspect rendered screens. |
 | 8 | Website clarity | Added translated mobile Coming Soon section with feature intent. Production build passed; static audit passed; all three localized exports contain the section. | Inspect the rendered layout at phone/tablet widths and after deployment. |
-| 9 | Privacy | Build 8's reminder schedule is local-first, opt-in, and generic on the lock screen; journaling remains a future feature. | Device-level notification and privacy-form checks before external testing. |
-| 10 | Release safety | Added Apple audit, feedback log, product plan, feedback-refresh command, local status snapshot command, and this evidence table. Apple reports build 8 VALID and internally available; build 4 is still in beta review, and the Developer-role API key cannot assign external groups. | External Beta App Review, screenshots, Apple/Google declarations and public release review remain. |
+| 9 | Privacy | Build 9 includes the local-first optional reminder and on-device journal. Reminder wording stays general; journal text is not sent to the site or placed in notifications. | Check the exact binary's notification, journal, backup, sharing, and privacy disclosures on devices. |
+| 10 | Release safety | Added Apple audit, feedback log, product plan, feedback-refresh command, local status snapshot command, and this evidence table. Build 9 is Apple `VALID` and assigned to internal Family; build 4 remains in beta review and blocks a second same-version external submission. | Owner-device checks, resolution of build 4 review, external Beta App Review, screenshots, Apple/Google declarations, and public release review remain. |
 
 ## Ten refinement passes: visual feedback from builds 4 and 5
 
@@ -28,28 +28,28 @@ This is ten refinement passes over the current release work, with evidence separ
 | 7 | Touch targets | Category rows remain at least 68 points high; topic rows remain at least 68 points high. | Device check with one-handed use and larger display text. |
 | 8 | Accessibility | Decorative chevrons are hidden from assistive technology; the parent topic link remains the announced action. | VoiceOver and TalkBack run-through. |
 | 9 | Motion and navigation | Kept inline expansion, Reduce Motion handling, Android Back collapse, and article return behavior from the prior feedback fix. | Test transitions and scroll retention on the same iPhone build. |
-| 10 | Release boundary | EAS build 8 was created after the three build 5 reports were pulled; Apple marked its signed IPA `VALID` on December 3. It includes the visual changes and local reflection reminders. | Install the exact build and complete device checks before external review. |
+| 10 | Release boundary | EAS build 9 was created from the pushed source after all five screenshot reports were incorporated; Apple marked the signed IPA `VALID` and assigned it to internal Family on December 3. | Install exact build 9 and complete device checks before external review. |
 
 ## Ten refinement passes: optional reflection reminders
 
-The reminder feature is included in valid iOS build 8. This review checks design and code boundaries; it does not claim physical-device, religious-scholar, or store approval.
+The reminder feature is included in valid iOS build 9. This review checks design and code boundaries; it does not claim physical-device, religious-scholar, or store approval.
 
 | Pass | Refinement question | Current decision / result | Proof still needed |
 | --- | --- | --- | --- |
 | 1. Religious humility | Could prompts sound like universal Jain rules? | Prompts are framed as optional questions and acknowledge differences across communities. | Jain readers from more than one community review every prompt and linked article. |
 | 2. Consent | Can a notification appear just by opening the feature? | No; reminders default off and permission is requested only after a person opts in and saves. | Fresh-install iOS and Android permission-flow test. |
 | 3. Least privilege | Does this need remote push or exact-alarm access? | No; Expo remote notification entitlement is disabled; code uses calendar repeats and no exact-alarm permission. | Inspect signed iOS entitlements and Android merged manifest. |
-| 4. Lock-screen privacy | Does a private theme or journal text appear outside the app? | Reminder title/body are generic; theme is not in notification data; journal does not exist yet. | Inspect actual delivered notification and payload on devices. |
+| 4. Lock-screen privacy | Does a private theme or journal text appear outside the app? | Reminder title/body are generic; theme is not in notification data; journal text is not used by reminders. | Inspect actual delivered notification and payload on devices. |
 | 5. Data minimization | Are settings sent to a server? | Settings and IDs are stored in the on-device key-value store; code has no reminder network call. | Verify runtime network traffic and privacy declarations; article fetches remain separate. |
 | 6. Scheduling correctness | Does every day selection cause the intended repeats? | Seven days use one daily trigger; fewer days use selected weekly triggers. | Test weekday boundaries, daylight saving, timezone change, and no duplicates. |
 | 7. Recovery and idempotence | Can a failed replacement create a gap or leave stale schedules? | New schedule is created before old IDs are cancelled; failed cancellations are saved for a retry. | Simulate schedule/storage/cancel failures and Android reboot. |
 | 8. Accessibility | Can assistive technology understand choices and save feedback? | Controls expose labels/checked states and the result uses a status role. | VoiceOver, TalkBack, large text, focus order, and high-contrast checks. |
 | 9. Platform limits | Does web ask for a browser permission or promise exact time? | Web disables the switch; UI explains device support and delivery limits. | Test web build and both platform channels/settings. |
-| 10. Release honesty | Could the site or store imply this is already shipped? | The website labels mobile features as coming soon. Build 8 is valid but has not been tested on a physical device. | Install the exact build, complete device and religious-content review, then update store material to match proven behavior. |
+| 10. Release honesty | Could the site or store imply this is already shipped? | The website labels mobile features as coming soon. Build 9 is valid and assigned internally, but has not been tested on a physical device. | Install the exact build, complete device and religious-content review, then update store material to match proven behavior. |
 
 ## Ten refinement passes: local journal in current source
 
-These passes review current working source. The journal is not in signed iOS build 8, and this review does not replace physical-device or privacy testing.
+These passes review current working source. The journal is in signed iOS build 9; this review does not replace physical-device or privacy testing.
 
 | Pass | Refinement | Result in current source | Remaining proof |
 | --- | --- | --- | --- |
@@ -62,11 +62,11 @@ These passes review current working source. The journal is not in signed iOS bui
 | 7. Screen visibility | Is journal text left on screen when the app backgrounds? | The journal screen replaces its contents on non-active AppState changes. | Inspect app-switcher snapshots; the operating system controls snapshot timing. |
 | 8. Export and backup | Is export automatic or backup behavior overpromised? | Export is user-initiated through the OS share sheet; copy warns that destinations may retain it and device backup may include app data. | Test backup choices and exports on iPhone and Android. |
 | 9. Accessibility | Can the flow work with assistive technology, large text, and keyboard? | Controls have labels, roles, selected states, touch heights, pagination, and status feedback. | VoiceOver/TalkBack, Dynamic Type, keyboard, rotation, and small-screen review. |
-| 10. Release boundary | Could readers assume build 8 contains the journal? | Project map, release guide, backlog, and journal guide mark it source-only. | Build a new version and record build-specific evidence before inviting testers. |
+| 10. Release boundary | Could readers assume build 9 is public-ready because it contains the journal? | Project map, release guide, and journal guide say build 9 is internal-only and still needs device/privacy checks. | Complete those checks before inviting external testers. |
 
 ## Ten refinement passes: user-labeled practice reminder in current source
 
-The practice reminder only records a choice the person makes. It does not prescribe a Sāmāyika duration, ritual, or tradition. The new choice is not in build 8.
+The practice reminder only records a choice the person makes. It does not prescribe a Sāmāyika duration, ritual, or tradition. The new choice is in iOS build 9 but not yet checked on a device.
 
 | Pass | Refinement | Result in current source | Remaining proof |
 | --- | --- | --- | --- |
@@ -79,7 +79,7 @@ The practice reminder only records a choice the person makes. It does not prescr
 | 7. Schedule changes | Can retries leave duplicates? | Replacement schedules precede cancellation; failed cancellations are persisted for retry. | Test permissions, scheduler, storage, reboot, time zone, and DST. |
 | 8. Accessibility | Are choices understandable? | Practice choice exposes checkbox role/state; optional label has a label and length cap. | VoiceOver/TalkBack focus, large text, contrast, and interaction checks. |
 | 9. Faithfulness | Does copy present one form or duration as universal? | No timer, duration, ritual sequence, or spiritual score is included. | Source and review any future educational practice guide. |
-| 10. Release accuracy | Is current source presented as already available? | Docs distinguish build 8's theme-only feature from the new choice. | Build and inspect the binary; update store/privacy materials before external beta. |
+| 10. Release accuracy | Is current source presented as already available? | Build 9 contains the optional practice label and docs distinguish internal availability from external release. | Inspect the binary on-device; update store/privacy materials before external beta. |
 
 ## Ten refinement passes: website mobile section
 
@@ -130,7 +130,7 @@ This connects a selected daily prompt to the existing local journal. It does not
 | 7. Privacy | Could the prompt leak through notifications or remote services? | The reminder remains generic; no user text is added to the route or network request. | Inspect a signed binary, notification payload, and app logs. |
 | 8. Accessibility | Can a reader understand the context and action? | The journal labels the prompt and has a specific add-action label in plain language. | Check focus order, VoiceOver/TalkBack announcements, and large text. |
 | 9. Offline use | Can the reader continue without a network connection? | The prompt list and route lookup are bundled; journal persistence remains local SQLite. | Verify from a cold start in airplane mode on both platforms. |
-| 10. Honest rollout | Could documentation imply it is already shipped? | The current source and build 8 status are separately documented; this handoff is not in build 8. | Include only after a new build, device review, and privacy checks. |
+| 10. Honest rollout | Could documentation imply it is already publicly shipped? | Build 9 includes this handoff but remains in internal TestFlight; external review and App Store release are separate. | Confirm prompt and privacy behavior on-device before external beta. |
 
 ## Ten refinement passes: Jain reflection sources and article display
 
@@ -178,4 +178,21 @@ Reminder recovery refinement on December 3: `npm run mobile:test:unit` passed al
 
 Account preference refinement on December 3: `npm run website:test:account` passed 14 route-level tests using synthetic readers/database stubs; `npm run lint` passed. The tests verify that two synthetic accounts keep separate choices even when one request includes another reader's ID. `npm run build` generated 2,904 static pages, and `npm run site:audit` passed across 10,309 files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The Cloudflare preview database now contains the additive preferences table and its schema was read back. Production remains unchanged. Preview Google OAuth is not configured, neither database has a `d1_migrations` ledger, and these checks do not replace a signed-in Cloudflare runtime test.
 
-Reflection-to-journal refinement on December 3: `npm run mobile:test:unit` passed 11 checks, including matching prompt selection, invalid route fallback, draft preservation, and duplicate prevention. `npm run mobile:lint` and `npm run mobile:typecheck` passed. Expo Metro exported the iOS bundle (1,250 modules) and Android bundle (1,265 modules) successfully. A combined `--platform all` export also tried the unsupported browser target and failed because Expo SQLite could not resolve its web-only `wa-sqlite.wasm`; native iOS and Android exports pass. Physical iOS and Android flows, screen-reader announcements, and prompt-persistence behavior still need device review. Build 8 predates this handoff.
+Reflection-to-journal refinement on December 3: `npm run mobile:test:unit` passed 11 checks, including matching prompt selection, invalid route fallback, draft preservation, and duplicate prevention. `npm run mobile:lint` and `npm run mobile:typecheck` passed. Expo Metro exported the iOS bundle (1,250 modules) and Android bundle (1,265 modules) successfully. A combined `--platform all` export also tried the unsupported browser target and failed because Expo SQLite could not resolve its web-only `wa-sqlite.wasm`; native iOS and Android exports pass. Physical iOS and Android flows, screen-reader announcements, and prompt-persistence behavior still need device review. Build 8 predates this handoff; build 9 now contains it and is `VALID` in internal TestFlight.
+
+## Ten refinement passes: build 9 to external TestFlight
+
+This pass checks how the verified candidate reaches a device. It does not claim external review, device approval, or public release.
+
+| Pass | Question | Verified result | Remaining proof or action |
+| --- | --- | --- | --- |
+| 1. Source identity | Did EAS build the committed source that reviewers can inspect? | Build 9 reports commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`, matching the pushed branch head. | Confirm the same commit remains in the draft PR before merge. |
+| 2. App identity | Does the artifact belong to this exact app/version? | IPA metadata verifies `com.learnaboutjainism.app`, version 1.0.0, build 9. | Confirm TestFlight displays 1.0.0 (9) on the device. |
+| 3. Artifact integrity | Is the file complete and reproducible for upload checks? | IPA was downloaded outside Git, read as a valid archive, and SHA-256 checked before direct upload to Apple. | Retain the protected local artifact and manifest; do not commit the IPA. |
+| 4. Credentials | Did the API private key leave the owner's computer? | The local uploader used the protected Developer-role key; only the signed IPA was transferred to Apple. | Keep the `.p8` outside the repository and rotate it if it is ever exposed. |
+| 5. Apple processing | Did Apple's upload complete? | At 13:49 UTC, App Store Connect reported upload `COMPLETE` and TestFlight build `VALID`. | Refresh status immediately before any distribution change. |
+| 6. Device reach | Can the owner install the build without granting developer access to relatives? | Build 9 is assigned to the existing internal Family group; that group currently contains the owner's account. | Install it on the iPhone and run the device checklist. |
+| 7. External boundary | Can relatives install it yet? | No. External Family and Friends has two tester records but build 9 is not assigned; build 4 remains `WAITING_FOR_REVIEW`. | Let build 4's review resolve; Apple limits same-version builds in review. |
+| 8. Account roles | Can the stored Developer key perform the external handoff? | No. Apple's current external-group actions require Account Holder, Admin, or App Manager. The existing key has not been broadened. | The owner performs group assignment and review submission in App Store Connect. |
+| 9. Device fit | Is a large iPad purchase required? | The archive targets iOS/iPadOS 16.4 or later and supports iPhone and iPad. | Verify the 2018 iPad's installed OS is at least 16.4; use simulator/borrowed device for store-size screenshots. |
+| 10. Tester privacy | Does the test note ask people to reveal private practice or journal content? | It explicitly says not to put personal journal details in feedback; reminders remain optional and generic. | After approval, send the external invite and review TestFlight feedback with the same privacy-safe process. |

@@ -5,13 +5,13 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 ## Current status
 
 - The website and the Expo mobile app are separate releases in one repository.
-- iOS build 8 (version 1.0.0) has been processed and marked `VALID` by Apple. It is assigned to the internal Family group. Its EAS build log confirms the iOS 27.1 SDK.
-- Build 8 is not yet assigned to external group Family and Friends. Build 4 remains in the external review flow, so wait for that review to finish. An Account Holder, Admin, or App Manager must assign the newer build and submit beta review; the existing Developer-role API key cannot do this. Follow [the owner steps](TESTFLIGHT_OWNER_STEPS.md).
-- All five TestFlight screenshot reports found so far are recorded in [the feedback log](FEEDBACK_LOG.md). Build 8 includes fixes for inline subject expansion, tab icons and safe area, open home/list styling, and aligned topic arrows. Real-device and accessibility checks are still needed.
+- iOS build 9 (version 1.0.0) has been processed and marked `VALID` by Apple. It is assigned to the existing internal Family group, was built from the current pushed Git commit, and can be installed from TestFlight on the owner's iPhone now. The 2018 iPad meets the app's OS target if it runs iPadOS 16.4 or later, but uses a different Apple Account, so it can install through the external invite after approval. The signed IPA stays in the protected local Builds folder, outside this repository.
+- Build 9 is not assigned to the external Family and Friends group. Build 4 remains `WAITING_FOR_REVIEW`, so Apple will not review another build of this version until that review finishes. The Account Holder must later assign build 9 and submit it for beta review; the existing Developer-role API key cannot do this. Follow [the owner steps](TESTFLIGHT_OWNER_STEPS.md).
+- All five TestFlight screenshot reports found so far are recorded in [the feedback log](FEEDBACK_LOG.md). Build 9 contains the feedback refinements, optional local reminders, private on-device journal, reflection-to-journal handoff, and subject-close control. Real-device and accessibility checks are still needed.
 - The App Store version is still a draft. Required store screenshots and some final declarations are outstanding.
 - The live website has a translated “Mobile app coming soon” section in English, Hindi, and Gujarati. The current branch has newer body and journal wording than production; compare the live pages after integrating this source. It describes plans without promising that journaling or account sync are available.
-- The optional local reflection reminder screen is included in build 8. It uses on-device schedules and does not send push notifications; its permission, storage, privacy, scheduler, and device checks are documented in [Daily reflection and reminder feature](REFLECTION_REMINDERS.md).
-- Assessment: this iOS app is **not ready for public App Store submission yet**. Build 8 still needs device checks; external testing, required screenshots, and final store declarations remain. See the live-state snapshot and audit below.
+- Build 9 includes the optional local reflection reminders and on-device journal. Reminder choices and journal entries do not sync to the website or appear in reminder text. Permissions, storage, privacy, and device checks are documented in [Daily reflection and reminder feature](REFLECTION_REMINDERS.md) and [Journal storage and privacy](JOURNAL_PRIVACY.md).
+- Assessment: this iOS app is **not ready for public App Store submission yet**. Build 9 still needs device checks; external testing, required screenshots, editorial review, and final store declarations remain. See the live-state snapshot and audit below.
 
 ## Read in this order
 
