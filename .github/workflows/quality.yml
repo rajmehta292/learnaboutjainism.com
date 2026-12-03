@@ -25,6 +25,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run account API tests
+        run: npm run website:test:account
+
+      - name: Run mobile unit tests
+        run: npm run mobile:test:unit
+
       - name: Lint
         run: npm run lint
 
