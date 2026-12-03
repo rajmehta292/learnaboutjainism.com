@@ -18,9 +18,11 @@ export default function TopicScreen() {
   const [loading, setLoading] = useState(true);
   const [offline, setOffline] = useState(false);
   const [error, setError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     async function load() {
       const cached = id ? await getCachedTopic(id) : null;
       if (active && cached) {
@@ -34,21 +36,24 @@ export default function TopicScreen() {
         return;
       }
       try {
-        const fresh = await fetchTopic(id);
+        const fresh = await fetchTopic(id, { signal: controller.signal });
         if (active) {
           setArticle(fresh);
           setOffline(false);
           setError("");
         }
       } catch {
-        if (active && !cached) setError("We could not load this article. Connect to the internet and try again.");
+        if (active && !controller.signal.aborted && !cached) setError("We could not load this article. Check your connection and try again.");
       } finally {
         if (active) setLoading(false);
       }
     }
     void load();
-    return () => { active = false; };
-  }, [id]);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [id, retryCount]);
 
   if (!metadata) {
     return <Page><Text style={styles.title}>Topic not found</Text><Text style={styles.body}>This topic is not in the library index.</Text></Page>;
@@ -104,7 +109,23 @@ export default function TopicScreen() {
 
       {offline ? <Text style={styles.offline}>Showing the saved copy on this device. We’ll refresh it when you’re online.</Text> : null}
       {loading && !article ? <View style={styles.loading}><ActivityIndicator color={colors.leaf} /><Text style={styles.loadingText}>Loading the article…</Text></View> : null}
-      {error && !article ? <Text style={styles.error}>{error}</Text> : null}
+      {error && !article ? (
+        <View style={styles.errorBox}>
+          <Text style={styles.error}>{error}</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={loading}
+            onPress={() => {
+              setError("");
+              setLoading(true);
+              setRetryCount((current) => current + 1);
+            }}
+            style={styles.retryButton}
+          >
+            <Text style={styles.retryText}>Try again</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {paragraphs.length ? paragraphs.map((paragraph, index) => <Text key={index} style={styles.body}>{paragraph}</Text>) : null}
       {!loading && article && paragraphs.length === 0 ? <Text style={styles.body}>More on this topic will be added here.</Text> : null}
@@ -163,6 +184,7 @@ const styles = StyleSheet.create({
   loading: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 22 },
   loadingText: { color: colors.quiet, fontSize: 14 },
   error: { color: "#8B3D2E", fontSize: 14, lineHeight: 21, paddingVertical: 14 },
+  errorBox: { backgroundColor: "#F7E8E2", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10 },
   disabled: { opacity: 0.5 },
   storageError: { backgroundColor: "#F7E8E2", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 13 },
   storageErrorText: { color: "#7A3328", fontSize: 13, lineHeight: 19 },
