@@ -33,10 +33,11 @@ npm start                    # serve a production build
 npm run mobile:start         # start the Expo development server for a phone app preview
 npm run mobile:assets        # regenerate the app icon and splash PNGs from the SVG sources
 npm run assets:store --workspace=mobile # generate Google Play store artwork
-npm run mobile:build:ios     # create a new EAS build for a later release; build 4 is already uploaded
+npm run mobile:build:ios     # create an iOS store build with EAS Build
 npm run mobile:build:android # create an Android store build with EAS Build
-node scripts/apple-upload-build.mjs # build 4 uploader; Apple has it, so do not run again
 ```
+
+Uploading a finished iOS build to Apple is a separate step. See the [iOS upload guide](docs/MOBILE_STORE_RELEASE.md) before running the guarded uploader; the default command refers to an older build and must not be reused for a new upload.
 
 The automated audits check structure and flag potential review priorities. Voice-pattern matches point editors to generic contrasts, superlatives, and other phrases that may sound formulaic. They do not establish AI authorship, check facts, or replace qualified human review. Do not mark a page reviewed just to clear a check.
 
