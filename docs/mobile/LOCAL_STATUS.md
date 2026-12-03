@@ -1,6 +1,6 @@
 # Local mobile project status
 
-Generated locally: 2026-12-03T11:48:10.805Z
+Generated locally: 2026-12-03T11:50:10.612Z
 
 This snapshot reads project files and Git only by default. With the optional --apple flag, it reads the latest iOS build-upload state from App Store Connect using the existing local Developer-role API key. It never prints the key or changes Apple data. It does not contact Google Play, Expo, Cloudflare, or GitHub.
 
@@ -29,13 +29,13 @@ This snapshot reads project files and Git only by default. With the optional --a
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 8 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T11:48:10.805Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
+- Apple reports iOS 1.0.0 build 8 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T11:50:10.612Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
 
 ## Source-control snapshot
 
 - Branch: codex/mobile-product-phase
-- Changed or untracked paths: 38
+- Changed or untracked paths: 0
 - Last date present in the release tracker: 2026-12-03
 - Credential-like files tracked in Git: 0
 
