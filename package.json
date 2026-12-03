@@ -20,6 +20,7 @@
     "mobile:lint": "npm run lint --workspace=mobile",
     "mobile:typecheck": "npm run typecheck --workspace=mobile",
     "mobile:test:unit": "npm run test:unit --workspace=mobile",
+    "website:test:account": "node --test functions/tests/*.test.mjs",
     "mobile:assets": "npm run assets:generate --workspace=mobile",
     "mobile:status": "node scripts/refresh-mobile-status.mjs",
     "mobile:feedback": "node scripts/read-testflight-feedback.mjs",

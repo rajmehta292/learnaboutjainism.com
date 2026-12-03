@@ -20,18 +20,22 @@ The server checks that write requests come from the same website origin, accepts
 
 ## Database change and release order
 
-`functions/migrations/0003_reader_preferences.sql` adds one table without changing existing account, note, or reading records. The migration passed a local SQLite check for schema creation, JSON validity, insert/read, and account-delete cascade. A read-only check of the production D1 schema on December 3, 2026 found no `reader_preferences` table. The production database was not modified, and this source change has not been deployed. Do not describe the feature as available until both steps are complete.
+`functions/migrations/0003_reader_preferences.sql` adds one table without changing existing account, note, or reading records. A local SQLite check previously confirmed the schema, JSON constraint, insert/read, and account-delete cascade. On December 3, 2026, the same additive table was applied to the isolated `jainism-editorial-preview` database and its resulting schema was read back. Production was checked separately and still has no `reader_preferences` table; it was not modified. The preview Pages environment currently has no Google OAuth variables, so a real sign-in test on the public preview site is not possible. Fourteen route-level tests use synthetic readers and a database stub; they cover account separation, validation, cross-site rejection, service failures, and clearing without touching real account data. The source is not deployed to production. Do not describe the feature as available.
 
-Before release:
+Neither live D1 database has a `d1_migrations` history table. The preview change was applied directly through the existing Cloudflare connection using the exact `CREATE TABLE IF NOT EXISTS` statement from migration 0003. It is an idempotent schema change, but it is not recorded in a migration ledger. The repository has no Wrangler configuration or configured migration runner. Do not run a generic migration command until the existing manually-created schemas and a safe migration baseline have been reconciled; that command could also attempt the unrelated editorial migration.
 
-1. Check the live D1 database and migration history using the exact `LIBRARY_DB` attached to the `learnaboutjainism` Pages project.
-2. If migration `0003_reader_preferences.sql` is not recorded, apply that additive migration to the production database using the project's normal D1 migration process. Do not recreate, import, or reset the database.
-3. Deploy the reviewed website source, including the localized account and privacy copy.
-4. Sign in with the owner account and check that choices load, save, survive a reload, change, and clear. Confirm website reading history and notes still load.
-5. Check that account deletion removes the preference row, and confirm the account page gives a clear message if preferences cannot be loaded.
-6. Record the deployment and migration evidence in the release tracker. Keep raw account rows, email addresses, credentials, and screenshots out of Git.
+Automated route checks can be rerun with `npm run website:test:account`. They do not replace an authenticated preview/device test.
 
-The safe order is migration first, then code. This keeps the currently deployed account-deletion endpoint from encountering a missing table once the new endpoint ships. The migration only adds a table; it does not move or rewrite existing reader data.
+Before production release:
+
+1. Recheck which D1 database is bound to production `LIBRARY_DB`; use the named production database, not preview.
+2. Inspect the complete current production schema and available migration history. There is no history table today. Reconcile the manually-created 0001/0002 schema before choosing how to track future migrations.
+3. Apply only the reviewed additive `0003_reader_preferences.sql` change to production. Do not reset, import, recreate, or alter existing reader tables. Read back the table definition before deployment.
+4. Deploy the reviewed website source, including localized account and privacy copy, after the table exists. Account deletion already removes the preferences row, so this ordering prevents a missing-table failure.
+5. Sign in on the deployed site and check load, save, reload, change, clear, account deletion, and continued access to reading history and notes. Also verify a second account cannot read or modify the first account's choice.
+6. Record database change and Pages deployment separately in the release tracker. Keep raw account rows, email addresses, credentials, and screenshots out of Git.
+
+The safe production order is table first, then matching website code. This feature is still unavailable until the production schema, website deployment, and signed-in verification are all complete. The change adds one table; it does not move or rewrite existing reader data.
 
 ## Later: mobile sign-in and sync
 
