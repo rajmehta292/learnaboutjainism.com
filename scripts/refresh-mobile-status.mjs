@@ -185,6 +185,31 @@ function getLatestEasBuild(platform) {
   }
 }
 
+function getMobileSourceRelation(buildCommit, currentCommit) {
+  if (!buildCommit || buildCommit === "unknown") return "source commit not reported";
+  try {
+    const changedMobileInputs = runGit([
+      "diff",
+      "--name-only",
+      buildCommit + ".." + currentCommit,
+      "--",
+      "apps/mobile/src",
+      "apps/mobile/app.json",
+      "apps/mobile/eas.json",
+      "apps/mobile/package.json",
+      "apps/mobile/assets",
+      "package.json",
+      "package-lock.json",
+      "patches",
+    ]);
+    return changedMobileInputs
+      ? "mobile source, assets, dependencies, or build configuration differ from the build commit"
+      : "mobile source, assets, dependencies, and build configuration match the build commit; later repository changes are outside the app binary";
+  } catch {
+    return "build commit is not available for a local mobile-source comparison";
+  }
+}
+
 const mobilePackage = await readJson("apps/mobile/package.json");
 const appConfig = await readJson("apps/mobile/app.json");
 const expo = appConfig.expo;
@@ -237,11 +262,9 @@ const easStatus = !easRequested
   ? "Not queried; run npm run mobile:status -- --eas to read the latest iOS and Android builds."
   : easBuilds.map((build) => {
     if (build.version === undefined) return "Latest " + build.platform + " build: " + build.state + ".";
-    const sourceRelation = build.commit === "unknown"
-      ? "source commit not reported"
-      : build.commit === currentCommit
-        ? "built from current Git commit"
-        : "built from a different Git commit (current source is newer or from another branch)";
+    const sourceRelation = build.commit === currentCommit
+      ? "built from current Git commit"
+      : getMobileSourceRelation(build.commit, currentCommit);
     return "Latest " + build.platform + " build: " + build.version + " (" + build.build + "), " + build.state
       + ", Expo SDK " + build.sdk + ", updated " + build.updatedAt + "; " + sourceRelation + " [" + build.commit.slice(0, 12) + "].";
   }).join(" ");

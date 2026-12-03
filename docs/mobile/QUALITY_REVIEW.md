@@ -186,7 +186,7 @@ This pass checks how the verified candidate reaches a device. It does not claim 
 
 | Pass | Question | Verified result | Remaining proof or action |
 | --- | --- | --- | --- |
-| 1. Source identity | Did EAS build the committed source that reviewers can inspect? | Build 9 reports commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`, matching the pushed branch head. | Confirm the same commit remains in the draft PR before merge. |
+| 1. Source identity | Did EAS build the committed mobile source that reviewers can inspect? | Build 9 reports mobile source commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`; later website-copy and documentation commits do not change the mobile app bundle. | Compare the exact source/config inputs again before any new build. |
 | 2. App identity | Does the artifact belong to this exact app/version? | IPA metadata verifies `com.learnaboutjainism.app`, version 1.0.0, build 9. | Confirm TestFlight displays 1.0.0 (9) on the device. |
 | 3. Artifact integrity | Is the file complete and reproducible for upload checks? | IPA was downloaded outside Git, read as a valid archive, and SHA-256 checked before direct upload to Apple. | Retain the protected local artifact and manifest; do not commit the IPA. |
 | 4. Credentials | Did the API private key leave the owner's computer? | The local uploader used the protected Developer-role key; only the signed IPA was transferred to Apple. | Keep the `.p8` outside the repository and rotate it if it is ever exposed. |
@@ -196,3 +196,20 @@ This pass checks how the verified candidate reaches a device. It does not claim 
 | 8. Account roles | Can the stored Developer key perform the external handoff? | No. Apple's current external-group actions require Account Holder, Admin, or App Manager. The existing key has not been broadened. | The owner performs group assignment and review submission in App Store Connect. |
 | 9. Device fit | Is a large iPad purchase required? | The archive targets iOS/iPadOS 16.4 or later and supports iPhone and iPad. | Verify the 2018 iPad's installed OS is at least 16.4; use simulator/borrowed device for store-size screenshots. |
 | 10. Tester privacy | Does the test note ask people to reveal private practice or journal content? | It explicitly says not to put personal journal details in feedback; reminders remain optional and generic. | After approval, send the external invite and review TestFlight feedback with the same privacy-safe process. |
+
+## Ten refinement passes: mobile privacy pages
+
+The mobile disclosures were split into shorter sections, translated across the three published website languages, and checked in the rendered static routes. This is a source change; production still needs the normal website release.
+
+| Pass | Question | Result in current source | Remaining proof |
+| --- | --- | --- | --- |
+| 1. Local data | Could a reader mistake mobile choices for account sync? | The page says saved topics, progress, offline copies, reminders, and journal entries stay on the device. | Compare this wording with the installed build on iOS and Android. |
+| 2. Journal access | Does “private” imply an app lock? | The page says entries are not uploaded and that someone who unlocks the device may read them. | Confirm the explanation matches platform backup and device-protection behavior. |
+| 3. Export | Could a shared entry be mistaken for an app-only copy? | The page explains that exporting may create a copy in another app or destination. | Confirm the share-sheet flow and wording on devices. |
+| 4. Reminder choice | Is notification permission requested without an opt-in? | The page says permission follows saving a schedule and notification text stays general. | Verify the signed build's permission timing and delivered notification. |
+| 5. Website requests | Are retained network details disclosed without hiding provider role? | Cloudflare is named; the page describes IP/request details, sampled retention, and live troubleshooting logs. | Recheck Cloudflare's current plan, fields, and retention before each privacy-form update. |
+| 6. External reading | Does opening a source link send journal or practice data? | The page says links open in the device browser and do not include personal settings or journal text. | Inspect the real link targets and runtime URL construction before changing sources. |
+| 7. Deletion | Does deleting the app appear to delete provider records too? | The page separates on-device deletion from provider-held connection records and backup copies. | Test app-data deletion and revisit Cloudflare's record-removal process. |
+| 8. Locale parity | Does every published language disclose the app data? | English, Hindi, and Gujarati now have the same 27 privacy keys, including mobile, links, connections, and deletion sections. | Have fluent readers review Hindi and Gujarati privacy wording before publication. |
+| 9. Plain language | Does reader-facing copy expose implementation terms? | Removed “Cloudflare D1,” “HttpOnly,” and “OpenID Connect” from account privacy copy; explained stored sign-in protection in ordinary terms. | Review the final page with readers unfamiliar with web development. |
+| 10. Rendered release | Are duplicate sections or broken deletion anchors present? | The Next.js build and static audit passed; each compiled locale contains one mobile section, one connections section, one reading-links section, and one deletion anchor. | Publish only through the reviewed website release, then check all three production routes. |

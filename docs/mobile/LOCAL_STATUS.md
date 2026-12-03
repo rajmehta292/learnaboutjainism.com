@@ -1,6 +1,6 @@
 # Local mobile project status
 
-Generated locally: 2026-12-03T14:14:02.878Z
+Generated locally: 2026-12-03T14:50:55.226Z
 
 This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Both are read-only. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit. It does not read signing files or change provider data.
 
@@ -29,18 +29,18 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 9 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T14:14:02.878Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
+- Apple reports iOS 1.0.0 build 9 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T14:50:55.226Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
 
 ## Live Expo/EAS read-only check
 
-- Latest ios build: 1.0.0 (9), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T13:37:08.697Z; built from a different Git commit (current source is newer or from another branch) [7230b8e86f8f]. Latest android build: 1.0.0 (5), FINISHED, Expo SDK 58.0.0, updated 2026-12-02T08:50:22.952Z; built from a different Git commit (current source is newer or from another branch) [0a255597f1a4].
+- Latest ios build: 1.0.0 (9), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T13:37:08.697Z; mobile source, assets, dependencies, and build configuration match the build commit; later repository changes are outside the app binary [7230b8e86f8f]. Latest android build: 1.0.0 (6), IN_PROGRESS, Expo SDK 58.0.0, updated 2026-12-03T14:50:32.985Z; mobile source, assets, dependencies, and build configuration match the build commit; later repository changes are outside the app binary [d8766b6679ce].
 - This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.
 
 ## Source-control snapshot
 
 - Branch: codex/mobile-product-phase
-- Changed or untracked paths: 0
+- Changed or untracked paths: 12
 - Last date present in the release tracker: 2026-12-03
 - Credential-like files tracked in Git: 0
 
