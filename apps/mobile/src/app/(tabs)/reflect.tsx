@@ -145,9 +145,9 @@ export default function ReflectScreen() {
         </View>
       ) : null}
 
-      <Link href="/journal" asChild>
+      <Link href={{ pathname: "/journal", params: { reflectionId: reflection.id } }} asChild>
         <Pressable accessibilityRole="button" style={styles.journalLink}>
-          <Text style={styles.journalLinkTitle}>Write in your journal</Text>
+          <Text style={styles.journalLinkTitle}>Write about this reflection</Text>
           <Text style={styles.journalLinkArrow}>›</Text>
         </Pressable>
       </Link>

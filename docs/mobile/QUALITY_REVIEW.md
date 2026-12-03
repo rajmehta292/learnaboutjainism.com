@@ -115,6 +115,23 @@ The preferences feature is in source and the isolated preview database now has i
 | 9. Accessibility | Are controls understandable without sight or precise pointer use? | Native fieldset/legend, labeled checkboxes, status feedback, and responsive rows are used. | Keyboard, screen reader, zoom, contrast, and narrow phone checks. |
 | 10. Honest rollout | Could the source look like a feature already live? | Docs record preview schema ready, production table absent, preview sign-in unavailable, no migration ledger, and no deployment. | Reconcile migration history, migrate production, deploy, and verify real signed-in accounts before calling it live. |
 
+## Ten refinement passes: daily reflection to journal
+
+This connects a selected daily prompt to the existing local journal. It does not add automatic entry creation, sync, or notification content.
+
+| Pass | Refinement question | Result in current source | Proof still needed |
+| --- | --- | --- | --- |
+| 1. Continuity | Does the journal show the prompt the reader just opened? | Reflect passes a stable prompt ID; Journal resolves that ID against its bundled reflection list. | Open several themes on a native device and confirm each matching title and prompt. |
+| 2. Data minimization | Does navigation carry prompt or journal text? | It carries only the fixed prompt ID; route params contain no reader-written text. | Inspect actual iOS and Android navigation URLs/logs. |
+| 3. Explicit choice | Is prompt text saved automatically? | No; Journal shows the prompt for context and only adds it after the reader taps the add button. | Confirm no text is written to SQLite before the tap. |
+| 4. Draft safety | Does adding a prompt overwrite writing? | The helper preserves the existing draft and inserts a clear paragraph break. | Try long and multi-line drafts on iPhone and Android. |
+| 5. Duplicate prevention | Can a double tap or repeat add duplicate the prompt? | The helper detects an existing exact prompt and leaves the draft unchanged. | Test rapid repeated taps with TalkBack and VoiceOver. |
+| 6. Invalid input | Can a deep link choose arbitrary text or crash the editor? | Only an exact bundled ID is accepted; missing, unknown, and non-string values use the daily fallback. | Open malformed links on both platforms and verify recovery. |
+| 7. Privacy | Could the prompt leak through notifications or remote services? | The reminder remains generic; no user text is added to the route or network request. | Inspect a signed binary, notification payload, and app logs. |
+| 8. Accessibility | Can a reader understand the context and action? | The journal labels the prompt and has a specific add-action label in plain language. | Check focus order, VoiceOver/TalkBack announcements, and large text. |
+| 9. Offline use | Can the reader continue without a network connection? | The prompt list and route lookup are bundled; journal persistence remains local SQLite. | Verify from a cold start in airplane mode on both platforms. |
+| 10. Honest rollout | Could documentation imply it is already shipped? | The current source and build 8 status are separately documented; this handoff is not in build 8. | Include only after a new build, device review, and privacy checks. |
+
 ## Ten refinement passes: Jain reflection sources and article display
 
 This pass improves source transparency and prevents incomplete editorial records from being presented as verification. It is a research and code pass; the prompts still need review by Jain readers from more than one community.
@@ -160,3 +177,5 @@ Later source and citation pass on December 3: `npm run lint`, `npm run mobile:li
 Reminder recovery refinement on December 3: `npm run mobile:test:unit` passed all six pure scheduling and cleanup checks; `npm run mobile:lint`, `npm run mobile:typecheck`, and root `npm run lint` passed. Expo SDK 58 Metro export bundled the iOS app (1,249 modules) and Android app (1,264 modules) with the new `.mjs` model, and the temporary export directory was removed. These checks do not simulate notification delivery, storage failures, reboot, or time-zone changes; the physical-device checklist remains open.
 
 Account preference refinement on December 3: `npm run website:test:account` passed 14 route-level tests using synthetic readers/database stubs; `npm run lint` passed. The tests verify that two synthetic accounts keep separate choices even when one request includes another reader's ID. `npm run build` generated 2,904 static pages, and `npm run site:audit` passed across 10,309 files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The Cloudflare preview database now contains the additive preferences table and its schema was read back. Production remains unchanged. Preview Google OAuth is not configured, neither database has a `d1_migrations` ledger, and these checks do not replace a signed-in Cloudflare runtime test.
+
+Reflection-to-journal refinement on December 3: `npm run mobile:test:unit` passed 11 checks, including matching prompt selection, invalid route fallback, draft preservation, and duplicate prevention. `npm run mobile:lint` and `npm run mobile:typecheck` passed. Expo Metro exported the iOS bundle (1,250 modules) and Android bundle (1,265 modules) successfully. A combined `--platform all` export also tried the unsupported browser target and failed because Expo SQLite could not resolve its web-only `wa-sqlite.wasm`; native iOS and Android exports pass. Physical iOS and Android flows, screen-reader announcements, and prompt-persistence behavior still need device review. Build 8 predates this handoff.

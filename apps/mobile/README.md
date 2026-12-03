@@ -19,6 +19,8 @@ npm run mobile:start
 
 Expo starts a preview and shows a QR code. Install Expo Go on a phone and scan the code while both devices are on the same network. A phone build is needed to fully check native behavior, such as safe areas and offline storage. This app's browser preview is not a substitute for a phone build because the app uses native SQLite.
 
+A combined Expo export that also tries the browser target currently stops because Expo SQLite cannot resolve its browser-only WebAssembly file. Separate iOS and Android exports pass. The app's supported targets are iPhone/iPad and Android; browser readers should use the website.
+
 The repository's Node version is recorded in `.nvmrc`. If commands fail, check `node --version` first.
 
 ## What the app does today
@@ -26,13 +28,13 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Study:** begin with guided reading paths.
 - **Library:** search and browse subject areas; topics can open directly from a subject.
 - **My study:** revisit saved topics and completed reading.
-- **Reflect:** read an optional daily prompt, choose reflection themes and local reminders, and add a reminder for the practice you follow.
+- **Reflect:** read an optional daily prompt, choose reflection themes and local reminders, add a reminder for the practice you follow, or open the journal with the same prompt.
 - **Journal:** write, edit, export, or delete entries stored on this device.
 - **About:** read about the library and open its privacy and feedback pages.
 
 In the current source, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay in the app on this device. Signed iOS build 8 includes optional on-device reflection reminders; it asks for notification permission only after a person chooses a schedule and saves it. Apple marked that IPA `VALID` on December 3, 2026, but it has not been checked on a physical device. **Build 8 does not include the Journal screen or the new Sāmāyika reminder choice in this working source.** Those changes need a new iOS and Android build, device checks, and an updated privacy review before testers receive them. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
 
-Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. When a person explicitly taps **Export**, the operating system opens its share sheet with a plain-text copy for the destination they choose.
+Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. When a person explicitly taps **Export**, the operating system opens its share sheet with a plain-text copy for the destination they choose.
 
 The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
 

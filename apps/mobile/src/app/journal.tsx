@@ -10,9 +10,11 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import Eyebrow from "../components/Eyebrow";
 import Page from "../components/Page";
-import { reflectionForToday } from "../data/reflections";
+import { dailyReflections, reflectionForToday } from "../data/reflections";
+import { appendReflectionPrompt, selectJournalReflection } from "../lib/journal-reflection-model.mjs";
 import {
   createJournalEntry,
   deleteAllJournalEntries,
@@ -47,6 +49,11 @@ function categoryLabel(category: JournalCategory) {
 }
 
 export default function JournalScreen() {
+  const { reflectionId } = useLocalSearchParams<{ reflectionId?: string }>();
+  const linkedReflection = typeof reflectionId === "string"
+    ? dailyReflections.find((reflection) => reflection.id === reflectionId) ?? null
+    : null;
+  const selectedReflection = selectJournalReflection(reflectionId, dailyReflections, reflectionForToday());
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -249,12 +256,12 @@ export default function JournalScreen() {
   }
 
   function addTodayPrompt() {
-    const prompt = reflectionForToday().prompt;
-    if (body.includes(prompt)) {
-      setMessage("Today’s prompt is already in your note.");
+    const result = appendReflectionPrompt(body, selectedReflection.prompt);
+    if (!result.added) {
+      setMessage("This reflection is already in your note.");
       return;
     }
-    setBody((current) => current.trim() ? `${current.trim()}\n\n${prompt}\n` : `${prompt}\n\n`);
+    setBody(result.body);
     setCategory("reflection");
     setMessage("");
   }
@@ -277,6 +284,14 @@ export default function JournalScreen() {
             <Text style={styles.privacyTitle}>Saved on this device</Text>
             <Text style={styles.privacyText}>The app does not send journal entries to the website or include them in reminders. Anyone who can unlock your device may be able to read them. Device backups may include app data. Export opens your device&apos;s share sheet, where another app or person may keep a copy. There is no separate app passcode.</Text>
           </View>
+
+          {linkedReflection ? (
+            <View style={styles.promptContext}>
+              <Text style={styles.promptContextEyebrow}>Reflection you opened</Text>
+              <Text style={styles.promptContextTitle}>{linkedReflection.title}</Text>
+              <Text style={styles.promptContextBody}>{linkedReflection.prompt}</Text>
+            </View>
+          ) : null}
 
           <View style={styles.editorHeading}>
             <Text style={styles.sectionTitle}>{editingId === null ? "New entry" : "Edit entry"}</Text>
@@ -333,7 +348,7 @@ export default function JournalScreen() {
           ) : null}
 
           <Pressable accessibilityRole="button" onPress={addTodayPrompt} style={styles.promptButton}>
-            <Text style={styles.promptButtonText}>Add today’s reflection prompt</Text>
+            <Text style={styles.promptButtonText}>{linkedReflection ? "Add this reflection to your entry" : "Add today’s reflection prompt"}</Text>
           </Pressable>
 
           <Pressable accessibilityRole="button" onPress={() => { void saveEntry(); }} disabled={saving} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, saving && styles.disabled]}>
@@ -399,6 +414,10 @@ const styles = StyleSheet.create({
   privacyCard: { backgroundColor: colors.stone, borderRadius: 12, marginTop: spacing.section, padding: 15 },
   privacyTitle: { color: colors.ink, fontSize: 14, fontWeight: "700", marginBottom: 6 },
   privacyText: { color: colors.quiet, fontSize: 12, lineHeight: 18 },
+  promptContext: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, marginTop: 14, padding: 14 },
+  promptContextEyebrow: { color: colors.leaf, fontSize: 11, fontWeight: "700", letterSpacing: 0.3, textTransform: "uppercase" },
+  promptContextTitle: { color: colors.ink, fontFamily: "serif", fontSize: 19, lineHeight: 25, marginTop: 6 },
+  promptContextBody: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
   editorHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: spacing.section, marginBottom: 12 },
   sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 24, lineHeight: 31 },
   fieldLabel: { color: colors.ink, fontSize: 14, fontWeight: "700", marginTop: 14, marginBottom: 7 },

@@ -6,7 +6,7 @@ This guide describes the **current working source**, not the iOS TestFlight buil
 
 - Saves an optional title, entry text, a label, and creation/update times in `learn-about-jainism-journal.db` using Expo SQLite.
 - Lets a person create, open, edit, delete, delete all entries, and load older entries in groups of 50.
-- Offers an optional daily reflection prompt. The prompt is added to the editor only when the person taps it.
+- Opens the journal from Reflect with the same daily prompt the person was viewing. Navigation carries only that prompt's fixed in-app ID; the prompt text is added to the entry only after the person taps **Add this reflection to your entry**. Opening the journal directly still offers the current prompt.
 - Hides the journal screen while the app is inactive or in the background to reduce what appears in the app switcher. Check the behavior on physical devices; operating systems control their app-switcher snapshots.
 - Has no reader account, server sync, advertising, analytics, or remote journal service.
 - Does not put journal text in a notification, notification payload, network request, analytics event, or app-generated log.
@@ -37,7 +37,7 @@ The optional local reminder may include a reflection theme or a personal practic
 
 ## Physical-device review before beta
 
-1. Create an entry with a title, a long entry, non-English characters, and an optional reflection prompt; confirm it remains after closing and reopening the app.
+1. From Reflect, open the journal from a selected daily prompt; confirm the same prompt appears. Add it only after tapping the button, create a title and entry with non-English characters, and confirm the saved text remains after closing and reopening the app.
 2. Open and edit entries, cancel an unsaved edit, delete one entry, and delete all entries. Confirm that each result matches the confirmation message.
 3. Background the app from the journal, open the app switcher, lock the device, and return. Confirm the journal text is not visible in system previews and returns when the app is active.
 4. Export entries on both iPhone and Android. Confirm the share sheet is user-initiated, the text is readable, and no export happens when the sheet is dismissed.
@@ -49,6 +49,8 @@ The optional local reminder may include a reflection theme or a personal practic
 ## Official references
 
 - [Expo SQLite SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/sqlite/)
+- [Expo Router SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/router/)
+- [Expo Router URL parameters](https://docs.expo.dev/router/reference/url-parameters/)
 - [React Native 0.88 AppState](https://reactnative.dev/docs/0.88/appstate)
 - [React Native share sheet](https://reactnative.dev/docs/share)
 - [Apple: iCloud Backup contents](https://support.apple.com/en-us/108770)

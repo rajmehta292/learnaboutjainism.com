@@ -16,6 +16,7 @@ The app should help people learn and reflect without implying that one Jain trad
 - Start with a small library of source-linked, non-prescriptive reflections: ahimsa (careful action), anekantavada (many-sidedness), aparigraha (non-possessiveness), compassion, and mindful speech. The current copy is a researched first pass, not Jain-reader-approved content; release it only after review across more than one Jain community. See [the source and wording review](REFLECTION_CONTENT_REVIEW.md).
 - Allow choosing themes and frequency, previewing an example, pausing, and turning reminders off without penalty.
 - Keep schedules, selected themes, the person's optional practice label, and notification identifiers on-device. The current source uses a generic notification; it never includes a selected theme, practice label, journal text, or full prompt in notification data.
+- A prompt can open the journal with the same reflection selected. In-app navigation carries only a fixed prompt ID, and the person chooses whether to copy the prompt into their entry.
 - Use operating-system local notifications, not server push. No APNs/FCM key, Expo push token, backend job, exact-alarm permission, account, or network request is needed. Android's notification library adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` for permission and schedule restoration after restart; do not add `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM`.
 - Do not use streaks, shame, claims of spiritual ranking, urgency, or default daily notifications.
 
@@ -46,7 +47,7 @@ The current source can schedule a general reminder for the practice a person fol
 
 ## Phase 4 — website account personalization
 
-The website account page now has source code for choosing up to three learning paths. It is explicit, private, editable, and separate from Jain-practice preferences. The D1 table migration and production deployment are still pending; until both are confirmed, treat this as source code only. See [Website reading-path choices](ACCOUNT_PREFERENCES.md). The mobile app does not sign in or share website account state. Do not imply that website sign-in works in the mobile app.
+The website account page has source code for choosing up to three learning paths. It is explicit, private, editable, and separate from Jain-practice preferences. The preview D1 table is ready, but preview Google sign-in is not configured; the production table and deployment are still pending. Treat this as source code only. See [Website reading-path choices](ACCOUNT_PREFERENCES.md). The mobile app does not sign in or share website account state. Do not imply that website sign-in works in the mobile app.
 
 Keep the first release deliberately small: only a reader-selected learning path, with a clear save and clear action. Do not add reading cadence or religious-practice preferences until readers ask for them and Jain reviewers have helped shape the wording. Do not infer a person's Jain identity, observance, sect, or level of commitment from the topics they read. Do not rank users or create streak pressure. A person's chosen preferences should remain private, easy to clear, and never shown publicly.
 
