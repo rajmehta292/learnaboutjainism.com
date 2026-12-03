@@ -32,7 +32,7 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Journal:** write, edit, export, or delete entries stored on this device.
 - **About:** read about the library and open its privacy and feedback pages.
 
-In the current source, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay in the app on this device. Signed iOS build 8 includes optional on-device reflection reminders; it asks for notification permission only after a person chooses a schedule and saves it. Apple marked that IPA `VALID` on December 3, 2026, but it has not been checked on a physical device. **Build 8 does not include the Journal screen or the new Sāmāyika reminder choice in this working source.** Those changes need a new iOS and Android build, device checks, and an updated privacy review before testers receive them. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
+In the current app, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay on the device. iOS build 9 (1.0.0) includes the journal, optional local reflection and user-labeled practice reminders, and the explicit reflection-to-journal handoff. Apple marked it `VALID` and assigned it to the internal Family TestFlight group on December 3, 2026. It was built from source commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`; later commits on this branch update documentation only. The owner still needs to check the exact build on an iPhone before it is offered to external testers. The Android build is being refreshed from the same app source. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
 
 Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. When a person explicitly taps **Export**, the operating system opens its share sheet with a plain-text copy for the destination they choose.
 
@@ -58,7 +58,7 @@ The website and mobile app share one repository but have separate screens, relea
 
 You do not need to buy a 13-inch iPad. Your 2018 iPad can be used to check the iPad layout if its iPadOS version supports the installed app. Check **Settings → General → About** for the model and **Settings → General → Software Update** for available updates.
 
-Apple currently requires one screenshot for an iPhone with Dynamic Island and one for a 13-inch iPad for this universal app's App Store listing. That is a listing-image requirement, not a special device requirement for testing. A simulator or borrowed device can capture these images; no 13-inch iPad purchase is needed. From April 2027, Apple also plans to require iPhone Duo screenshots for apps built with the iOS 27.1 SDK or later, which includes build 8 if this release is still waiting then. Details and current blockers are in the [Apple release audit](../../docs/mobile/APPLE_RELEASE_AUDIT.md).
+Apple's screenshot requirements apply to the App Store listing, not to basic device testing. A simulator or borrowed device can capture store images; no 13-inch iPad purchase is needed to test the app. Check the [Apple release audit](../../docs/mobile/APPLE_RELEASE_AUDIT.md) for the current display sizes and future screenshot rules before preparing the listing.
 
 ## Common commands
 
@@ -88,4 +88,4 @@ The npm audit identified a moderate `minimatch` advisory in Expo's build-time `@
 
 ## Planned features
 
-The first local reminder implementation is in iOS build 8, pending physical-device and content review. This working source adds a user-labeled Sāmāyika reminder and a local journal; neither is in build 8. A sourced practice guide or timer and account-based personalization remain future work. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).
+Build 9 includes optional local reminders and an on-device journal. A sourced practice guide or timer and account-based personalization remain future work; those features need source research, privacy review, and feedback from Jain readers before release. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).
