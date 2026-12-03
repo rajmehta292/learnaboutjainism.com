@@ -9,7 +9,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 - Build 8 is not yet assigned to external group Family and Friends. Build 4 remains in the external review flow, so wait for that review to finish. An Account Holder, Admin, or App Manager must assign the newer build and submit beta review; the existing Developer-role API key cannot do this. Follow [the owner steps](TESTFLIGHT_OWNER_STEPS.md).
 - All five TestFlight screenshot reports found so far are recorded in [the feedback log](FEEDBACK_LOG.md). Build 8 includes fixes for inline subject expansion, tab icons and safe area, open home/list styling, and aligned topic arrows. Real-device and accessibility checks are still needed.
 - The App Store version is still a draft. Required store screenshots and some final declarations are outstanding.
-- The website source now includes a translated “Mobile app coming soon” section. The build and link audit passed, but the current branch has not been deployed to the live site. The section describes mobile plans without promising that journaling or account sync are available.
+- The live website has a translated “Mobile app coming soon” section in English, Hindi, and Gujarati. The current branch has newer body and journal wording than production; compare the live pages after integrating this source. It describes plans without promising that journaling or account sync are available.
 - The optional local reflection reminder screen is included in build 8. It uses on-device schedules and does not send push notifications; its permission, storage, privacy, scheduler, and device checks are documented in [Daily reflection and reminder feature](REFLECTION_REMINDERS.md).
 - Assessment: this iOS app is **not ready for public App Store submission yet**. Build 8 still needs device checks; external testing, required screenshots, and final store declarations remain. See the live-state snapshot and audit below.
 
@@ -23,11 +23,13 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 6. [Information refresh guide](INFORMATION_REFRESH.md): how to keep this plan current without putting secrets or tester details in Git.
 7. [Ten-pass quality review](QUALITY_REVIEW.md): refinement findings and the evidence still needed.
 8. [Daily reflection and reminder feature](REFLECTION_REMINDERS.md): exact behavior, permissions, local data, and test plan.
-9. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
+9. [Journal storage and privacy](JOURNAL_PRIVACY.md): what stays on the phone, backup and share-sheet limits, and the device review list.
+10. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
+11. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
 
 ## Generated status snapshot
 
-Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, Git state, and the external account checks that still need a fresh look. `npm run mobile:status -- --apple` reads selected App Store Connect release facts. The report does not print the key or change provider data.
+Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, source-only features, Git state, and the external account checks that still need a fresh look. `npm run mobile:status -- --apple` reads selected App Store Connect release facts. The report does not print the key or change provider data.
 ## Where the code is
 
 - `apps/mobile/src/app` contains phone screens.

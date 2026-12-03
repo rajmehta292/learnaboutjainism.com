@@ -10,11 +10,12 @@ The app should help people learn and reflect without implying that one Jain trad
 
 ## Phase 1 — optional daily reflection and reminders
 
-- **First implementation is in iOS build 8, which Apple marked `VALID` December 3, 2026.** Complete iOS device checks before external beta; Android still needs its own build and device checks.
+- **The first implementation is in iOS build 8, which Apple marked `VALID` December 3, 2026.** Build 8 lets a person choose reflection themes, weekdays, and local clock time. Complete iOS device checks before external beta; Android still needs its own build and device checks.
+- The current working source adds an optional Sāmāyika / Samayik reminder choice and an optional label that the person writes themselves. This change is **not in build 8** and has not been built or tested on a device.
 - Let a person choose themes, weekdays, and local time. Permission is requested only after they turn reminders on and save their choices. Seven selected days use one repeating daily schedule; a smaller set uses one repeating weekly schedule per selected day.
 - Start with a small library of reviewed, non-prescriptive reflections: ahimsa (careful action), anekantavada (many-sidedness), aparigraha (non-possessiveness), compassion, and mindful speech.
 - Allow choosing themes and frequency, previewing an example, pausing, and turning reminders off without penalty.
-- Keep schedules, selected themes, and notification identifiers on-device. The notification uses generic text (“A quiet reflection is here when you are ready.”); the selected theme and full prompt stay in the app and are not placed in notification data.
+- Keep schedules, selected themes, the person's optional practice label, and notification identifiers on-device. The current source uses a generic notification; it never includes a selected theme, practice label, journal text, or full prompt in notification data.
 - Use operating-system local notifications, not server push. No APNs/FCM key, Expo push token, backend job, exact-alarm permission, account, or network request is needed. Android's notification library adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` for permission and schedule restoration after restart; do not add `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM`.
 - Do not use streaks, shame, claims of spiritual ranking, urgency, or default daily notifications.
 
@@ -24,9 +25,9 @@ See [Daily reflection and reminder feature](REFLECTION_REMINDERS.md) for impleme
 
 ## Phase 2 — user-led samayik support
 
-Samayika/samayik practices vary among individuals and communities. Some descriptions use a 48-minute period, but the app must not present that duration or ritual details as universal.
+The current source can schedule a general reminder for the practice a person follows and lets them enter their own label. That is a reminder preference, not practice instruction. Sāmāyika / Samayik forms and language vary among individuals and communities. Some descriptions use a 48-minute period, but the app must not present that duration or ritual details as universal.
 
-- Ask the person what length they prefer (including a flexible/custom option), whether they want silence, a bell, a reading, or no prompt, and whether a reminder is wanted.
+- A future practice guide may ask whether a person wants silence, a bell, a reading, or no prompt, and may offer a flexible timer only after expert review. Do not choose a universal duration or method for them.
 - Label each practice guide with its tradition/community and source; make variation explicit and invite people to follow their own teacher/community.
 - Provide a simple timer and gentle start/end controls; keep it usable without account or network.
 - Never claim to confer religious status or replace a teacher's instruction.
@@ -35,18 +36,19 @@ Samayika/samayik practices vary among individuals and communities. Some descript
 
 ## Phase 3 — private journaling
 
-- Begin with a local-only journal: date, optional prompt, free writing, edit/delete/export, and optional device authentication.
-- Store entries in the device database with platform data protection; ensure logs, crash reports, search indexing, backups, and notifications never expose entry text.
-- Explain that uninstalling or replacing a device can affect local entries. Make backup/export behavior understandable before offering it.
+- The current working source includes a local-only journal: optional title, free writing, a non-prescriptive reflection prompt, labels, edit/delete/export, pagination, and a screen that hides its contents when the app backgrounds. It is **not in build 8**; build and device review are still required.
+- Entries live in a standard SQLite database in the app sandbox. The app does not upload or sync them. This version adds no custom database encryption, journal passcode, account, or permission. Operating-system backup settings may include app data; tell people this before use. See [Journal storage and privacy](JOURNAL_PRIVACY.md).
+- Export uses the device share sheet only after the person taps Export. It creates a plain-text copy; the destination they choose may retain it.
+- Check app-switcher covering, edit/delete/export, backup and restore, accessibility, keyboard behavior, and local data removal on real devices before broad testing. Do not claim the app prevents another person with access to an unlocked device from reading entries.
 - Avoid generating advice from sensitive religious reflections. If later considered, require an explicit, informed opt-in and a privacy/security review.
 
-**Exit check:** threat model, deletion/export tests, app-switcher privacy choice, backup behavior documented, and no content in telemetry.
+**Exit check:** privacy text matches the exact build, physical-device checks cover app-switcher behavior and backup settings, deletion and export work, and there is no journal content in notification payloads, telemetry, crash logs, or network requests.
 
-## Phase 4 — account-based personalization, only if needed
+## Phase 4 — website account personalization
 
-The website already has Google sign-in and an account page that shows saved topics, reading progress, completed topics, and private notes. It does not yet offer a settings page where people choose learning interests, reading cadence, or Jain-practice preferences. The mobile app does not sign in or share website account state. Do not imply that website sign-in works in the mobile app.
+The website account page now has source code for choosing up to three learning paths. It is explicit, private, editable, and separate from Jain-practice preferences. The D1 table migration and production deployment are still pending; until both are confirmed, treat this as source code only. See [Website reading-path choices](ACCOUNT_PREFERENCES.md). The mobile app does not sign in or share website account state. Do not imply that website sign-in works in the mobile app.
 
-First design a website preferences page with explicit, editable choices such as preferred language, learning path, topic interests, and optional reminder themes. Do not infer a person's Jain identity, observance, sect, or level of commitment from the topics they read. Do not rank users or create streak pressure. A person's chosen preferences should be private, easy to clear, and never shown publicly.
+Keep the first release deliberately small: only a reader-selected learning path, with a clear save and clear action. Do not add reading cadence or religious-practice preferences until readers ask for them and Jain reviewers have helped shape the wording. Do not infer a person's Jain identity, observance, sect, or level of commitment from the topics they read. Do not rank users or create streak pressure. A person's chosen preferences should remain private, easy to clear, and never shown publicly.
 
 Before connecting mobile accounts, choose a supported native sign-in flow, explain exactly what syncs, and establish server-side access controls, data retention, recovery, and deletion. Sync preferences only after a person opts in. Keep journal entries and reading notes local by default; do not silently merge them into profile data. Apple requires in-app account deletion if the mobile app offers account creation. Reassess Apple's privacy label, Google Data safety, privacy policy, and website account design together. See the account task in [the product backlog](PRODUCT_BACKLOG.csv).
 

@@ -12,6 +12,7 @@ type SavedTopic = { topicId: string; savedAt: string };
 type NotePreview = { topicId: string; excerpt: string; updatedAt: string };
 type DashboardData = { user: User; progress: Progress[]; saved: SavedTopic[]; notes: NotePreview[] };
 type TopicEntry = { topicId: string; title: string };
+type ReadingPath = { id: string; title: string; description: string; questions: string[] };
 
 export default function AccountDashboard() {
   const locale = useSiteLocale();
@@ -22,6 +23,10 @@ export default function AccountDashboard() {
   const [error, setError] = useState("");
   const [working, setWorking] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [pathIds, setPathIds] = useState<string[]>([]);
+  const [draftPathIds, setDraftPathIds] = useState<string[]>([]);
+  const [preferencesUnavailable, setPreferencesUnavailable] = useState(false);
+  const [preferencesStatus, setPreferencesStatus] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -29,27 +34,66 @@ export default function AccountDashboard() {
       try {
         const sessionResponse = await fetch("/api/auth/session", { cache: "no-store" });
         const session = await sessionResponse.json();
-        if (!sessionResponse.ok) throw new Error(session.error || copy.genericError);
+        if (!sessionResponse.ok) throw new Error(copy.genericError);
         if (!session.user) {
-          if (active) setData(null);
+          if (active) {
+            setData(null);
+            setPathIds([]);
+            setDraftPathIds([]);
+          }
           return;
         }
-        const [dashboardResponse, topicResponse] = await Promise.all([
+        const [dashboardResult, topicResult, preferencesResult] = await Promise.allSettled([
           fetch("/api/account/dashboard", { cache: "no-store" }),
           fetch("/content-review-index.json", { cache: "force-cache" }),
+          fetch("/api/account/preferences", { cache: "no-store" }),
         ]);
+        if (dashboardResult.status === "rejected") throw dashboardResult.reason;
+        const dashboardResponse = dashboardResult.value;
         const dashboard = await dashboardResponse.json();
-        if (!dashboardResponse.ok) throw new Error(dashboard.error || copy.genericError);
+        if (!dashboardResponse.ok) throw new Error(copy.genericError);
         if (!active) return;
         setData(dashboard);
-        if (topicResponse.ok) {
-          const manifest = await topicResponse.json();
-          const entries = Array.isArray(manifest.topics) ? manifest.topics as TopicEntry[] : [];
-          setTitleById(Object.fromEntries(entries.map((item) => [item.topicId, item.title])));
+        if (preferencesResult.status === "fulfilled" && preferencesResult.value.ok) {
+          let preferences: unknown;
+          try {
+            preferences = await preferencesResult.value.json();
+          } catch {
+            preferences = null;
+          }
+          if (preferences && typeof preferences === "object" && !Array.isArray(preferences) && Array.isArray((preferences as { pathIds?: unknown }).pathIds)) {
+            const options = getMessages(locale).Start.paths as ReadingPath[];
+            const allowed = new Set(options.map((path) => path.id));
+            const selected = [...new Set((preferences as { pathIds: unknown[] }).pathIds.filter((pathId): pathId is string => typeof pathId === "string" && allowed.has(pathId)))].slice(0, 3);
+            setPathIds(selected);
+            setDraftPathIds(selected);
+            setPreferencesUnavailable(false);
+            setPreferencesStatus("");
+          } else {
+            setPathIds([]);
+            setDraftPathIds([]);
+            setPreferencesUnavailable(true);
+            setPreferencesStatus(copy.personalizationLoadError);
+          }
+        } else {
+          setPathIds([]);
+          setDraftPathIds([]);
+          setPreferencesUnavailable(true);
+          setPreferencesStatus(copy.personalizationLoadError);
         }
-      } catch (reason) {
         if (!active) return;
-        setError(reason instanceof Error ? reason.message : copy.genericError);
+        if (topicResult.status === "fulfilled" && topicResult.value.ok) {
+          try {
+            const manifest = await topicResult.value.json();
+            const entries = Array.isArray(manifest.topics) ? manifest.topics as TopicEntry[] : [];
+            setTitleById(Object.fromEntries(entries.map((item) => [item.topicId, item.title])));
+          } catch {
+            setTitleById({});
+          }
+        }
+      } catch {
+        if (!active) return;
+        setError(copy.genericError);
         setData(null);
       } finally {
         if (active) setLoading(false);
@@ -72,9 +116,18 @@ export default function AccountDashboard() {
 
   async function signOut() {
     setWorking(true);
-    await fetch("/api/auth/logout", { method: "POST" });
-    setData(null);
-    setWorking(false);
+    try {
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error();
+      setData(null);
+      setPathIds([]);
+      setDraftPathIds([]);
+      setError("");
+    } catch {
+      setError(copy.genericError);
+    } finally {
+      setWorking(false);
+    }
   }
 
   async function deleteAccount() {
@@ -82,11 +135,72 @@ export default function AccountDashboard() {
     setWorking(true);
     try {
       const response = await fetch("/api/account", { method: "DELETE" });
-      const value = await response.json();
-      if (!response.ok) throw new Error(value.error || copy.deleteError);
+      if (!response.ok) throw new Error(copy.deleteError);
       setData(null);
+      setPathIds([]);
+      setDraftPathIds([]);
     } catch {
       setError(copy.deleteError);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  const pathOptions = getMessages(locale).Start.paths as ReadingPath[];
+
+  function togglePath(pathId: string) {
+    if (draftPathIds.includes(pathId)) {
+      setDraftPathIds(draftPathIds.filter((item) => item !== pathId));
+      setPreferencesStatus("");
+      return;
+    }
+    if (draftPathIds.length >= 3) {
+      setPreferencesStatus(copy.personalizationLimit);
+      return;
+    }
+    setDraftPathIds([...draftPathIds, pathId]);
+    setPreferencesStatus("");
+  }
+
+  async function savePathPreferences() {
+    if (working || preferencesUnavailable) return;
+    setWorking(true);
+    setPreferencesStatus("");
+    try {
+      const response = await fetch("/api/account/preferences", {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ pathIds: draftPathIds }),
+      });
+      if (!response.ok) throw new Error(copy.personalizationSaveError);
+      const value: unknown = await response.json();
+      if (!value || typeof value !== "object" || Array.isArray(value) || !Array.isArray((value as { pathIds?: unknown }).pathIds)) {
+        throw new Error(copy.personalizationSaveError);
+      }
+      const allowed = new Set(pathOptions.map((path) => path.id));
+      const savedIds = [...new Set((value as { pathIds: unknown[] }).pathIds.filter((pathId): pathId is string => typeof pathId === "string" && allowed.has(pathId)))].slice(0, 3);
+      setPathIds(savedIds);
+      setDraftPathIds(savedIds);
+      setPreferencesStatus(copy.personalizationSaved);
+    } catch {
+      setPreferencesStatus(copy.personalizationSaveError);
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function clearPathPreferences() {
+    if (working || preferencesUnavailable) return;
+    setWorking(true);
+    setPreferencesStatus("");
+    try {
+      const response = await fetch("/api/account/preferences", { method: "DELETE" });
+      if (!response.ok) throw new Error(copy.personalizationSaveError);
+      setPathIds([]);
+      setDraftPathIds([]);
+      setPreferencesStatus(copy.personalizationCleared);
+    } catch {
+      setPreferencesStatus(copy.personalizationSaveError);
     } finally {
       setWorking(false);
     }
@@ -127,6 +241,46 @@ export default function AccountDashboard() {
               <article><span>{copy.completed}</span><strong>{completedCount}</strong></article>
               <article><span>{copy.savedCount}</span><strong>{data.saved.length}</strong></article>
               <article><span>{copy.noteCount}</span><strong>{data.notes.length}</strong></article>
+            </div>
+
+            <div className="account-grid account-grid--preferences">
+              <section className="account-panel account-preferences">
+                <h2>{copy.personalizationTitle}</h2>
+                <p className="account-preferences__intro">{copy.personalizationIntro}</p>
+                <p className="account-preferences__privacy">{copy.personalizationPrivacy}</p>
+                <fieldset className="account-path-choices" disabled={working || preferencesUnavailable}>
+                  <legend>{copy.personalizationLimit}</legend>
+                  {pathOptions.map((path) => (
+                    <label className="account-path-choice" key={path.id}>
+                      <input
+                        type="checkbox"
+                        checked={draftPathIds.includes(path.id)}
+                        onChange={() => togglePath(path.id)}
+                      />
+                      <span><strong>{path.title}</strong><small>{path.description}</small></span>
+                    </label>
+                  ))}
+                </fieldset>
+                <div className="account-preferences__actions">
+                  <button className="button button--primary" type="button" disabled={working || preferencesUnavailable} onClick={() => void savePathPreferences()}>
+                    {working ? copy.personalizationSaving : copy.personalizationSave}
+                  </button>
+                  <button className="button button--quiet" type="button" disabled={working || preferencesUnavailable || pathIds.length === 0} onClick={() => void clearPathPreferences()}>
+                    {copy.personalizationClear}
+                  </button>
+                </div>
+                {preferencesStatus ? <p className="account-preferences__status" role="status">{preferencesStatus}</p> : null}
+              </section>
+              <section className="account-panel">
+                <h2>{copy.personalizationSelectedTitle}</h2>
+                {preferencesUnavailable ? <p className="account-empty" role="status">{copy.personalizationLoadError}</p> : pathIds.length ? (
+                  <ul className="account-list account-path-list">
+                    {pathOptions.filter((path) => pathIds.includes(path.id)).map((path) => (
+                      <li key={path.id}><div><Link href={`/start-here#${path.id}`}>{path.title}</Link><p>{path.description}</p></div></li>
+                    ))}
+                  </ul>
+                ) : <p className="account-empty">{copy.personalizationEmpty}</p>}
+              </section>
             </div>
 
             <div className="account-grid">

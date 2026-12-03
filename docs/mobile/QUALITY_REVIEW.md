@@ -47,6 +47,76 @@ The reminder feature is included in valid iOS build 8. This review checks design
 | 9. Platform limits | Does web ask for a browser permission or promise exact time? | Web disables the switch; UI explains device support and delivery limits. | Test web build and both platform channels/settings. |
 | 10. Release honesty | Could the site or store imply this is already shipped? | The website labels mobile features as coming soon. Build 8 is valid but has not been tested on a physical device. | Install the exact build, complete device and religious-content review, then update store material to match proven behavior. |
 
+## Ten refinement passes: local journal in current source
+
+These passes review current working source. The journal is not in signed iOS build 8, and this review does not replace physical-device or privacy testing.
+
+| Pass | Refinement | Result in current source | Remaining proof |
+| --- | --- | --- | --- |
+| 1. Honest privacy language | Does “private” imply an app lock or protection from anyone with the phone? | Copy says entries are stored on-device and someone with an unlocked device may read them; no separate passcode is offered. | Confirm the final copy in the built app and privacy page. |
+| 2. Data minimization | Does the app collect journal data for a server feature? | Entries use a local SQLite database; this code path does not upload or sync them. | Inspect runtime network behavior in a device build and any future SDK additions. |
+| 3. Query safety | Is entry text interpolated into SQL? | Entry text and IDs use bound parameters; schema SQL contains no user input. | Review future schema and query changes. |
+| 4. Input boundaries | Can entries be unbounded or use unsupported categories? | UI and storage cap title/body lengths; categories are fixed; unknown saved categories display as Other. | Verify Unicode and long text on devices. |
+| 5. Schema safety | Can an older app silently overwrite a newer schema? | A future `user_version` is rejected; failed database initialization can retry. | Exercise upgrades/downgrades with real builds and preserve existing entries. |
+| 6. Failure and loss | Are unsaved edits discarded silently? | Switching notes or canceling an edit prompts first; save/delete failures keep the editor content and show a message. | Test database interruption and app termination during editing. |
+| 7. Screen visibility | Is journal text left on screen when the app backgrounds? | The journal screen replaces its contents on non-active AppState changes. | Inspect app-switcher snapshots; the operating system controls snapshot timing. |
+| 8. Export and backup | Is export automatic or backup behavior overpromised? | Export is user-initiated through the OS share sheet; copy warns that destinations may retain it and device backup may include app data. | Test backup choices and exports on iPhone and Android. |
+| 9. Accessibility | Can the flow work with assistive technology, large text, and keyboard? | Controls have labels, roles, selected states, touch heights, pagination, and status feedback. | VoiceOver/TalkBack, Dynamic Type, keyboard, rotation, and small-screen review. |
+| 10. Release boundary | Could readers assume build 8 contains the journal? | Project map, release guide, backlog, and journal guide mark it source-only. | Build a new version and record build-specific evidence before inviting testers. |
+
+## Ten refinement passes: user-labeled practice reminder in current source
+
+The practice reminder only records a choice the person makes. It does not prescribe a Sāmāyika duration, ritual, or tradition. The new choice is not in build 8.
+
+| Pass | Refinement | Result in current source | Remaining proof |
+| --- | --- | --- | --- |
+| 1. User authority | Does the app define the person's practice? | A person may enter their own optional label and is directed to their own teacher or community. | Jain-reader review across communities and languages. |
+| 2. Consent | Can it schedule without deliberate opt-in? | Reminders start off; permission follows chosen settings, opt-in, and Save. | Fresh-install iPhone/iPad and Android check. |
+| 3. Persistence | Does a practice-only reminder survive reopening without a reflection theme? | Normalization accepts a practice choice as a valid reminder type; an edge case that reset it was fixed. | Confirm save/reopen/off/on behavior on devices. |
+| 4. Lock-screen privacy | Does the user's label reveal a religious practice? | Notification title/body and payload remain generic; label stays in local settings. | Inspect delivered notification and history on both operating systems. |
+| 5. Least privilege | Does the choice need push credentials, location, or exact alarms? | No remote push, account, location, APNs/FCM key, or exact-alarm permission is added. | Inspect signed entitlements and Android merged manifest. |
+| 6. Existing settings | Can older preferences still load? | Missing fields normalize to defaults; new fields do not require a destructive reset. | Upgrade from build 8 without losing reminder choices. |
+| 7. Schedule changes | Can retries leave duplicates? | Replacement schedules precede cancellation; failed cancellations are persisted for retry. | Test permissions, scheduler, storage, reboot, time zone, and DST. |
+| 8. Accessibility | Are choices understandable? | Practice choice exposes checkbox role/state; optional label has a label and length cap. | VoiceOver/TalkBack focus, large text, contrast, and interaction checks. |
+| 9. Faithfulness | Does copy present one form or duration as universal? | No timer, duration, ritual sequence, or spiritual score is included. | Source and review any future educational practice guide. |
+| 10. Release accuracy | Is current source presented as already available? | Docs distinguish build 8's theme-only feature from the new choice. | Build and inspect the binary; update store/privacy materials before external beta. |
+
+## Ten refinement passes: website mobile section
+
+The English, Hindi, and Gujarati Coming Soon section is present in production. A December 3 check confirmed the section heading on all three localized routes, but the current working branch has since refined the body and journal wording. Production still serves the earlier wording; do not describe the latest copy edit as deployed until the next integration and live comparison.
+
+| Pass | Refinement | Result in current source | Remaining proof |
+| --- | --- | --- | --- |
+| 1. Release clarity | Could visitors think the apps are downloadable now? | Current source says the apps are being prepared and store links follow testing and review. | Production has the section but still serves the earlier body copy; compare after integration. |
+| 2. Platform coverage | Are planned platforms named? | iPhone and Android appear in each locale. | Verify all localized production routes. |
+| 3. Jain context | Does copy relate to Jain learning and practice? | It describes daily learning, reflection, and user-chosen practice. | Jain-reader review of translated terms. |
+| 4. Non-prescription | Does it promise one mandatory routine? | Reminders are optional and copy respects the person's tradition. | Review future artwork and marketing for pressure language. |
+| 5. Privacy accuracy | Does it imply account sync is live? | Current copy does not claim accounts or cross-device sync. | Preserve this boundary until account infrastructure ships. |
+| 6. Language parity | Does the section exist in every published language? | Message keys exist in English, Hindi, and Gujarati. | Validate keys and rendered text after build. |
+| 7. Responsive layout | Does it adapt to narrow screens? | CSS becomes a single-column layout at narrow widths. | Review phone, tablet, and desktop browser sizes. |
+| 8. Accessibility | Is content semantic and scannable? | A heading, feature list, and library action are present. | Keyboard, screen reader, contrast, and zoom review. |
+| 9. Link usefulness | Does the action lead somewhere real? | It links to the learning library, not a dead store button. | Check localized destinations. |
+| 10. Production integration | Is source consistent with the deployed website? | The section is live, but the current source copy is newer than the production body text. | Integrate/deploy the copy update and compare all three live routes. |
+
+## Ten refinement passes: website account reading paths
+
+The preferences feature is in source only. It is not live until the D1 migration and website deployment are verified.
+
+| Pass | Refinement question | Result in current source | Proof still needed |
+| --- | --- | --- | --- |
+| 1. Clear choice | Does the reader understand what is being saved? | A signed-in reader selects up to three paths; translated names come from the existing Start Here content. | Review the account page in English, Hindi, and Gujarati. |
+| 2. Consent | Does the site guess preferences from reading history? | No; only the reader's explicit checkbox choices are stored. | Confirm no future analytics pipeline reuses the choice. |
+| 3. Sensitive inference | Could a path imply a belief or observance? | Copy says this represents a learning interest, not identity or practice; the site does not infer religion, sect, or vows. | Jain-reader review of localized wording. |
+| 4. Data minimization | Are full titles and descriptions duplicated in the profile? | No; the database stores only stable path IDs. | Inspect the live schema and endpoint response after migration. |
+| 5. Access control | Can another account read or overwrite the choice? | Every endpoint operation requires a reader session; writes check same origin and use prepared SQL. | Test with two separate test accounts after deployment. |
+| 6. Input limits | Can a forged request store arbitrary content? | The endpoint accepts at most three IDs from a fixed allowlist and limits the JSON body. | Check invalid, duplicate, too-many, and oversized requests in a non-production environment. |
+| 7. Failure behavior | Can a failed preferences request erase the rest of the dashboard? | Preferences load independently; an unavailable or malformed response disables only that panel and preserves other account sections. | Simulate D1 unavailable and malformed API responses. |
+| 8. User control | Can a reader revise or remove the choice? | Save/change and Clear actions are present; account deletion removes the preferences row. | Verify save, reload, clear, and account deletion against the migrated database. |
+| 9. Accessibility | Are controls understandable without sight or precise pointer use? | Native fieldset/legend, labeled checkboxes, status feedback, and responsive rows are used. | Keyboard, screen reader, zoom, contrast, and narrow phone checks. |
+| 10. Honest rollout | Could the source look like a feature already live? | Docs label the feature source-only and require the additive migration before deploy. | Confirm production migration history, deploy, and record evidence separately. |
+
 ## Current code checks
 
-Checked December 2–3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, and `npm run site:audit` passed. The audit checked 10,221 exported files, 1,468 HTML pages, 75,084 internal links, and 1,430 static API JSON files. English, Hindi, and Gujarati home exports each contain the Coming Soon section. EAS build 8 completed, Apple marked it `VALID`, and it is assigned to the internal Family group. Its build log uses the iOS 27.1 SDK. On December 3, a narrow root override pinned only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; full `npm audit` reports zero vulnerabilities, and local iOS fingerprint generation, mobile lint/typecheck, and Expo SDK dependency checks pass. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).
+Keep device checks marked outstanding until someone tests the exact candidate on real hardware. The migration schema has been checked locally and the live production schema was read without changing it.
+
+Checked December 3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, `npm run site:audit`, `npx expo install --check`, `npx expo-doctor`, and `npm audit` passed. The static audit checked 10,309 exported files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The three localized home exports contain their Coming Soon section. English, Hindi, and Gujarati have matching message-key paths (335 paths); the six reading-path IDs match across all three locales. CSV checks found 18 unique backlog tasks and 14 release-tracker records. The preferences migration passed a local SQLite schema, JSON constraint, insert/read, and account-delete cascade check. A read-only production D1 schema check found no `reader_preferences` table, so this migration is not live and the account preference feature must not be described as available. EAS build 8 is still `VALID` and internal-only; the latest Apple status read was at 11:48 UTC. The root override pins only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; `npm audit` reports zero vulnerabilities and local iOS fingerprint generation passes. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. Production currently has the mobile section, but not the latest source body copy; this was checked on all three routes at 11:44 UTC. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).

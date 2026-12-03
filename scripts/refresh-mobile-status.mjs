@@ -176,6 +176,12 @@ const remoteNotificationsEnabled = Array.isArray(notificationPlugin)
   : true;
 const localReminderSourceExists = await readFile(path.join(root, "apps/mobile/src/lib/reflection-reminders.ts"), "utf8")
   .then(() => true, () => false);
+const journalSourceExists = await readFile(path.join(root, "apps/mobile/src/app/journal.tsx"), "utf8")
+  .then(() => true, () => false);
+const websitePreferencesSourceExists = await readFile(path.join(root, "functions/api/account/preferences.js"), "utf8")
+  .then(() => true, () => false);
+const websitePreferencesMigrationExists = await readFile(path.join(root, "functions/migrations/0003_reader_preferences.sql"), "utf8")
+  .then(() => true, () => false);
 const now = new Date().toISOString();
 const branch = runGit(["branch", "--show-current"]);
 const appleRequested = process.argv.slice(2).length === 1 && process.argv[2] === "--apple";
@@ -211,6 +217,8 @@ const lines = [
   "- expo-notifications config plugin: " + (notificationPlugin ? "present" : "not configured"),
   "- Expo remote-notification entitlement: " + (notificationPlugin && !remoteNotificationsEnabled ? "disabled" : "not confirmed enabled/disabled from config"),
   "- Local reminder implementation in source: " + (localReminderSourceExists ? "present; verify the exact build includes it" : "not found"),
+  "- Journal implementation in source: " + (journalSourceExists ? "present; verify the exact build and privacy disclosures before distribution" : "not found"),
+  "- Website account reading-path preferences: " + (websitePreferencesSourceExists ? "API source present" : "API source not found") + "; D1 migration file " + (websitePreferencesMigrationExists ? "present" : "not found") + ". Live migration/deployment state is not queried and must be checked in Cloudflare before saying this feature is available.",
   "- Android notification library permissions: Expo may add runtime notification and reboot-rescheduling entries to the generated manifest; inspect the merged manifest for the actual binary. The JSON list above is not the whole native permission set.",
   "- iOS usage-description prompts declared by the app: " + (iosPermissions.length ? iosPermissions.join(", ") : "none"),
   "- Local SQLite package: " + (hasSqlite ? "installed" : "not installed"),

@@ -15,6 +15,7 @@ export async function onRequestDelete(context) {
   await auth.db.prepare("DELETE FROM reader_progress WHERE user_id = ?").bind(auth.user.id).run();
   await auth.db.prepare("DELETE FROM reader_saved_topics WHERE user_id = ?").bind(auth.user.id).run();
   await auth.db.prepare("DELETE FROM reader_notes WHERE user_id = ?").bind(auth.user.id).run();
+  await auth.db.prepare("DELETE FROM reader_preferences WHERE user_id = ?").bind(auth.user.id).run();
   await auth.db.prepare("DELETE FROM reader_users WHERE id = ?").bind(auth.user.id).run();
   if (tokenHash) await auth.db.prepare("DELETE FROM reader_sessions WHERE token_hash = ?").bind(tokenHash).run();
   const headers = new Headers({ "cache-control": "no-store", "content-type": "application/json; charset=utf-8" });

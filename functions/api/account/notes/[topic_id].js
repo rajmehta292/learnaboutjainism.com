@@ -23,7 +23,7 @@ export async function onRequestPut(context) {
   if (!topicId) return json({ error: "This topic could not be found." }, 404);
   const auth = await requireReader(context);
   if (auth.response) return auth.response;
-  const parsed = await readJsonBody(context.request, 82_000);
+  const parsed = await readJsonBody(context.request, 82_000, "This note is too long to save.");
   if (parsed.error) return json({ error: parsed.error }, 400);
   if (typeof parsed.value.body !== "string" || parsed.value.body.length > 20_000) {
     return json({ error: "Notes must be 20,000 characters or fewer." }, 400);

@@ -26,9 +26,13 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Study:** begin with guided reading paths.
 - **Library:** search and browse subject areas; topics can open directly from a subject.
 - **My study:** revisit saved topics and completed reading.
+- **Reflect:** read an optional daily prompt, choose reflection themes and local reminders, and add a reminder for the practice you follow.
+- **Journal:** write, edit, export, or delete entries stored on this device.
 - **About:** read about the library and open its privacy and feedback pages.
 
-Saved topics, reading progress, and opened article copies are stored on the device. Signed iOS build 8 includes optional on-device reflection reminders; it asks for notification permission only after a person chooses a schedule and saves it. Apple marked the IPA `VALID` on December 3, 2026, but it has not been checked on a physical device. The Android app still needs its own build and device review. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
+In the current source, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay in the app on this device. Signed iOS build 8 includes optional on-device reflection reminders; it asks for notification permission only after a person chooses a schedule and saves it. Apple marked that IPA `VALID` on December 3, 2026, but it has not been checked on a physical device. **Build 8 does not include the Journal screen or the new Sāmāyika reminder choice in this working source.** Those changes need a new iOS and Android build, device checks, and an updated privacy review before testers receive them. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
+
+Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. When a person explicitly taps **Export**, the operating system opens its share sheet with a plain-text copy for the destination they choose.
 
 The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
 
@@ -39,6 +43,8 @@ The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hos
 - `src/data/catalog.ts` — website topic index and reading paths
 - `src/lib/content.ts` — article download and offline cache
 - `src/lib/reading-state.tsx` — saved and completed reading stored on the device
+- `src/lib/journal-store.ts` and `src/app/journal.tsx` — local journal database and screen
+- `src/lib/reflection-reminders.ts` and `src/app/(tabs)/reflect.tsx` — optional reflection and practice reminders
 - `src/lib/theme.ts` — app colors and spacing
 - `assets` — app icon, splash screen, and store artwork
 - `app.json` — app name, bundle IDs, icons, and platform settings
@@ -79,4 +85,4 @@ The npm audit identified a moderate `minimatch` advisory in Expo's build-time `@
 
 ## Planned features
 
-The first local reminder implementation is in iOS build 8, pending physical-device and content review. User-led samayik support, private journaling, and account-based personalization remain future work. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).
+The first local reminder implementation is in iOS build 8, pending physical-device and content review. This working source adds a user-labeled Sāmāyika reminder and a local journal; neither is in build 8. A sourced practice guide or timer and account-based personalization remain future work. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).

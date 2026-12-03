@@ -7,13 +7,13 @@ const links = [
   { label: "Visit the website", url: "https://learnaboutjainism.com/en" },
   { label: "Read the privacy policy", url: "https://learnaboutjainism.com/en/privacy" },
   { label: "About the library", url: "https://learnaboutjainism.com/en/about-this-library" },
-  { label: "Send feedback", url: "https://learnaboutjainism.com/en/feedback" },
+  { label: "Suggest a correction or accessibility fix", url: "https://github.com/rajmehta292/learnaboutjainism.com/issues/new?template=reader-feedback.yml" },
 ];
 
 export default function AboutScreen() {
   return (
     <Page>
-      <Eyebrow>About the project</Eyebrow>
+      <Eyebrow>About Learn About Jainism</Eyebrow>
       <Text style={styles.title}>A careful guide to a living tradition</Text>
       <Text style={styles.body}>
         Learn About Jainism is a learning library for exploring Jain ideas, texts, communities, and practices. It makes room for the many traditions and voices found across Jain communities.
@@ -26,7 +26,7 @@ export default function AboutScreen() {
         </Text>
       </View>
 
-      <Text style={styles.sectionTitle}>Project links</Text>
+      <Text style={styles.sectionTitle}>Learn more</Text>
       <View style={styles.links}>
         {links.map((link) => (
           <Pressable key={link.url} accessibilityRole="link" onPress={() => { void Linking.openURL(link.url); }} style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}>
@@ -37,7 +37,7 @@ export default function AboutScreen() {
       </View>
 
       <Text style={styles.localData}>
-        Saved topics, reading progress, and cached articles stay on this device. Read the privacy policy for details about online article requests.
+        Your saved topics, reading history, journal, and opened articles stay on this device. Reminders are optional. See the privacy policy for details about online article requests and device backups.
       </Text>
     </Page>
   );

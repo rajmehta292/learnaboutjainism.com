@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
@@ -53,6 +53,7 @@ export default function ReflectScreen() {
 
   const selectedThemes = draft.themes.length ? draft.themes : ["ahimsa" as ReflectionThemeId];
   const reflection = reflectionForToday(selectedThemes);
+  const showReflection = !draft.enabled || draft.themes.length > 0;
 
   function changeTime(deltaMinutes: number) {
     const total = (draft.hour * 60 + draft.minute + deltaMinutes + 1440) % 1440;
@@ -63,8 +64,8 @@ export default function ReflectScreen() {
     if (!ready || saving) return;
     setMessage("");
     if (Platform.OS !== "web" && draft.enabled) {
-      if (draft.weekdays.length === 0 || draft.themes.length === 0) {
-        setMessage("Choose at least one day and one reflection theme first.");
+      if (draft.weekdays.length === 0 || (draft.themes.length === 0 && !draft.samayikaReminder)) {
+        setMessage("Choose at least one day and one kind of reminder first.");
         return;
       }
       try {
@@ -97,7 +98,7 @@ export default function ReflectScreen() {
       setDraft(result.settings);
       setMessage(result.cleanupPending
         ? "Your choice is saved. The device will finish clearing the previous schedule."
-        : result.settings.enabled ? "Your reflection reminder is saved on this device." : "Your reflection reminders are off.");
+        : result.settings.enabled ? "Your reminder choices are saved on this device." : "Your reflection reminders are off.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Your reminder choice could not be saved.");
     } finally {
@@ -111,7 +112,7 @@ export default function ReflectScreen() {
       <Text style={styles.title}>Reflect</Text>
       <Text style={styles.intro}>A short prompt can make room for care and attention in an ordinary day. Take what is useful and leave what is not.</Text>
 
-      <View style={styles.reflectionCard}>
+      {showReflection ? <View style={styles.reflectionCard}>
         <Text style={styles.cardEyebrow}>A prompt for today · {reflectionThemes.find((theme) => theme.id === reflection.theme)?.label}</Text>
         <Text style={styles.reflectionTitle}>{reflection.title}</Text>
         <Text style={styles.prompt}>{reflection.prompt}</Text>
@@ -121,7 +122,21 @@ export default function ReflectScreen() {
             <Text style={styles.topicLinkText}>{reflection.topicLabel}  ›</Text>
           </Pressable>
         </Link>
-      </View>
+      </View> : null}
+
+      {draft.samayikaReminder ? (
+        <View style={styles.practiceCard}>
+          <Text style={styles.settingTitle}>{draft.practiceLabel || "Sāmāyika / Samayik"}</Text>
+          <Text style={styles.noticeText}>Make room for the practice you choose to follow. Its form and duration vary across Jain traditions; use guidance from your own teacher or community.</Text>
+        </View>
+      ) : null}
+
+      <Link href="/journal" asChild>
+        <Pressable accessibilityRole="button" style={styles.journalLink}>
+          <Text style={styles.journalLinkTitle}>Write in your journal</Text>
+          <Text style={styles.journalLinkArrow}>›</Text>
+        </Pressable>
+      </Link>
 
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>An invitation, not a rule</Text>
@@ -129,7 +144,7 @@ export default function ReflectScreen() {
       </View>
 
       <Text style={styles.sectionTitle}>Choose your reminders</Text>
-      <Text style={styles.helper}>Nothing is scheduled unless you choose a time, at least one day and theme, turn reminders on, and save.</Text>
+      <Text style={styles.helper}>Nothing is scheduled unless you choose a time, at least one day and one kind of reminder, turn reminders on, and save.</Text>
 
       <View style={styles.settingCard}>
         <View style={styles.switchRow}>
@@ -145,7 +160,7 @@ export default function ReflectScreen() {
             trackColor={{ false: colors.line, true: colors.leaf }}
           />
         </View>
-        <Text style={styles.privacyNote}>The lock-screen message stays general. Your selected themes and schedule are stored on this device and are not sent to the website.</Text>
+        <Text style={styles.privacyNote}>The lock-screen message stays general. Your selected themes, practice label, and schedule stay on this device and are not sent to the website.</Text>
       </View>
 
       <Text style={styles.subhead}>Time</Text>
@@ -202,6 +217,36 @@ export default function ReflectScreen() {
         })}
       </View>
 
+      <Text style={styles.subhead}>A practice you choose to follow</Text>
+      <View style={styles.settingCard}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: draft.samayikaReminder }}
+          onPress={() => { setDraft((value) => ({ ...value, samayikaReminder: !value.samayikaReminder })); setMessage(""); }}
+          style={styles.switchRow}
+        >
+          <View style={styles.switchCopy}>
+            <Text style={styles.settingTitle}>Sāmāyika / Samayik</Text>
+            <Text style={styles.settingDescription}>Add a general reminder for the form of practice you follow.</Text>
+          </View>
+          <Text style={styles.checkmark}>{draft.samayikaReminder ? "✓" : "○"}</Text>
+        </Pressable>
+        {draft.samayikaReminder ? (
+          <>
+            <Text style={styles.fieldLabel}>What do you call your practice? (optional)</Text>
+            <TextInput
+              accessibilityLabel="Optional name for the practice reminder"
+              value={draft.practiceLabel}
+              onChangeText={(practiceLabel) => { setDraft((value) => ({ ...value, practiceLabel })); setMessage(""); }}
+              maxLength={60}
+              placeholder="For example, Sāmāyika"
+              style={styles.practiceInput}
+            />
+            <Text style={styles.privacyNote}>This label stays on your device and is never shown in the notification. The app does not set a duration or ritual form.</Text>
+          </>
+        ) : null}
+      </View>
+
       <Pressable accessibilityRole="button" onPress={() => { void save(); }} disabled={!ready || saving || Platform.OS === "web"} style={({ pressed }) => [styles.saveButton, (pressed || saving) && styles.savePressed, (!ready || saving || Platform.OS === "web") && styles.disabled]}>
         <Text style={styles.saveButtonText}>{saving ? "Saving…" : "Save reminder choices"}</Text>
       </Pressable>
@@ -216,6 +261,10 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
   intro: { color: colors.quiet, fontSize: 16, lineHeight: 24 },
   reflectionCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section },
+  practiceCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 14, padding: 16, marginTop: spacing.section },
+  journalLink: { minHeight: 52, alignItems: "center", flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line, marginTop: spacing.section, paddingHorizontal: 4 },
+  journalLinkTitle: { color: colors.leaf, fontSize: 15, fontWeight: "700" },
+  journalLinkArrow: { color: colors.brass, fontSize: 24 },
   cardEyebrow: { color: colors.leaf, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
   reflectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
   prompt: { color: colors.ink, fontSize: 17, lineHeight: 26, marginTop: 12 },
@@ -233,6 +282,8 @@ const styles = StyleSheet.create({
   settingTitle: { color: colors.ink, fontWeight: "700", fontSize: 15 },
   settingDescription: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 4 },
   privacyNote: { color: colors.quiet, fontSize: 12, lineHeight: 18, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10, marginTop: 12 },
+  fieldLabel: { color: colors.ink, fontSize: 13, fontWeight: "700", marginTop: 14, marginBottom: 7 },
+  practiceInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 46, paddingHorizontal: 12, fontSize: 14 },
   subhead: { color: colors.ink, fontSize: 16, fontWeight: "700", marginTop: 20, marginBottom: 9 },
   timeCard: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, minHeight: 60, paddingHorizontal: 10 },
   timeAdjust: { borderRadius: 8, minHeight: 42, justifyContent: "center", paddingHorizontal: 9 },

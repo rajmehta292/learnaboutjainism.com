@@ -1,0 +1,436 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  Alert,
+  AppState,
+  Platform,
+  Pressable,
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import Eyebrow from "../components/Eyebrow";
+import Page from "../components/Page";
+import { reflectionForToday } from "../data/reflections";
+import {
+  createJournalEntry,
+  deleteAllJournalEntries,
+  deleteJournalEntry,
+  exportJournalEntries,
+  JOURNAL_BODY_LIMIT,
+  JOURNAL_PAGE_SIZE,
+  JOURNAL_TITLE_LIMIT,
+  listJournalEntries,
+  updateJournalEntry,
+  type JournalCategory,
+  type JournalEntry,
+} from "../lib/journal-store";
+import { colors, spacing } from "../lib/theme";
+
+const categories: { id: JournalCategory; label: string }[] = [
+  { id: "reflection", label: "Reflection" },
+  { id: "samayika", label: "Sāmāyika / Samayik" },
+  { id: "study", label: "Study" },
+  { id: "other", label: "Other" },
+];
+
+function formatDate(timestamp: number) {
+  return new Date(timestamp).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function categoryLabel(category: JournalCategory) {
+  return categories.find((item) => item.id === category)?.label ?? "Journal";
+}
+
+export default function JournalScreen() {
+  const [entries, setEntries] = useState<JournalEntry[]>([]);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [category, setCategory] = useState<JournalCategory>("reflection");
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+  const [message, setMessage] = useState("");
+  const [foreground, setForeground] = useState(() =>
+    Platform.OS === "web" || AppState.currentState === null || AppState.currentState === "active",
+  );
+
+  const loadFirstPage = useCallback(async () => {
+    setLoading(true);
+    try {
+      const page = await listJournalEntries(0);
+      setEntries(page);
+      setHasMore(page.length === JOURNAL_PAGE_SIZE);
+      setMessage("");
+    } catch {
+      setMessage("The journal could not be opened. Your saved entries have not been changed.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void listJournalEntries(0).then((page) => {
+      if (!active) return;
+      setEntries(page);
+      setHasMore(page.length === JOURNAL_PAGE_SIZE);
+    }).catch(() => {
+      if (active) setMessage("The journal could not be opened. Your saved entries have not been changed.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    const subscription = AppState.addEventListener("change", (state) => {
+      setForeground(state === "active");
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const draftIsDirty = useCallback(() => {
+    if (editingId === null) return Boolean(title.trim() || body.trim());
+    const original = entries.find((entry) => entry.id === editingId);
+    return !original || title !== original.title || body !== original.body || category !== original.category;
+  }, [body, category, editingId, entries, title]);
+
+  const clearDraft = useCallback(() => {
+    setTitle("");
+    setBody("");
+    setCategory("reflection");
+    setEditingId(null);
+    setMessage("");
+  }, []);
+
+  function discardDraftThen(action: () => void) {
+    if (!draftIsDirty()) {
+      action();
+      return;
+    }
+    Alert.alert("Discard this unsaved note?", "Your saved entries will stay as they are.", [
+      { text: "Keep writing", style: "cancel" },
+      { text: "Discard", style: "destructive", onPress: action },
+    ]);
+  }
+
+  function openEntry(entry: JournalEntry) {
+    discardDraftThen(() => {
+      setTitle(entry.title);
+      setBody(entry.body);
+      setCategory(entry.category);
+      setEditingId(entry.id);
+      setMessage("");
+    });
+  }
+
+  async function saveEntry() {
+    const trimmedBody = body.trim();
+    if (!trimmedBody) {
+      setMessage("Write a few words before saving this entry.");
+      return;
+    }
+    if (trimmedBody.length > JOURNAL_BODY_LIMIT || title.trim().length > JOURNAL_TITLE_LIMIT) {
+      setMessage("This entry is longer than the journal allows. Shorten it and try again.");
+      return;
+    }
+
+    const wasEditing = editingId !== null;
+    setSaving(true);
+    setMessage("");
+    try {
+      if (editingId === null) {
+        await createJournalEntry({ title, body: trimmedBody, category });
+      } else {
+        const updated = await updateJournalEntry(editingId, { title, body: trimmedBody, category });
+        if (!updated) {
+          setMessage("This entry is no longer on this device. Save your note as a new entry if you want to keep it.");
+          setEditingId(null);
+          return;
+        }
+      }
+      clearDraft();
+      await loadFirstPage();
+      setMessage(wasEditing ? "Your changes are saved on this device." : "Your entry is saved on this device.");
+    } catch {
+      setMessage("Your entry could not be saved. Please try again; its text is still in the editor.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function confirmDeleteEntry(entry: JournalEntry) {
+    Alert.alert("Delete this entry?", "This permanently removes the saved entry from this device.", [
+      { text: "Keep entry", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => { void (async () => {
+          try {
+            await deleteJournalEntry(entry.id);
+            if (editingId === entry.id) clearDraft();
+            await loadFirstPage();
+            setMessage("The entry was deleted from this device.");
+          } catch {
+            setMessage("The entry could not be deleted. Please try again.");
+          }
+        })(); },
+      },
+    ]);
+  }
+
+  function confirmDeleteAll() {
+    Alert.alert("Delete all journal entries?", "This permanently deletes every saved journal entry on this device and clears the note currently open in the editor.", [
+      { text: "Keep entries", style: "cancel" },
+      {
+        text: "Delete all",
+        style: "destructive",
+        onPress: () => { void (async () => {
+          try {
+            await deleteAllJournalEntries();
+            clearDraft();
+            setEntries([]);
+            setHasMore(false);
+            setMessage("All journal entries were deleted from this device.");
+          } catch {
+            setMessage("The journal could not be cleared. Your saved entries have not been changed.");
+          }
+        })(); },
+      },
+    ]);
+  }
+
+  async function loadOlderEntries() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await listJournalEntries(entries.length);
+      setEntries((current) => [...current, ...page]);
+      setHasMore(page.length === JOURNAL_PAGE_SIZE);
+    } catch {
+      setMessage("Older entries could not be loaded. Your current list is still available.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
+
+  async function shareJournal() {
+    try {
+      const allEntries = await exportJournalEntries();
+      if (!allEntries.length) {
+        setMessage("There are no entries to export yet.");
+        return;
+      }
+      const exportedText = [
+        "Learn About Jainism — journal export",
+        `Created ${new Date().toLocaleString()}`,
+        "",
+        ...allEntries.flatMap((entry) => [
+          `${formatDate(entry.createdAt)} · ${categoryLabel(entry.category)}`,
+          ...(entry.title.trim() ? [entry.title.trim()] : []),
+          entry.body,
+          "",
+          "---",
+          "",
+        ]),
+      ].join("\n");
+      await Share.share({ message: exportedText, title: "Learn About Jainism journal" }, { dialogTitle: "Export your journal" });
+    } catch {
+      setMessage("The journal could not be opened for sharing. Your saved entries are still on this device.");
+    }
+  }
+
+  function addTodayPrompt() {
+    const prompt = reflectionForToday().prompt;
+    if (body.includes(prompt)) {
+      setMessage("Today’s prompt is already in your note.");
+      return;
+    }
+    setBody((current) => current.trim() ? `${current.trim()}\n\n${prompt}\n` : `${prompt}\n\n`);
+    setCategory("reflection");
+    setMessage("");
+  }
+
+  return (
+    <Page>
+      {!foreground ? (
+        <View style={styles.hiddenNotice}>
+          <Eyebrow>Journal privacy</Eyebrow>
+          <Text style={styles.title}>Your journal is hidden</Text>
+          <Text style={styles.bodyText}>Your writing is hidden while the app is in the background. Return to the app to continue.</Text>
+        </View>
+      ) : (
+        <>
+          <Eyebrow>Your notes</Eyebrow>
+          <Text style={styles.title}>Journal</Text>
+          <Text style={styles.bodyText}>Write a few lines about a teaching, a practice, or an ordinary moment you want to remember.</Text>
+
+          <View style={styles.privacyCard}>
+            <Text style={styles.privacyTitle}>Saved on this device</Text>
+            <Text style={styles.privacyText}>The app does not send journal entries to the website or include them in reminders. Anyone who can unlock your device may be able to read them. Device backups may include app data. Export opens your device&apos;s share sheet, where another app or person may keep a copy. There is no separate app passcode.</Text>
+          </View>
+
+          <View style={styles.editorHeading}>
+            <Text style={styles.sectionTitle}>{editingId === null ? "New entry" : "Edit entry"}</Text>
+            {editingId !== null ? (
+              <Pressable accessibilityRole="button" onPress={() => discardDraftThen(clearDraft)} style={styles.textButton}>
+                <Text style={styles.textButtonLabel}>Cancel edit</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          <Text style={styles.fieldLabel}>A title (optional)</Text>
+          <TextInput
+            accessibilityLabel="Journal entry title, optional"
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Give this note a name"
+            maxLength={JOURNAL_TITLE_LIMIT}
+            returnKeyType="next"
+            style={styles.titleInput}
+          />
+
+          <Text style={styles.fieldLabel}>What would you like to remember?</Text>
+          <TextInput
+            accessibilityLabel="Journal entry"
+            value={body}
+            onChangeText={setBody}
+            placeholder="Write in your own words…"
+            maxLength={JOURNAL_BODY_LIMIT}
+            multiline
+            textAlignVertical="top"
+            style={styles.bodyInput}
+          />
+          <Text style={styles.characterCount}>{body.length.toLocaleString()} / {JOURNAL_BODY_LIMIT.toLocaleString()}</Text>
+
+          <Text style={styles.fieldLabel}>Add a label (optional)</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel="Journal entry label" style={styles.categoryList}>
+            {categories.map((item) => {
+              const selected = category === item.id;
+              return (
+                <Pressable
+                  key={item.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => setCategory(item.id)}
+                  style={[styles.categoryChoice, selected && styles.categoryChoiceSelected]}
+                >
+                  <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{item.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {category === "samayika" ? (
+            <Text style={styles.helperText}>Sāmāyika is practiced in different ways. Use the form and guidance you follow in your own Jain tradition.</Text>
+          ) : null}
+
+          <Pressable accessibilityRole="button" onPress={addTodayPrompt} style={styles.promptButton}>
+            <Text style={styles.promptButtonText}>Add today’s reflection prompt</Text>
+          </Pressable>
+
+          <Pressable accessibilityRole="button" onPress={() => { void saveEntry(); }} disabled={saving} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, saving && styles.disabled]}>
+            <Text style={styles.saveButtonText}>{saving ? "Saving…" : editingId === null ? "Save entry" : "Save changes"}</Text>
+          </Pressable>
+          {message ? <Text accessibilityRole="status" style={styles.status}>{message}</Text> : null}
+
+          <View style={styles.entriesHeading}>
+            <View style={styles.entriesTitleBlock}>
+              <Text style={styles.sectionTitle}>Your entries</Text>
+              <Text style={styles.helperText}>Saved in this app on this device.</Text>
+            </View>
+            {entries.length > 0 ? (
+              <Pressable accessibilityRole="button" onPress={() => { void shareJournal(); }} style={styles.textButton}>
+                <Text style={styles.textButtonLabel}>Export</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {loading ? <Text style={styles.emptyText}>Opening your journal…</Text> : null}
+          {!loading && entries.length === 0 ? <Text style={styles.emptyText}>Your saved entries will appear here.</Text> : null}
+          <View style={styles.entryList}>
+            {entries.map((entry) => {
+              const excerpt = entry.body.length > 260 ? `${entry.body.slice(0, 260).trimEnd()}…` : entry.body;
+              return (
+                <View key={entry.id} style={styles.entryCard}>
+                  <Text style={styles.entryMeta}>{categoryLabel(entry.category)} · {formatDate(entry.updatedAt)}</Text>
+                  {entry.title.trim() ? <Text style={styles.entryTitle}>{entry.title}</Text> : null}
+                  <Text style={styles.entryBody}>{excerpt}</Text>
+                  <View style={styles.entryActions}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Open entry ${entry.title || formatDate(entry.createdAt)}`} onPress={() => openEntry(entry)} style={styles.textButton}>
+                      <Text style={styles.textButtonLabel}>Open</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Delete entry ${entry.title || formatDate(entry.createdAt)}`} onPress={() => confirmDeleteEntry(entry)} style={styles.textButton}>
+                      <Text style={styles.deleteButtonLabel}>Delete</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+
+          {hasMore ? (
+            <Pressable accessibilityRole="button" onPress={() => { void loadOlderEntries(); }} disabled={loadingMore} style={[styles.secondaryButton, loadingMore && styles.disabled]}>
+              <Text style={styles.secondaryButtonText}>{loadingMore ? "Loading…" : "Load older entries"}</Text>
+            </Pressable>
+          ) : null}
+          {entries.length > 0 ? (
+            <Pressable accessibilityRole="button" onPress={confirmDeleteAll} style={styles.clearButton}>
+              <Text style={styles.deleteButtonLabel}>Delete all entries</Text>
+            </Pressable>
+          ) : null}
+        </>
+      )}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { color: colors.ink, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
+  bodyText: { color: colors.quiet, fontSize: 15, lineHeight: 23 },
+  hiddenNotice: { minHeight: 280, justifyContent: "center" },
+  privacyCard: { backgroundColor: colors.stone, borderRadius: 12, marginTop: spacing.section, padding: 15 },
+  privacyTitle: { color: colors.ink, fontSize: 14, fontWeight: "700", marginBottom: 6 },
+  privacyText: { color: colors.quiet, fontSize: 12, lineHeight: 18 },
+  editorHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: spacing.section, marginBottom: 12 },
+  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 24, lineHeight: 31 },
+  fieldLabel: { color: colors.ink, fontSize: 14, fontWeight: "700", marginTop: 14, marginBottom: 7 },
+  titleInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 48, paddingHorizontal: 13, fontSize: 15 },
+  bodyInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 160, padding: 13, fontSize: 15, lineHeight: 23 },
+  characterCount: { color: colors.quiet, fontSize: 11, textAlign: "right", marginTop: 5 },
+  categoryList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  categoryChoice: { minHeight: 42, justifyContent: "center", borderColor: colors.line, borderWidth: 1, borderRadius: 22, backgroundColor: colors.paper, paddingHorizontal: 13 },
+  categoryChoiceSelected: { backgroundColor: colors.leaf, borderColor: colors.leaf },
+  categoryText: { color: colors.quiet, fontSize: 12, fontWeight: "600" },
+  categoryTextSelected: { color: colors.white },
+  helperText: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 7 },
+  promptButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 7, paddingHorizontal: 4 },
+  promptButtonText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
+  saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: colors.leaf, borderRadius: 11, marginTop: 10, paddingHorizontal: 16 },
+  saveButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
+  pressed: { opacity: 0.8 },
+  disabled: { opacity: 0.55 },
+  status: { color: colors.ink, fontSize: 13, lineHeight: 19, marginTop: 9 },
+  entriesHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: spacing.section, marginBottom: 12 },
+  entriesTitleBlock: { flex: 1 },
+  emptyText: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 4 },
+  entryList: { gap: 10 },
+  entryCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, padding: 14 },
+  entryMeta: { color: colors.leaf, fontSize: 11, fontWeight: "700" },
+  entryTitle: { color: colors.ink, fontFamily: "serif", fontSize: 20, lineHeight: 26, marginTop: 7 },
+  entryBody: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 7 },
+  entryActions: { borderTopWidth: 1, borderTopColor: colors.line, flexDirection: "row", gap: 20, marginTop: 10, paddingTop: 5 },
+  textButton: { minHeight: 42, justifyContent: "center", paddingHorizontal: 5 },
+  textButtonLabel: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
+  deleteButtonLabel: { color: colors.draft, fontSize: 13, fontWeight: "700" },
+  secondaryButton: { alignItems: "center", justifyContent: "center", minHeight: 46, borderColor: colors.line, borderWidth: 1, borderRadius: 10, marginTop: 12 },
+  secondaryButtonText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
+  clearButton: { alignSelf: "center", minHeight: 46, justifyContent: "center", marginTop: 9, paddingHorizontal: 12 },
+});

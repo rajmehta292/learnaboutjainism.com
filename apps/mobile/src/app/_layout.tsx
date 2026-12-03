@@ -46,6 +46,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="journal" />
         <Stack.Screen name="path/[pathId]" />
         <Stack.Screen name="topic/[topicId]" />
       </Stack>

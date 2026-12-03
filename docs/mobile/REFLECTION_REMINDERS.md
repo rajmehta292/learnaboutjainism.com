@@ -1,6 +1,6 @@
 # Daily reflection and reminder feature
 
-This guide describes optional daily reflection reminders. The feature is included in signed iOS build 8, which Apple marked `VALID` in TestFlight on December 3, 2026. It has not passed physical-device or Jain-reader review. Do not offer it to external testers or describe it as released until those checks are complete.
+This guide describes optional local reminders in two release stages. Signed iOS build 8 includes theme-based reflection reminders and was marked `VALID` by Apple on December 3, 2026. The current source also adds a user-labeled Sāmāyika / Samayik reminder; that addition is not in build 8 and needs a new build. Neither stage has completed the physical-device and Jain-reader checks below.
 
 ## What a person can do
 
@@ -9,13 +9,14 @@ This guide describes optional daily reflection reminders. The feature is include
 - Choose the days and local clock time for an optional reminder.
 - Turn reminders off later from the same screen.
 - Open the app from a reminder and land on the Reflect screen.
+- In current source, add an optional reminder for a practice the person chooses to follow and enter their own label. The label never appears in the notification. This addition is not in build 8.
 
 The initial prompt library is small and illustrative. The copy says Jain communities understand and practice ideas in different ways; it does not prescribe vows, ritual, diet, duration, or religious status. It still needs review by Jain readers from more than one community before release.
 
 ## How permission works
 
 1. Reminders start off. Merely opening the screen does not request permission.
-2. A person chooses themes and days, switches reminders on, and taps **Save reminder choices**.
+2. A person chooses at least one reflection theme or, in current source, the optional Sāmāyika / Samayik reminder; chooses days; switches reminders on; and taps **Save reminder choices**.
 3. Only then does the app ask the operating system whether notifications are allowed.
 4. If permission is denied, no schedule is activated. The app explains how to open device settings; the person can keep using the rest of the app.
 5. On Android, the notification channel is created immediately before this explicit permission flow. Android 13 and newer require runtime approval for notifications.
@@ -24,7 +25,7 @@ Apple and Android each control final delivery. Focus modes, battery controls, op
 
 ## What is stored and transmitted
 
-The implementation uses operating-system **local notifications**, with settings saved using Expo SQLite's key-value store. The schedule, selected themes, and notification IDs remain on the device. The notification text is deliberately generic: “A quiet reflection is here when you are ready.” The theme and full prompt are not copied to the lock screen or notification payload.
+The implementation uses operating-system **local notifications**, with settings saved using Expo SQLite's key-value store. The schedule, selected themes, optional practice label, and notification IDs remain on the device. The notification text is deliberately generic: “A quiet moment for a practice you chose is here when you are ready.” The theme, practice label, full prompt, and journal text are not copied to the lock screen or notification payload.
 
 This feature does not use a server scheduler, Expo push token, APNs key, Firebase Cloud Messaging key, remote push permission, location, account, analytics event, or network request. The Expo config explicitly disables the remote-notification entitlement. The app's separate article-reading feature still requests public article content over HTTPS; revisit App Store privacy answers for the **whole app and its service providers**, not just this feature.
 
@@ -50,7 +51,7 @@ Before submitting a build with this feature:
 - Check the operating-system prompt text and the app's explanation in the exact build.
 - Do not claim that the entire app is offline or sends no network traffic; the article library fetches public content.
 - Keep reminders off by default; never use this channel for marketing without a separate policy and consent review.
-- If journaling is added later, do not put journal text in lock-screen notifications, crash reports, analytics, or network logs.
+- Keep journal text out of lock-screen notifications, crash reports, analytics, and network logs.
 
 Apple requires privacy answers to include third-party partners and remain accurate when practices change. Consult [Manage app privacy](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/). Expo documents the local and remote notification distinction in its [Notifications SDK guide](https://docs.expo.dev/versions/latest/sdk/notifications/) and its [push notification overview](https://docs.expo.dev/push-notifications/what-you-need-to-know/). Android notification permission behavior is documented in [Android's notification runtime-permission guide](https://developer.android.com/develop/ui/views/notifications/notification-permission).
 
@@ -75,6 +76,7 @@ Test a new build on at least one physical iPhone/iPad and one physical Android d
 | VoiceOver/TalkBack and large text | Days, theme choices, switch, time controls, save state, and feedback are understandable and reachable. |
 | Web preview | Reminder switch and save button are unavailable; no browser notification permission is requested. |
 | Privacy inspection | Notification title/body and payload contain no theme or personal reflection. |
+| Practice-only choice in current source | With no reflection themes selected, choose the optional practice reminder and days; the reminder remains enabled after closing and reopening Reflect. The label never appears in the notification. |
 
 ## Code map
 
@@ -90,10 +92,11 @@ Test a new build on at least one physical iPhone/iPad and one physical Android d
 - A reinstall may clear local reminder settings; operating-system backup and restore behavior varies.
 - A theme selection currently influences the on-screen daily prompt, while the notification stays generic. It does not announce a theme-specific prompt.
 - The first version offers only English prompt content; do not imply Hindi or Gujarati app-localization parity.
-- There is no journal or samayik timer yet.
+- The current source permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. This addition is not in build 8.
+- A local journal exists in current source but is not in build 8; its separate privacy and device-check guide is [here](JOURNAL_PRIVACY.md).
 - Notification listeners, DST/time-zone behavior, reboot, and Android channel behavior still need physical-device checks.
 - Add unit coverage for settings validation and schedule replacement before broad rollout; perform manual device tests because simulators do not reproduce all delivery behavior.
 
 ## Release decision
 
-Do not describe this feature as released until its device and content checks pass. It is absent from older iOS TestFlight builds and prior Android bundles. Before broadening availability, update store screenshots, permission disclosures, privacy labels, Google Play Data safety, and the release notes to match the verified binary.
+Do not describe source-only additions as released. Build 8 includes the earlier theme-based reminder, while the user-labeled practice reminder requires a new signed build. Before broadening availability, update store screenshots, permission disclosures, privacy labels, Google Play Data safety, and release notes to match the verified binary. Recheck Apple's export-compliance answer if a future build adds SQLCipher or any other non-exempt cryptography; current source uses ordinary SQLite and no custom cryptography.

@@ -125,6 +125,21 @@ export default function LibraryScreen() {
                     <View style={styles.topicRows}>
                       {domain.topics.map((topic) => <TopicRow key={topic.id} topic={topic} showDomain={false} />)}
                     </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Close ${domain.title}`}
+                      onPress={() => toggleDomain(domain.id)}
+                      style={styles.closeSubject}
+                    >
+                      <Text style={styles.closeSubjectText}>Close this subject</Text>
+                      <SymbolView
+                        name={{ ios: "chevron.up", android: "expand_less", web: "expand_less" }}
+                        size={17}
+                        tintColor={colors.leaf}
+                        accessibilityElementsHidden
+                        importantForAccessibility="no"
+                      />
+                    </Pressable>
                   </View>
                 ) : null}
               </View>
@@ -152,4 +167,6 @@ const styles = StyleSheet.create({
   subjectMeta: { color: colors.quiet, fontSize: 12, marginTop: 5 },
   domainTopics: { paddingLeft: 12, paddingBottom: 8 },
   topicRows: { overflow: "hidden" },
+  closeSubject: { minHeight: 44, alignItems: "center", flexDirection: "row", justifyContent: "flex-end", gap: 7, paddingHorizontal: 8 },
+  closeSubjectText: { color: colors.leaf, fontSize: 12, fontWeight: "700" },
 });

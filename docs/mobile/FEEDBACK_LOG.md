@@ -2,15 +2,15 @@
 
 ## December 2, 2026 — build 4
 
-App Store Connect showed two screenshot-feedback reports from the app owner on device identifier `iPhone18_2` running iOS 27.2.1. Personal contact information is intentionally omitted here.
+App Store Connect showed two screenshot-feedback reports from the app owner on an iPhone running iOS 27.2.1. Personal contact information and device identifiers are intentionally omitted here.
 
 ### 1. Subject areas should open in place
 
 **Request:** Tapping a subject such as Jainism Basics should expand the topic list smoothly on the same screen, and going back should preserve the user's place.
 
-**Change made:** The library now expands/collapses subject areas inline with a short layout animation. It exposes expanded state to accessibility tools, respects the system's Reduce Motion setting, and enables Android's layout animation support where needed. Android hardware Back collapses the open subject. Article Back returns to the previous screen where possible, with a library fallback. React Native documents the Android flag and the current New Architecture behavior in its [LayoutAnimation guide](https://reactnative.dev/docs/layoutanimation).
+**Change made:** Build 8 expands/collapses subject areas inline with a short layout animation. It exposes expanded state to accessibility tools, respects the system's Reduce Motion setting, and enables Android's layout animation support where needed. Android hardware Back collapses the open subject. Article Back returns to the previous screen where possible, with a library fallback. The current working source adds a visible, accessible **Close this subject** control at the end of an expanded list. That close control is not in build 8 and needs a new build. No drag/swipe-to-close gesture is implemented or verified. React Native documents the Android flag and the current New Architecture behavior in its [LayoutAnimation guide](https://reactnative.dev/docs/layoutanimation).
 
-**Still verify:** On a fresh iOS build, open a subject, scroll, open an article, return, and confirm the subject and scroll position persist. Also verify reduce-motion behavior and VoiceOver/TalkBack labels. Current implementation evidence is code review plus type/lint checks; a physical-device check is still required.
+**Still verify:** On a fresh iOS build, open a subject, scroll, use the visible close control, open an article, return, and confirm the subject and scroll position persist. Also verify Reduce Motion behavior and VoiceOver/TalkBack labels. Decide from device testing whether a drag gesture would materially help; do not claim one exists. Current implementation evidence is code review plus type/lint checks; a physical-device check is still required.
 
 ### 2. Tab icons and bottom safe area
 
@@ -22,7 +22,7 @@ App Store Connect showed two screenshot-feedback reports from the app owner on d
 
 ## December 2, 2026 — build 5
 
-A fresh App Store Connect feedback pull on December 3 found three additional screenshot reports for build 5 on device identifier `iPhone18_2`, iOS 27.2.1. These were not in the earlier hand-written log. Apple returned five screenshot reports total across builds 4 and 5, and no crash-feedback reports. The report text and attached screenshots were reviewed privately; no raw files or tester contact fields are stored in Git.
+A fresh App Store Connect feedback pull on December 3 found three additional screenshot reports for build 5 on an iPhone running iOS 27.2.1. These were not in the earlier hand-written log. Apple returned five screenshot reports total across builds 4 and 5, and no crash-feedback reports. The report text and attached screenshots were reviewed privately; no raw files, device identifiers, or tester contact fields are stored in Git.
 
 ### 3. Remove the large frame around the home introduction
 
@@ -48,7 +48,7 @@ A fresh App Store Connect feedback pull on December 3 found three additional scr
 
 **Still verify:** On device, confirm long titles wrap within the text column while the chevron remains aligned at the far edge; check tap targets and VoiceOver/TalkBack announcement.
 
-The three build 5 reports are implemented in signed iOS build 8. Apple marked build 8 `VALID` on December 3, 2026; install and verify the exact build before an owner selects it for external TestFlight review.
+The three build 5 reports are implemented in signed iOS build 8. Apple marked build 8 `VALID` on December 3, 2026; install and verify the exact build before an owner selects it for external TestFlight review. The additional **Close this subject** control was added after build 8 and is source-only.
 
 ## How new feedback is handled
 
@@ -63,7 +63,7 @@ The website feedback endpoint is separate from TestFlight screenshot feedback. R
 
 ## Suggested TestFlight instructions for the next feedback build
 
-Use this in build 8's **What to Test** field after the build is `VALID`, the prior build 4 beta review has finished, and physical-device checks pass:
+Use this for build 8's **What to Test** field only if build 8 is the candidate and after the build is `VALID`, the prior build 4 beta review has finished, and physical-device checks pass:
 
 > Please try expanding and collapsing subject areas in Library, open a topic, then go back and check that the list keeps your place. Check that topic titles and arrows stay aligned, and that the home and topic lists feel clear without large boxes. Try saving a topic and reopening one you have already loaded while offline. On Reflect, confirm reminders start off, choose a theme, days, and time, save, then turn reminders off. The operating system may delay or suppress notifications. Send feedback from TestFlight with your device model and OS version.
 

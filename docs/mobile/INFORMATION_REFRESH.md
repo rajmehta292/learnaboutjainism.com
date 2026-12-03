@@ -4,11 +4,11 @@ There is no safe universal “sync everything” credential. Apple, Google, Expo
 
 ## Generate the local status snapshot
 
-Run `npm run mobile:status` from the repository root for a local snapshot. Add `-- --apple` to read selected iOS build, group, and beta-review state with the existing local Developer-role key; it is read-only and never prints the key. It cannot perform external distribution. For Cloudflare, a read-only account check on December 3, 2026 found `learnaboutjainism.com` on the Free Website plan, the Pages project `learnaboutjainism`, and zero Logpush jobs. The account permission did not expose the Logs retention-flag endpoint. Cloudflare's current docs state that Pages Function logs are live-only and not stored, while the separate HTTP request analytics dataset retains at least 31 days on Free domains and is sampled. Recheck the exact account plan, dataset, and retention when forms are prepared; Google Play, Expo, and user feedback dashboards also need their own checks.
+Run `npm run mobile:status` from the repository root for a local snapshot. It checks source-level reminder, journal, and website preference indicators and labels them as source, not proof that a binary or the live website contains them. Add `-- --apple` to read selected iOS build, group, and beta-review state with the existing local Developer-role key; it is read-only and never prints the key. It cannot perform external distribution. Cloudflare/D1 deployment and migration history still require a separate live check; the local status command must not infer that a migration file has run in production. For Cloudflare, a read-only account check on December 3, 2026 found `learnaboutjainism.com` on the Free Website plan, the Pages project `learnaboutjainism`, and zero Logpush jobs. The account permission did not expose the Logs retention-flag endpoint. Cloudflare's current docs state that Pages Function logs are live-only and not stored, while the separate HTTP request analytics dataset retains at least 31 days on Free domains and is sampled. Recheck the exact account plan, dataset, and retention when forms are prepared; Google Play, Expo, and user feedback dashboards also need their own checks.
 ## At each release or store review
 
 1. **Source control:** check `git status`, active branch, recent commits, and the current app version/build number.
-2. **Code:** review app config, native permissions, installed dependencies, and the privacy-policy page. Confirm no feature was added that changes data collection.
+2. **Code:** review app config, native permissions, installed dependencies, privacy-policy page, and website account data changes. Confirm no feature was added that changes data collection or sharing.
 3. **Apple:** inspect build processing, TestFlight review and group availability, beta notes, current App Store version, screenshots, updated age-rating questionnaire, privacy answers, content rights, territories, and any China-specific declarations.
 4. **Google:** inspect app bundle state, target API requirements, testing track and tester-count gate, listing screenshots, age rating, Data safety, content rights, and trader contact disclosure.
 5. **Expo:** confirm project link and build result, signing credential expiry, and build logs. Never put credential values in notes or Git.
@@ -16,6 +16,7 @@ Run `npm run mobile:status` from the repository root for a local snapshot. Add `
 7. **Feedback:** review TestFlight feedback and the website feedback issue/review queue; summarize without names or emails.
 8. **Update docs:** change the dated status in [the Apple audit](APPLE_RELEASE_AUDIT.md), [feedback log](FEEDBACK_LOG.md), [product backlog](PRODUCT_BACKLOG.csv), and [release tracker](RELEASE_TRACKER.csv). Mark unknown as “not verified,” never as complete.
 9. **Verify:** run lint/typecheck/build or site audit appropriate to the code change; record exact command, date, result, and untested device classes.
+10. **Database:** before a Pages release that changes reader records, check the production D1 migration history, apply only the numbered migration needed, and confirm account deletion covers every new user table. Record migration and deployment separately.
 
 ## Access and secrets
 

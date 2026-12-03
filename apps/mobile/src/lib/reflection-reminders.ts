@@ -12,6 +12,8 @@ export type ReflectionReminderSettings = {
   minute: number;
   weekdays: number[];
   themes: ReflectionThemeId[];
+  samayikaReminder: boolean;
+  practiceLabel: string;
   scheduledNotificationIds: string[];
   pendingCancellationIds: string[];
 };
@@ -22,6 +24,8 @@ export const emptyReminderSettings: ReflectionReminderSettings = {
   minute: 0,
   weekdays: [],
   themes: [],
+  samayikaReminder: false,
+  practiceLabel: "",
   scheduledNotificationIds: [],
   pendingCancellationIds: [],
 };
@@ -43,12 +47,17 @@ function normalizeSettings(value: unknown): ReflectionReminderSettings {
   const themes = Array.isArray(record.themes)
     ? [...new Set(record.themes.filter((theme): theme is ReflectionThemeId => typeof theme === "string" && themeIds.has(theme as ReflectionThemeId)))]
     : [];
+  const samayikaReminder = record.samayikaReminder === true;
   return {
-    enabled: record.enabled === true && weekdays.length > 0 && themes.length > 0,
+    enabled: record.enabled === true && weekdays.length > 0 && (themes.length > 0 || samayikaReminder),
     hour: Number.isInteger(record.hour) && record.hour! >= 0 && record.hour! <= 23 ? record.hour! : 8,
     minute: Number.isInteger(record.minute) && record.minute! >= 0 && record.minute! <= 59 ? record.minute! : 0,
     weekdays,
     themes,
+    samayikaReminder,
+    practiceLabel: typeof record.practiceLabel === "string"
+      ? record.practiceLabel.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 60)
+      : "",
     scheduledNotificationIds: uniqueStrings(record.scheduledNotificationIds),
     pendingCancellationIds: uniqueStrings(record.pendingCancellationIds),
   };
@@ -121,8 +130,8 @@ export async function applyReflectionReminderSettings(
   if (Platform.OS === "web") throw new Error("Device reminders are available in the iPhone, iPad, and Android apps.");
 
   const next = normalizeSettings(proposed);
-  if (next.enabled && (!next.weekdays.length || !next.themes.length)) {
-    throw new Error("Choose at least one day and one reflection theme before saving.");
+  if (next.enabled && (!next.weekdays.length || (!next.themes.length && !next.samayikaReminder))) {
+    throw new Error("Choose at least one day and one kind of reminder before saving.");
   }
 
   const oldIds = [...new Set([...current.scheduledNotificationIds, ...current.pendingCancellationIds])];
@@ -156,7 +165,7 @@ export async function applyReflectionReminderSettings(
       const identifier = await Notifications.scheduleNotificationAsync({
         content: {
           title: "A moment to reflect",
-          body: "A quiet reflection is here when you are ready.",
+          body: "A quiet moment for a practice you chose is here when you are ready.",
           data: { screen: "reflect" },
           sound: false,
         },
