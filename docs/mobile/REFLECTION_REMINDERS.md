@@ -38,6 +38,8 @@ On Android the Expo notification package contributes notification and reboot-res
 - Fewer than seven days selected: one repeating weekly notification is scheduled for each chosen weekday.
 - A schedule change first creates the replacement schedule, stores its IDs, and then cancels the previous IDs. This avoids a gap if the replacement cannot be created.
 - Turning the feature off records old IDs and attempts to cancel all scheduled notifications. If cancellation fails temporarily, a later screen load retries.
+- Each new scheduled reminder has a non-personal app-ownership marker. When Reflect loads, the app compares scheduled requests with its saved IDs and removes any orphaned app-owned reminders. It also retries IDs whose cancellation previously failed. Build 8's older reminders are recognized by their fixed title and `screen: reflect` route data.
+- If a replacement schedule partially succeeds and later scheduling or settings storage fails, the app tries to cancel the new requests and records any failed cancellations for retry. If storage itself remains unavailable, startup reconciliation can still identify the new app-owned requests.
 - Android channel settings are controlled by Android after creation. Changing importance or sound may require the person to adjust the channel in system settings.
 - A notification tap routes to Reflect. The app does not include a prompt, journal text, or selected theme in the tap payload.
 
@@ -77,11 +79,13 @@ Test a new build on at least one physical iPhone/iPad and one physical Android d
 | Web preview | Reminder switch and save button are unavailable; no browser notification permission is requested. |
 | Privacy inspection | Notification title/body and payload contain no theme or personal reflection. |
 | Practice-only choice in current source | With no reflection themes selected, choose the optional practice reminder and days; the reminder remains enabled after closing and reopening Reflect. The label never appears in the notification. |
+| Recovery reconciliation in current source | Create or replace reminders, then reopen Reflect; only the IDs saved for the active choice remain scheduled. Unknown app-owned reminder IDs are removed, while a reminder owned by another feature is left alone. |
 
 ## Code map
 
 - `apps/mobile/src/data/reflections.ts`: theme labels, prompts, topic links, and day selection.
 - `apps/mobile/src/lib/reflection-reminders.ts`: local storage, permission timing, scheduling, replacement, and cancellation.
+- `apps/mobile/src/lib/reflection-reminder-model.mjs`: validated settings, daily/weekly schedule planning, and app-owned orphan detection; unit checks live in `apps/mobile/tests/reflection-reminder-model.test.mjs`.
 - `apps/mobile/src/app/(tabs)/reflect.tsx`: user settings and explanation.
 - `apps/mobile/src/app/_layout.tsx`: notification tap routing.
 - `apps/mobile/app.json`: native config plugin; remote notifications explicitly disabled.
@@ -95,7 +99,8 @@ Test a new build on at least one physical iPhone/iPad and one physical Android d
 - The current source permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. This addition is not in build 8.
 - A local journal exists in current source but is not in build 8; its separate privacy and device-check guide is [here](JOURNAL_PRIVACY.md).
 - Notification listeners, DST/time-zone behavior, reboot, and Android channel behavior still need physical-device checks.
-- Add unit coverage for settings validation and schedule replacement before broad rollout; perform manual device tests because simulators do not reproduce all delivery behavior.
+- Unit checks cover settings normalization, daily/weekly plan creation, and orphan detection. Run them with `npm run mobile:test:unit`; they do not replace integration or physical-device tests.
+- Schedule-creation failures, persistent storage failures, DST/time-zone behavior, reboot, and Android channel behavior still need failure-injection or physical-device checks before broad rollout.
 
 ## Release decision
 

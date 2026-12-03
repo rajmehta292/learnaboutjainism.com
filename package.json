@@ -19,6 +19,7 @@
     "mobile:android": "npm run android --workspace=mobile",
     "mobile:lint": "npm run lint --workspace=mobile",
     "mobile:typecheck": "npm run typecheck --workspace=mobile",
+    "mobile:test:unit": "npm run test:unit --workspace=mobile",
     "mobile:assets": "npm run assets:generate --workspace=mobile",
     "mobile:status": "node scripts/refresh-mobile-status.mjs",
     "mobile:feedback": "node scripts/read-testflight-feedback.mjs",

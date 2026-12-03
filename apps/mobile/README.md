@@ -66,6 +66,7 @@ Run these from the repository root:
 npm run mobile:start          # preview the app
 npm run mobile:lint           # check mobile code style
 npm run mobile:typecheck      # check TypeScript types
+npm run mobile:test:unit      # check pure reminder scheduling and recovery rules
 npm run mobile:assets         # regenerate the app icon and splash images
 npm run mobile:build:ios      # request a signed iOS cloud build
 npm run mobile:build:android  # request a signed Android cloud build
