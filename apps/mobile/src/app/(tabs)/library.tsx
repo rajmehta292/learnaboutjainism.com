@@ -1,16 +1,31 @@
-import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { AccessibilityInfo, BackHandler, LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View } from "react-native";
+import { SymbolView } from "expo-symbols";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import TopicRow from "../../components/TopicRow";
 import { studyDomains, topicList } from "../../data/catalog";
 import { colors, spacing } from "../../lib/theme";
 
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 const normalize = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase();
+
+function animateListChange() {
+  LayoutAnimation.configureNext({
+    duration: 220,
+    create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+    update: { type: LayoutAnimation.Types.easeInEaseOut },
+    delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+  });
+}
 
 export default function LibraryScreen() {
   const [query, setQuery] = useState("");
-  const [selectedDomain, setSelectedDomain] = useState<string | null>(null);
+  const [expandedDomainId, setExpandedDomainId] = useState<string | null>(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const searchResults = useMemo(() => {
     const search = normalize(query.trim());
     if (!search) return [];
@@ -19,12 +34,38 @@ export default function LibraryScreen() {
       .slice(0, 80);
   }, [query]);
 
-  function updateQuery(value: string) {
-    setQuery(value);
-    setSelectedDomain(null);
+  useEffect(() => {
+    let active = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (active) setReduceMotion(enabled);
+    });
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
+  function toggleDomain(domainId: string) {
+    if (!reduceMotion) animateListChange();
+    setExpandedDomainId((current) => current === domainId ? null : domainId);
   }
 
-  const activeDomain = studyDomains.find((domain) => domain.id === selectedDomain);
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (!expandedDomainId) return false;
+      if (!reduceMotion) animateListChange();
+      setExpandedDomainId(null);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [expandedDomainId, reduceMotion]);
+
+  function updateQuery(value: string) {
+    setQuery(value);
+    setExpandedDomainId(null);
+  }
 
   return (
     <Page>
@@ -53,31 +94,42 @@ export default function LibraryScreen() {
             </View>
           ) : <Text style={styles.empty}>No topics match that search yet. Try another word.</Text>}
         </View>
-      ) : activeDomain ? (
-        <View>
-          <Pressable accessibilityRole="button" onPress={() => setSelectedDomain(null)} style={styles.backButton}>
-            <Text style={styles.backText}>‹  All subject areas</Text>
-          </Pressable>
-          <Text style={styles.domainTitle}>{activeDomain.title}</Text>
-          <Text style={styles.resultCount}>{activeDomain.topics.length} topics</Text>
-          <View style={styles.rows}>{activeDomain.topics.map((topic) => <TopicRow key={topic.id} topic={topic} />)}</View>
-        </View>
       ) : (
         <View style={styles.subjects}>
-          {studyDomains.map((domain) => (
-            <Pressable
-              accessibilityRole="button"
-              key={domain.id}
-              onPress={() => setSelectedDomain(domain.id)}
-              style={({ pressed }) => [styles.subject, pressed && styles.subjectPressed]}
-            >
-              <View style={styles.subjectCopy}>
-                <Text style={styles.subjectTitle}>{domain.title}</Text>
-                <Text style={styles.subjectMeta}>{domain.topics.length} topics</Text>
+          {studyDomains.map((domain) => {
+            const expanded = expandedDomainId === domain.id;
+            return (
+              <View key={domain.id} style={styles.subjectGroup}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={domain.title}
+                  accessibilityHint={expanded ? "Hides the topics in this subject area." : "Shows the topics in this subject area."}
+                  accessibilityState={{ expanded }}
+                  onPress={() => toggleDomain(domain.id)}
+                  style={({ pressed }) => [styles.subject, pressed && styles.subjectPressed]}
+                >
+                  <View style={styles.subjectCopy}>
+                    <Text style={styles.subjectTitle}>{domain.title}</Text>
+                    <Text style={styles.subjectMeta}>{domain.topics.length} topics</Text>
+                  </View>
+                  <SymbolView
+                    name={{ ios: expanded ? "chevron.down" : "chevron.right", android: expanded ? "expand_more" : "chevron_right", web: expanded ? "expand_more" : "chevron_right" }}
+                    size={19}
+                    tintColor={colors.brass}
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                  />
+                </Pressable>
+                {expanded ? (
+                  <View style={styles.domainTopics}>
+                    <View style={styles.topicRows}>
+                      {domain.topics.map((topic) => <TopicRow key={topic.id} topic={topic} showDomain={false} />)}
+                    </View>
+                  </View>
+                ) : null}
               </View>
-              <Text style={styles.subjectArrow}>›</Text>
-            </Pressable>
-          ))}
+            );
+          })}
         </View>
       )}
     </Page>
@@ -89,16 +141,15 @@ const styles = StyleSheet.create({
   intro: { color: colors.quiet, fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 18 },
   search: { minHeight: 52, borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.paper, paddingHorizontal: 15, fontSize: 15, color: colors.ink, marginBottom: 20 },
   resultCount: { color: colors.quiet, fontSize: 13, marginBottom: 10 },
-  rows: { overflow: "hidden", borderRadius: 14, borderWidth: 1, borderColor: colors.line, gap: 1 },
+  rows: { overflow: "hidden" },
   empty: { color: colors.quiet, fontSize: 15, lineHeight: 23, paddingVertical: 16 },
-  subjects: { marginTop: spacing.card, gap: 9 },
-  subject: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 13, paddingHorizontal: 16, paddingVertical: 15, minHeight: 68 },
+  subjects: { marginTop: spacing.card },
+  subjectGroup: { overflow: "hidden", borderBottomWidth: 1, borderBottomColor: colors.line },
+  subject: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingVertical: 15, minHeight: 68 },
   subjectPressed: { backgroundColor: colors.stone },
   subjectCopy: { flex: 1, paddingRight: 16 },
   subjectTitle: { color: colors.ink, fontSize: 16, fontWeight: "600" },
   subjectMeta: { color: colors.quiet, fontSize: 12, marginTop: 5 },
-  subjectArrow: { color: colors.brass, fontSize: 25 },
-  backButton: { alignSelf: "flex-start", paddingVertical: 10, marginTop: 4 },
-  backText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
-  domainTitle: { color: colors.ink, fontFamily: "serif", fontSize: 25, lineHeight: 32, marginTop: 4, marginBottom: 7 },
+  domainTopics: { paddingLeft: 12, paddingBottom: 8 },
+  topicRows: { overflow: "hidden" },
 });

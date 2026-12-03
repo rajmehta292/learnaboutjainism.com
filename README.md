@@ -37,6 +37,8 @@ npm run mobile:build:ios     # create an iOS store build with EAS Build
 npm run mobile:build:android # create an Android store build with EAS Build
 ```
 
+Uploading a finished iOS build to Apple is a separate step. See the [iOS upload guide](docs/MOBILE_STORE_RELEASE.md) before running the guarded uploader; the default command refers to an older build and must not be reused for a new upload.
+
 The automated audits check structure and flag potential review priorities. Voice-pattern matches point editors to generic contrasts, superlatives, and other phrases that may sound formulaic. They do not establish AI authorship, check facts, or replace qualified human review. Do not mark a page reviewed just to clear a check.
 
 ## Project map

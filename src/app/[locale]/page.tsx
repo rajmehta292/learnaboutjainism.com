@@ -96,6 +96,27 @@ export default async function Home({ params }: { params: Promise<{ locale: SiteL
         </div>
       </section>
 
+      <section className="site-container mobile-coming" aria-labelledby="mobile-coming-title">
+        <div className="mobile-coming__copy">
+          <p className="eyebrow">{copy.mobile.eyebrow}</p>
+          <h2 id="mobile-coming-title">{copy.mobile.title}</h2>
+          <p className="mobile-coming__lead">{copy.mobile.body}</p>
+          <ul>
+            <li>{copy.mobile.featureOne}</li>
+            <li>{copy.mobile.featureTwo}</li>
+            <li>{copy.mobile.featureThree}</li>
+          </ul>
+        </div>
+        <aside className="mobile-coming__availability">
+          <div className="mobile-coming__platforms" aria-label="Planned platforms">
+            <span>iPhone</span>
+            <span>Android</span>
+          </div>
+          <p>{copy.mobile.availability}</p>
+          <Link className="button button--outline" href="/ontology">{copy.mobile.button} <span aria-hidden="true">→</span></Link>
+        </aside>
+      </section>
+
       <section className="site-container home-closing">
         <p className="eyebrow">{copy.closingEyebrow}</p>
         <h2>{copy.closingTitle}</h2>

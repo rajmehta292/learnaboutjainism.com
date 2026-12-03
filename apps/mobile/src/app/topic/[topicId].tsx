@@ -1,4 +1,4 @@
-import { Link, useLocalSearchParams } from "expo-router";
+import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
@@ -9,6 +9,7 @@ import { useReadingState } from "../../lib/reading-state";
 import { colors, spacing } from "../../lib/theme";
 
 export default function TopicScreen() {
+  const router = useRouter();
   const { topicId } = useLocalSearchParams<{ topicId: string }>();
   const id = Array.isArray(topicId) ? topicId[0] : topicId;
   const metadata = topicById.get(id ?? "");
@@ -63,20 +64,24 @@ export default function TopicScreen() {
   const reviewedSources = article?.editorialStatus === "reviewed"
     ? article.content.editorial_review?.sources ?? []
     : [];
+  const returnToPreviousScreen = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/library");
+  };
 
   return (
     <Page>
-      <Link href="/(tabs)/library" style={styles.back}>‹  Topic library</Link>
+      <Pressable accessibilityRole="button" onPress={returnToPreviousScreen} style={styles.back}>
+        <Text style={styles.backText}>{router.canGoBack() ? "‹  Back" : "‹  Topic library"}</Text>
+      </Pressable>
       <Eyebrow>{article?.domain || metadata.domainTitle}</Eyebrow>
       <Text style={styles.title}>{title}</Text>
-      {article?.editorialStatus === "reviewed" ? (
-        <Text style={styles.reviewed}>Human review record complete</Text>
-      ) : (
+      {article && article.editorialStatus !== "reviewed" ? (
         <View style={styles.draftNotice}>
-          <Text style={styles.draftTitle}>Study draft</Text>
-          <Text style={styles.draftBody}>This entry is awaiting human editorial review. Please use it as a starting point for further study.</Text>
+          <Text style={styles.draftTitle}>A brief introduction</Text>
+          <Text style={styles.draftBody}>Jain communities hold a range of perspectives. This introduction is one place to begin exploring the topic.</Text>
         </View>
-      )}
+      ) : null}
 
       <View style={styles.actions}>
         <Pressable accessibilityRole="button" onPress={() => toggleSaved(metadata.id)} style={styles.actionButton}>
@@ -132,13 +137,13 @@ export default function TopicScreen() {
 }
 
 const styles = StyleSheet.create({
-  back: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginBottom: spacing.card },
+  back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: spacing.card },
+  backText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
   title: { color: colors.ink, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 12 },
   body: { color: colors.ink, fontSize: 17, lineHeight: 27, marginTop: 16 },
   draftNotice: { backgroundColor: "#EEE6DA", borderRadius: 12, padding: 14, marginBottom: 17 },
   draftTitle: { color: colors.draft, fontWeight: "700", fontSize: 14, marginBottom: 4 },
   draftBody: { color: colors.quiet, fontSize: 13, lineHeight: 19 },
-  reviewed: { color: colors.leaf, fontSize: 13, fontWeight: "700", marginBottom: 15 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginBottom: 16 },
   actionButton: { borderWidth: 1, borderColor: colors.leaf, borderRadius: 9, paddingHorizontal: 13, paddingVertical: 10 },
   actionText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },

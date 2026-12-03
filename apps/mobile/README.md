@@ -1,85 +1,82 @@
 # Learn About Jainism mobile app
 
-This is the shared iOS and Android app. It uses Expo and React Native: one set of screens is compiled into an iPhone app and an Android app.
+This is one app for iPhone, iPad, and Android phones. It is built with Expo and React Native, so most screens and features are shared across platforms.
 
-If you are new to the repository, start with the [project map](../../docs/START_HERE.md), then read the [store release checklist](../../docs/MOBILE_STORE_RELEASE.md) before making a production build.
+If you are new to the project, read these guides in order:
 
-## Start the app
+1. [Project map](../../docs/START_HERE.md)
+2. [Mobile project center](../../docs/mobile/README.md) — current Apple status, beta feedback, roadmap, and release notes
+3. [Store release guide](../../docs/MOBILE_STORE_RELEASE.md) — step-by-step publishing and testing
 
-From the repository root:
+## Try the app
+
+From the repository root, run:
 
 ```sh
 npm ci
 npm run mobile:start
 ```
 
-The Expo screen shows a QR code. Install **Expo Go** on a phone, connect it to the same network, and scan the code. This app is intended for iOS and Android. Its browser preview is not a supported release target because the local reading database depends on native SQLite; use a phone build for a faithful preview. Use a development build later if the app adds a native feature that Expo Go does not include.
+Expo starts a preview and shows a QR code. Install Expo Go on a phone and scan the code while both devices are on the same network. A phone build is needed to fully check native behavior, such as safe areas and offline storage. This app's browser preview is not a substitute for a phone build because the app uses native SQLite.
 
-The repository uses Node 22, as recorded in `.nvmrc`. If the app does not start, check `node --version` before troubleshooting other steps.
+The repository's Node version is recorded in `.nvmrc`. If commands fail, check `node --version` first.
 
-## What is in the app?
+## What the app does today
 
-- **Study** shows beginner reading paths.
-- **Library** searches topic titles and browses subject areas.
-- **My study** shows saved topics and completed reading.
-- **About** explains the library and links to the website's privacy and editorial pages.
-- An article can be saved or marked complete. Reading progress and article copies are stored on the device with Expo SQLite's key-value store.
+- **Study:** begin with guided reading paths.
+- **Library:** search and browse subject areas; topics can open directly from a subject.
+- **My study:** revisit saved topics and completed reading.
+- **About:** read about the library and open its privacy and feedback pages.
 
-The About screen links to the website feedback form. Reports submitted there are added to the site's public GitHub issue tracker and review list. The form warns readers not to include names, contact details, or other private information.
+Saved topics, reading progress, and opened article copies are stored on the device. Signed iOS build 8 includes optional on-device reflection reminders; it asks for notification permission only after a person chooses a schedule and saves it. Apple marked the IPA `VALID` on December 3, 2026, but it has not been checked on a physical device. The Android app still needs its own build and device review. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
 
-The app reads the public topic index and article endpoint from the website. Article requests use HTTPS. Previously opened articles are cached on the device. The app currently has no mobile sign-in, push alerts, ads, or analytics SDK. Website reader accounts remain website-only.
+The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
 
-When an article is loaded, Cloudflare (the website's hosting and network provider) can see the request's IP address and article path. The Cloudflare owner dashboard shows sampled request details such as country, time, and response status for at least 31 days. This is separate from reading progress: saved and completed topics stay on the phone. Read [the store release guide](../../docs/MOBILE_STORE_RELEASE.md#privacy-and-permissions) for the privacy form notes and sources.
+## Where things live
 
-To remove saved topics, completed reading, and cached articles, delete the app from an iPhone or clear its storage in Android Settings. The website does not keep a reader account or server-side reading history for this app. Read the public [privacy policy and mobile-data deletion steps](https://learnaboutjainism.com/en/privacy#delete-mobile-data) before using or publishing the store privacy forms.
+- `src/app` — app screens and navigation
+- `src/components` — reusable screen pieces
+- `src/data/catalog.ts` — website topic index and reading paths
+- `src/lib/content.ts` — article download and offline cache
+- `src/lib/reading-state.tsx` — saved and completed reading stored on the device
+- `src/lib/theme.ts` — app colors and spacing
+- `assets` — app icon, splash screen, and store artwork
+- `app.json` — app name, bundle IDs, icons, and platform settings
+- `eas.json` — Expo cloud build profiles
 
-The website's article inventory is still under human review. The app marks drafts clearly and only displays source lists when a complete editorial review record exists.
+The website and mobile app share one repository but have separate screens, release steps, and store reviews. See the [project map](../../docs/START_HERE.md) to understand the other folders.
 
-## Where to make changes
+## Testing on an iPad
 
-- `src/app` — app screens and navigation. The folder name `src/app` is set in `app.json` for Expo Router.
-- `src/components` — reusable mobile screen pieces.
-- `src/data/catalog.ts` — imports the website's topic index and reading paths.
-- `src/lib/content.ts` — loads and caches article content from the website.
-- `src/lib/reading-state.tsx` — stores saved and completed topic IDs on the phone.
-- `src/lib/theme.ts` — colors and spacing from the project brand guide.
-- `assets` — editable SVG icon sources and store-ready PNG files.
-- `app.json` — app name, icon, URL scheme, bundle IDs, and platform settings.
-- `eas.json` — cloud build and store upload profiles.
+You do not need to buy a 13-inch iPad. Your 2018 iPad can be used to check the iPad layout if its iPadOS version supports the installed app. Check **Settings → General → About** for the model and **Settings → General → Software Update** for available updates.
 
-## App identity
+Apple currently requires one screenshot for an iPhone with Dynamic Island and one for a 13-inch iPad for this universal app's App Store listing. That is a listing-image requirement, not a special device requirement for testing. A simulator or borrowed device can capture these images; no 13-inch iPad purchase is needed. From April 2027, Apple also plans to require iPhone Duo screenshots for apps built with the iOS 27.1 SDK or later, which includes build 8 if this release is still waiting then. Details and current blockers are in the [Apple release audit](../../docs/mobile/APPLE_RELEASE_AUDIT.md).
 
-- Expo owner: `djmehta-team`
-- Expo project: [`learn-about-jainism`](https://expo.dev/accounts/djmehta-team/projects/learn-about-jainism)
-- iOS bundle ID: `com.learnaboutjainism.app`
-- Android package ID: `com.learnaboutjainism.app`
+## Common commands
 
-Store package IDs become the permanent identity of the app. Keep them stable after creating the App Store Connect and Google Play records.
-
-Expo generates the native `ios/` and `android/` folders when needed. Do not make those folders by hand or commit them unless the app later adopts a native customization that requires it.
-
-## Useful commands
+Run these from the repository root:
 
 ```sh
-npm run mobile:start          # open the Expo development menu
-npm run mobile:ios            # open the project for a connected iOS device/simulator
-npm run mobile:android        # open the project for a connected Android device/emulator
-npm run mobile:lint           # check mobile source with ESLint
+npm run mobile:start          # preview the app
+npm run mobile:lint           # check mobile code style
 npm run mobile:typecheck      # check TypeScript types
-npm run mobile:assets         # regenerate the icon and splash images from SVG sources
-npm run assets:store --workspace=mobile # generate Google Play icon and feature graphic
-npm run mobile:build:ios      # build an iOS store binary in Expo's cloud
-npm run mobile:build:android  # build an Android store binary in Expo's cloud
+npm run mobile:assets         # regenerate the app icon and splash images
+npm run mobile:build:ios      # request a signed iOS cloud build
+npm run mobile:build:android  # request a signed Android cloud build
 ```
 
-Cloud builds and uploads require an Expo account login and store signing credentials. Read [the store release checklist](../../docs/MOBILE_STORE_RELEASE.md) before using a build or submit command.
+Checks can find some problems, but they do not prove the app works on a real phone. A new build uses Expo's protected signing credentials and receives a new build number. Check the [release guide](../../docs/MOBILE_STORE_RELEASE.md) before uploading or submitting one.
 
-The Google Play feature graphic is an editable SVG at `assets/store/google-play-feature-graphic.svg`. From the mobile folder, run `npm run assets:store` to make the PNG feature graphic and 512 × 512 Play icon. Store screenshots must show the app running on an iPhone or iOS Simulator and an Android phone or emulator. Do not make up screenshots or use the website preview as if it were the native app. Apple and Google require screenshots to represent the real app experience.
+## Accounts, keys, and safety
 
-## Keys, accounts, and device permissions
+The app's article server is public, so the app does not contain a private API key. The App Store Connect upload key is separate from the signing certificate: the signing credential signs the app file, while the API key lets an authorized uploader send it to Apple. Both are private account credentials. The upload key is kept outside this repository on the owner's computer; Expo stores the build-signing credentials in its protected credential storage.
 
-The app uses no private API key. Its public content server address is not a secret and can be changed with `EXPO_PUBLIC_API_ROOT` when needed.
+Never commit passwords, one-time codes, `.p8` files, signing certificates, provisioning profiles, Android keystores, or service-account files. Do not put secret values in `EXPO_PUBLIC_*` variables; those are copied into public app code. The current account/build status and safe next steps are maintained in the [mobile project center](../../docs/mobile/README.md).
 
-Expo Build stores iOS distribution credentials and Android upload credentials for the project. Do not save copies of these secrets in the repository. Google Play submission may use a restricted service-account JSON file stored through Expo's secure credential service. The app itself does not need that file.
+### Dependency security note (December 3, 2026)
 
-The app only needs internet connectivity to fetch articles. It does not request location, camera, microphone, contacts, or notification permissions. Avoid adding a permission unless a shipped feature requires it.
+`npm audit --omit=dev` reports three moderate `minimatch` advisories through Expo's `@expo/fingerprint` package. The installed compatible 10.x version is 10.2.6; the npm registry currently has no patched 10.x version. The patched release is in minimatch 11, outside Expo's declared 10.x range. `npm audit fix --force` proposes downgrading Expo to SDK 52, so do not run it. The advisory is in Expo build/fingerprint tooling and is not proof that the shipped app has a remotely exploitable runtime bug. Recheck after Expo publishes a compatible update, then run the mobile type, lint, build, and install checks before upgrading.
+
+## Planned features
+
+The first local reminder implementation is in iOS build 8, pending physical-device and content review. User-led samayik support, private journaling, and account-based personalization remain future work. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).

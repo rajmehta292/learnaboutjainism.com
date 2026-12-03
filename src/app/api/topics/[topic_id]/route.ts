@@ -99,7 +99,7 @@ export async function GET(
       },
       content,
       editorialStatus: reviewed ? "reviewed" : "draft",
-      editorialNote: "Topic entries remain study drafts until their human editorial review is complete.",
+      editorialNote: "This topic is a starting point. Explore reliable sources and the perspectives of different Jain communities as you continue learning.",
     });
   } catch {
     return NextResponse.json({ success: false, error: "Topic content could not be read." }, { status: 500 });

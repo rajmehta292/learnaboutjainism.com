@@ -9,16 +9,17 @@ Learn About Jainism is one project with two kinds of app:
 - The **website** is a Next.js static site hosted on Cloudflare Pages.
 - The **mobile app** is one Expo / React Native project that produces separate iOS and Android builds.
 
-The iOS and Android apps share their screens, article catalog, and local reading-list code. They are not separate codebases. Expo generates the native iOS and Android build projects when it needs them; those generated folders are not kept in Git.
+The iOS and Android apps share their screens, article catalog, and local reading-list code. They are not separate codebases. Expo generates the native iOS and Android build projects when it needs them; normally those generated folders are not kept in Git. If we move iOS builds to Xcode Cloud, the generated `ios/` project will need to be kept in Git so Apple's cloud service has a stable Xcode project.
 
 ## Read in this order
 
 1. [The root README](../README.md) explains how to run the website and lists the main folders.
 2. [The mobile app guide](../apps/mobile/README.md) explains the phone app and its local data.
-3. [The mobile release checklist](MOBILE_STORE_RELEASE.md) explains signing and store submission in plain language.
-4. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains an accurate first draft of the app descriptions.
-5. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
-6. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
+3. [The mobile project center](mobile/README.md) is the up-to-date hub for Apple readiness, beta feedback, the product roadmap, and release status.
+4. [The mobile release checklist](MOBILE_STORE_RELEASE.md) explains signing and store submission in plain language.
+5. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains the app descriptions to review before submission.
+6. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
+7. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
 
 ## Folder map
 
@@ -58,22 +59,17 @@ https://learnaboutjainism.com/api/topics/D01.T001
 
 The phone app reads article text from that public endpoint and stores opened articles on the device so previously opened pages remain available without a connection. It can also ask the existing Cloudflare function for a newer, reviewed edition of a topic.
 
-The website's Google sign-in uses secure website cookies. The mobile app does not reuse that login or connect to reader accounts. Saved topics and completed reading are stored locally on the phone.
+The website's Google sign-in uses secure website cookies. The mobile app does not reuse that login or connect to reader accounts. Saved topics, completed reading, cached articles, and optional reflection-reminder settings are stored locally on the phone. The reminder feature is in iOS build 8, which Apple marked valid for TestFlight processing on December 3; physical-device checks remain.
 
 ## Secrets and permissions
 
 The article API is public, so the mobile app does not need a private API key. The only app endpoint is an ordinary public website address. Platform signing credentials belong in Expo's protected credential storage; never put Apple `.p8` keys, Android keystores, Google service-account files, or passwords in Git.
 
-The app requests internet access to load articles. It does not ask for location, camera, microphone, contacts, or notification access. If a feature needs a new permission later, update the app configuration, privacy policy, store privacy answers, and this guide together.
+The app requests internet access to load articles. It does not ask for location, camera, microphone, or contacts. iOS build 8 includes optional local reflection reminders and asks for notification permission only after a person turns reminders on and saves a schedule. Update the store privacy answers before distributing it beyond internal testing.
 
 ## Current publishing setup
 
-Account dashboards were checked on **December 2, 2026**. The Expo app project is linked to the `djmehta-team` team as `learn-about-jainism` (project ID `6cac843e-1ddb-410c-a75f-6338894613f1`). Expo stores the Android upload key and the Apple distribution certificate plus App Store provisioning profile in its protected credential vault. The certificate and profile expire on December 1, 2027.
+The current Apple and Google status changes frequently, so the detailed source of truth lives in the [mobile project center](mobile/README.md), especially the [Apple release audit](mobile/APPLE_RELEASE_AUDIT.md) and [release tracker](mobile/RELEASE_TRACKER.csv). As of December 3, 2026, build 4 remains in the external TestFlight review queue. Build 8, with the latest feedback fixes and local reminders, is valid and available to the internal Family group. Physical-device checks remain. The public App Store version is still a draft.
 
-Both store records now exist. Apple lists **Learn About Jainism** as App Store Connect app `6841794856`; its first iOS version is in “Prepare for Submission.” Apple’s App Store Connect terms were accepted. Google Play lists the app under package `com.learnaboutjainism.app` with app ID `4975828122651721183`; the account owner confirmed the policy, Play App Signing, and U.S. export declarations. The Google draft has its privacy-policy link and declarations for no sign-in, ads, government, finance, or health features.
-
-The current iOS production build is version 1.0.0, build 4 (EAS build `3d8a976e-66fd-4e61-8d80-34e79d1fe1bd`); the Android build is version 1.0.0, build 5 (EAS build `a1f2e186-e60a-40a4-b9de-caf7d8d689ac`). Both include a link to the website feedback form, whose reports are added to the public GitHub issue tracker and review list. The Play icon, feature graphic, listing copy, public support email, and audience/category are saved in the listing draft. Build 5 is saved as the only App Bundle in an unpublished internal-testing draft. Google Play's IARC rating questionnaire is complete and its Data safety form is saved; the default listing still needs screenshots, and the account requires 12 opted-in testers for 14 continuous days before production access. Apple has saved App Privacy answers and policy links, and the privacy page's deletion section is live. The Apple privacy draft lists linked article requests and IP-derived coarse location for App Functionality only, not Analytics or tracking; the draft has not been published. Apple's App Review contact details and copyright/content-rights fields are saved. The iOS build has not been uploaded, and store screenshots are still required: an iPhone and 13-inch iPad for Apple, plus at least two Android phone screenshots for Google Play. App Store Connect is signed in on the owner's Edge browser; the signed-in user is the Account Holder with access to all apps. An API key for that account would carry broad access, so use a separate app-limited Apple user or get approval before creating one. The iOS build still needs an App Store Connect upload credential before EAS can send it to TestFlight.
-
-Cloudflare's Free dashboard was checked on December 1, 2026. The owner can see sampled HTTP request records containing source IP, country, article request path, timestamp, and response status; Cloudflare's current documentation says those sampled request analytics are available on all plans and retained for at least 31 days. The app itself has no advertising or analytics SDK, and saved reading data stays on the device. The disclosure is saved in Play Console and App Store Connect. Apple calls the saved purposes App Functionality only; see [the privacy and release notes](MOBILE_STORE_RELEASE.md#privacy-and-permissions) for why the word “Analytics” in Cloudflare's dashboard is not the same as Apple's Analytics purpose.
-
+The Apple upload credential and app-signing credentials are kept outside Git. Never copy them into the repository or send them through email or chat. The app does not need a private API key to read public articles.
 Do not assume a store review has passed just because a build uploads. Apple and Google each review their own listing and app binary.

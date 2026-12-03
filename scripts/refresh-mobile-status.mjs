@@ -1,0 +1,249 @@
+import { createPrivateKey, sign } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { readFile, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import path from "node:path";
+
+const APP_ID = "6841794856";
+const APPLE_KEY_ID = "366S8QRPY3";
+const APPLE_ISSUER_ID = "b6d5da9b-7118-4e78-987a-edf9ef868bf8";
+const root = process.cwd();
+const localAppData = process.env.LOCALAPPDATA ?? path.join(homedir(), "AppData", "Local");
+const appleKeyPath = path.join(localAppData, "LearnAboutJainism", "AppleKeys", "AuthKey_" + APPLE_KEY_ID + ".p8");
+const outputPath = path.join(root, "docs/mobile/LOCAL_STATUS.md");
+
+const readJson = async (relativePath) => JSON.parse(await readFile(path.join(root, relativePath), "utf8"));
+const runGit = (args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+const base64Url = (value) => Buffer.from(value).toString("base64url");
+
+function createAppleToken(privateKey) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = base64Url(JSON.stringify({ alg: "ES256", kid: APPLE_KEY_ID, typ: "JWT" }));
+  const claims = base64Url(JSON.stringify({ iss: APPLE_ISSUER_ID, iat: now, exp: now + 600, aud: "appstoreconnect-v1" }));
+  const signingInput = header + "." + claims;
+  const signature = sign("sha256", Buffer.from(signingInput), { key: privateKey, dsaEncoding: "ieee-p1363" }).toString("base64url");
+  return signingInput + "." + signature;
+}
+
+async function getLatestAppleUpload(version) {
+  let pem;
+  try {
+    pem = await readFile(appleKeyPath);
+  } catch {
+    throw new Error("The local Apple API key is unavailable. No credentials were read from the repository.");
+  }
+  let privateKey;
+  try {
+    privateKey = createPrivateKey(pem);
+  } catch {
+    throw new Error("The local Apple API key could not be opened. No credentials were changed.");
+  }
+  pem.fill(0);
+
+  const token = createAppleToken(privateKey);
+  const endpoint = "https://api.appstoreconnect.apple.com/v1/apps/" + APP_ID
+    + "/buildUploads?limit=200&fields%5BbuildUploads%5D=cfBundleShortVersionString%2CcfBundleVersion%2Cstate%2Cplatform";
+  const response = await fetch(endpoint, {
+    headers: { Accept: "application/json", Authorization: "Bearer " + token },
+  });
+  if (!response.ok) {
+    throw new Error("Apple App Store Connect returned HTTP " + response.status + " to the read-only build-status check.");
+  }
+  const body = await response.json();
+  const uploads = (body.data ?? [])
+    .filter(({ attributes }) => attributes?.cfBundleShortVersionString === version && attributes?.platform === "IOS")
+    .sort((a, b) => Number(b.attributes?.cfBundleVersion ?? 0) - Number(a.attributes?.cfBundleVersion ?? 0));
+  if (!uploads.length) return null;
+  const attributes = uploads[0].attributes ?? {};
+  const rawState = attributes.state;
+  const state = typeof rawState === "string" ? rawState : rawState?.state ?? "UNKNOWN";
+  const buildNumber = String(attributes.cfBundleVersion ?? "unknown");
+  let processingState = "not yet confirmed";
+  let betaGroups = [];
+  let externalGroupState = "not confirmed";
+  let betaReviewState = "not checked";
+  let sameVersionReviewBlockers = [];
+  let detailNote = "";
+  const buildEndpoint = "https://api.appstoreconnect.apple.com/v1/apps/" + APP_ID
+    + "/builds?limit=50&fields%5Bbuilds%5D=version%2CprocessingState%2CbetaGroups";
+  const buildResponse = await fetch(buildEndpoint, {
+    headers: { Accept: "application/json", Authorization: "Bearer " + token },
+  });
+  if (buildResponse.ok) {
+    const buildBody = await buildResponse.json();
+    const buildRecord = (buildBody.data ?? []).find((item) => String(item.attributes?.version) === buildNumber);
+    if (buildRecord) {
+      processingState = buildRecord.attributes?.processingState ?? "unknown";
+      const groupEndpoint = "https://api.appstoreconnect.apple.com/v1/betaGroups?filter%5Bbuilds%5D=" + encodeURIComponent(buildRecord.id) + "&limit=100&fields%5BbetaGroups%5D=name%2CisInternalGroup";
+      const groupResponse = await fetch(groupEndpoint, {
+        headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      });
+      if (groupResponse.ok) {
+        const groupBody = await groupResponse.json();
+        betaGroups = (groupBody.data ?? []).map((item) => item.attributes?.name).filter(Boolean);
+      } else {
+        const errorBody = await groupResponse.json().catch(() => ({}));
+        const safeDetails = (errorBody.errors ?? []).slice(0, 2).map((item) => [item.code, item.title, item.detail].filter(Boolean).join(": ").slice(0, 300)).join(" | ");
+        detailNote = "Beta-group check returned HTTP " + groupResponse.status + (safeDetails ? ": " + safeDetails : "");
+      }
+      const allGroupsEndpoint = "https://api.appstoreconnect.apple.com/v1/apps/" + APP_ID
+        + "/betaGroups?limit=200&fields%5BbetaGroups%5D=name%2CisInternalGroup";
+      const allGroupsResponse = await fetch(allGroupsEndpoint, {
+        headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      });
+      if (allGroupsResponse.ok) {
+        const allGroupsBody = await allGroupsResponse.json();
+        const externalGroup = (allGroupsBody.data ?? []).find((item) =>
+          item.attributes?.name === "Family and Friends" && item.attributes?.isInternalGroup === false,
+        );
+        externalGroupState = !externalGroup
+          ? "group not found"
+          : betaGroups.includes("Family and Friends") ? "assigned" : "not assigned";
+      } else {
+        const errorBody = await allGroupsResponse.json().catch(() => ({}));
+        const safeDetails = (errorBody.errors ?? []).slice(0, 2).map((item) => [item.code, item.title, item.detail].filter(Boolean).join(": ").slice(0, 300)).join(" | ");
+        externalGroupState = "not confirmed (HTTP " + allGroupsResponse.status + ")";
+        detailNote = [detailNote, "External-group check returned HTTP " + allGroupsResponse.status + (safeDetails ? ": " + safeDetails : "")].filter(Boolean).join("; ");
+      }
+      const reviewResponse = await fetch("https://api.appstoreconnect.apple.com/v1/builds/" + buildRecord.id + "/betaAppReviewSubmission", {
+        headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      });
+      if (reviewResponse.status === 404) {
+        betaReviewState = "not submitted";
+      } else if (reviewResponse.ok) {
+        const reviewBody = await reviewResponse.json();
+        betaReviewState = reviewBody.data?.attributes?.betaReviewState ?? "not submitted";
+      } else {
+        betaReviewState = "not confirmed (HTTP " + reviewResponse.status + ")";
+      }
+      for (const candidate of buildBody.data ?? []) {
+        const candidateMarketingResponse = await fetch("https://api.appstoreconnect.apple.com/v1/builds/" + candidate.id + "/preReleaseVersion?fields%5BpreReleaseVersions%5D=version%2Cplatform", {
+          headers: { Accept: "application/json", Authorization: "Bearer " + token },
+        });
+        if (!candidateMarketingResponse.ok) continue;
+        const candidateMarketing = await candidateMarketingResponse.json();
+        if (candidateMarketing.data?.attributes?.version !== version
+          || candidateMarketing.data?.attributes?.platform !== "IOS") continue;
+
+        const candidateBuildNumber = String(candidate.attributes?.version ?? "unknown");
+        const candidateReviewResponse = await fetch("https://api.appstoreconnect.apple.com/v1/builds/" + candidate.id + "/betaAppReviewSubmission", {
+          headers: { Accept: "application/json", Authorization: "Bearer " + token },
+        });
+        if (candidateReviewResponse.status === 404) continue;
+        if (!candidateReviewResponse.ok) {
+          sameVersionReviewBlockers.push(candidateBuildNumber + " (status not confirmed)");
+          continue;
+        }
+        const candidateReview = await candidateReviewResponse.json();
+        const candidateState = candidateReview.data?.attributes?.betaReviewState;
+        if (["WAITING_FOR_REVIEW", "IN_REVIEW"].includes(candidateState)) {
+          sameVersionReviewBlockers.push(candidateBuildNumber + " (" + candidateState + ")");
+        }
+      }
+    } else {
+      processingState = "build record not returned yet";
+    }
+  } else {
+    const errorBody = await buildResponse.json().catch(() => ({}));
+    const safeDetails = (errorBody.errors ?? []).slice(0, 2).map((item) => [item.code, item.title, item.detail].filter(Boolean).join(": ").slice(0, 300)).join(" | ");
+    detailNote = "Build metadata check returned HTTP " + buildResponse.status + (safeDetails ? ": " + safeDetails : "");
+  }
+  return { build: buildNumber, state, processingState, betaGroups, externalGroupState, betaReviewState, sameVersionReviewBlockers, detailNote };
+}
+
+const mobilePackage = await readJson("apps/mobile/package.json");
+const appConfig = await readJson("apps/mobile/app.json");
+const expo = appConfig.expo;
+const eas = await readJson("apps/mobile/eas.json");
+const trackedFiles = runGit(["ls-files"]).split(/\r?\n/).filter(Boolean);
+const secretLikeTracked = trackedFiles.filter((file) =>
+  /\.(p8|p12|pfx|mobileprovision|keystore|jks)$/i.test(file)
+  || /(^|\/)(service-account|google-services-private|credentials)(\.|\/)/i.test(file),
+);
+const changes = runGit(["status", "--short"]).split(/\r?\n/).filter(Boolean)
+  .filter((line) => !line.endsWith("docs/mobile/LOCAL_STATUS.md"));
+const tracker = await readFile(path.join(root, "docs/mobile/RELEASE_TRACKER.csv"), "utf8");
+const lastRecordDate = tracker.split(/\r?\n/).slice(1).find(Boolean)?.split(",")[0] ?? "unknown";
+const hasNotificationsPackage = Boolean(mobilePackage.dependencies?.["expo-notifications"]);
+const hasSqlite = Boolean(mobilePackage.dependencies?.["expo-sqlite"]);
+const androidPermissions = expo.android?.permissions ?? [];
+const iosPermissions = Object.keys(expo.ios?.infoPlist ?? {}).filter((key) => key.startsWith("NS") && key.endsWith("UsageDescription"));
+const notificationPlugin = (expo.plugins ?? []).find((plugin) =>
+  (Array.isArray(plugin) ? plugin[0] : plugin) === "expo-notifications",
+);
+const remoteNotificationsEnabled = Array.isArray(notificationPlugin)
+  ? notificationPlugin[1]?.enableRemoteNotifications !== false
+  : true;
+const localReminderSourceExists = await readFile(path.join(root, "apps/mobile/src/lib/reflection-reminders.ts"), "utf8")
+  .then(() => true, () => false);
+const now = new Date().toISOString();
+const branch = runGit(["branch", "--show-current"]);
+const appleRequested = process.argv.slice(2).length === 1 && process.argv[2] === "--apple";
+if (process.argv.slice(2).length && !appleRequested) {
+  throw new Error("Supported option: --apple (read-only App Store Connect build-upload check).");
+}
+const appleUpload = appleRequested ? await getLatestAppleUpload(expo.version) : null;
+const appleStatus = !appleRequested
+  ? "Not queried; run npm run mobile:status -- --apple to read the latest iOS build-upload state."
+  : appleUpload
+    ? "Apple reports iOS " + expo.version + " build " + appleUpload.build + " upload state " + appleUpload.state + " and TestFlight build state " + appleUpload.processingState + " at " + now + ". Assigned groups: " + (appleUpload.betaGroups.length ? appleUpload.betaGroups.join(", ") : "none shown") + ". External Family and Friends: " + appleUpload.externalGroupState + ". This build's beta review: " + appleUpload.betaReviewState + ". Same-version reviews still in progress: " + (appleUpload.sameVersionReviewBlockers.length ? appleUpload.sameVersionReviewBlockers.join(", ") : "none reported") + (appleUpload.detailNote ? ". " + appleUpload.detailNote : "")
+    : "No matching iOS build upload was returned by Apple at " + now + ".";
+
+const lines = [
+  "# Local mobile project status",
+  "",
+  "Generated locally: " + now,
+  "",
+  "This snapshot reads project files and Git only by default. With the optional --apple flag, it reads the latest iOS build-upload state from App Store Connect using the existing local Developer-role API key. It never prints the key or changes Apple data. It does not contact Google Play, Expo, Cloudflare, or GitHub.",
+  "",
+  "## App identity",
+  "",
+  "- App: " + expo.name,
+  "- Version: " + expo.version,
+  "- iOS bundle ID: " + (expo.ios?.bundleIdentifier ?? "not set"),
+  "- Android package: " + (expo.android?.package ?? "not set"),
+  "- Expo project ID: " + (expo.extra?.eas?.projectId ?? "not linked"),
+  "- EAS production profile: " + (eas.build?.production ? "present" : "missing"),
+  "",
+  "## Permissions and data features",
+  "",
+  "- Android permissions declared by the app: " + (androidPermissions.length ? androidPermissions.join(", ") : "none"),
+  "- expo-notifications config plugin: " + (notificationPlugin ? "present" : "not configured"),
+  "- Expo remote-notification entitlement: " + (notificationPlugin && !remoteNotificationsEnabled ? "disabled" : "not confirmed enabled/disabled from config"),
+  "- Local reminder implementation in source: " + (localReminderSourceExists ? "present; verify the exact build includes it" : "not found"),
+  "- Android notification library permissions: Expo may add runtime notification and reboot-rescheduling entries to the generated manifest; inspect the merged manifest for the actual binary. The JSON list above is not the whole native permission set.",
+  "- iOS usage-description prompts declared by the app: " + (iosPermissions.length ? iosPermissions.join(", ") : "none"),
+  "- Local SQLite package: " + (hasSqlite ? "installed" : "not installed"),
+  "- Notifications package: " + (hasNotificationsPackage ? "installed" : "not installed"),
+  "- Recheck the actual native build and store privacy forms after any dependency or permission change.",
+  "",
+  "## Live Apple read-only check",
+  "",
+  "- " + appleStatus,
+  "- This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.",
+  "",
+  "## Source-control snapshot",
+  "",
+  "- Branch: " + (branch || "detached"),
+  "- Changed or untracked paths: " + changes.length,
+  "- Last date present in the release tracker: " + lastRecordDate,
+  "- Credential-like files tracked in Git: " + secretLikeTracked.length,
+  ...(secretLikeTracked.length ? ["  - Review the listed paths before publishing; never print secret values."] : []),
+  "",
+  "## External checks still required",
+  "",
+  "- Apple: TestFlight group/review, screenshots, privacy answers, age rating, content rights, and regional declarations.",
+  "- Expo: build results and signing credential expiry.",
+  "- Google Play: testing track, tester-count period, listing, Data safety, and policy tasks.",
+  "- Website hosting: current Cloudflare Pages deployment and production routes.",
+  "- Feedback: TestFlight reports and the website issue inbox.",
+  "",
+  "Use the dated release tracker and follow the refresh guide. A row is historical evidence until that service is checked again.",
+  "",
+];
+await writeFile(outputPath, lines.join("\n"), "utf8");
+console.log("Updated docs/mobile/LOCAL_STATUS.md at " + now + ".");
+console.log("App version " + expo.version + "; iOS " + expo.ios?.bundleIdentifier + "; Android " + expo.android?.package + ".");
+console.log("App-config Android permissions: " + androidPermissions.length + "; iOS usage prompts: " + iosPermissions.length + "; notification plugin: " + Boolean(notificationPlugin) + "; remote notifications disabled: " + Boolean(notificationPlugin && !remoteNotificationsEnabled) + ".");
+console.log("Git branch " + (branch || "detached") + "; changed paths " + changes.length + "; credential-like tracked files " + secretLikeTracked.length + ".");
+console.log(appleStatus);
