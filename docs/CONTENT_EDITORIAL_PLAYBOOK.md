@@ -1,15 +1,14 @@
 # Content Editorial Playbook
 
-**Baseline:** 2026-11-14<br>
+**Baseline:** 2026-12-03<br>
 **Scope:** the ontology, topic files, practice pages, and any future translated editions.
 
 ## Current coverage
 
-- The catalogue has 52 subject areas and 1,676 topic records.
-- 1,489 topic records have a JSON draft; 187 are indexed but have no article file.
-- None of the 1,489 draft files has a complete editorial review record.
-- The existing topic files contain 5,143 records under `primary_sources`. None currently has a URL, edition, or pinpoint location, so none can be verified from the repository alone.
-- The baseline keyword scan flagged 949 topic entries and 23 of 26 supplemental JSON datasets for human triage. A keyword match is a review prompt, not a finding that content is wrong.
+- The catalogue has 50 subject areas and 1,401 topic records; each has a JSON article file.
+- None of the 1,401 article files has a complete editorial review record.
+- The topic files contain 4,873 legacy records under `primary_sources`. None has a URL, edition, and pinpoint location together, so none can be verified from the repository alone.
+- The December 3 content audit flagged 890 topics as potentially safety-sensitive, 23 of 26 supplemental datasets for human review, and 896 topic entries for voice editing. A flag is a triage prompt, not a finding that a claim is wrong or unsafe.
 - The previous learning-path data included age-based schedules, invented resource lists, and fasting-related activities. The public reading paths now use topic links and do not prescribe practice.
 
 Run the inventory with:
@@ -51,7 +50,7 @@ Keep each entry in `src/data/topics/<topic_id>.json`. Add a record only after a 
 
 Every source shown as reviewed must have a working HTTPS link, source type, and exact locator. Primary texts should identify the edition and translator where applicable. Do not mark a page reviewed because it has a bibliography, a generated source list, or a second model's approval.
 
-The app hides legacy quotation blocks and misconception lists until a complete review record exists. Practice pages without a recorded source review show a status page instead of publishing their unverified translations or ritual explanations. `ScriptureReader` also withholds text until its caller supplies the source, edition, locator, reviewer, and review date.
+The website and mobile app hide legacy source lists and misconception lists until a complete review record exists. Draft topic overviews remain available with a plain-language note that invites readers to explore different Jain texts and community traditions. Practice pages without a recorded source review show an introductory page rather than publishing unverified translations or ritual explanations. `ScriptureReader` withholds text until its caller supplies a secure source link, edition, locator, reviewer, and valid review date. The website uses the shared check in `src/lib/editorial-review.ts` so static pages, API results, and published-content refreshes apply the same review gate.
 
 ## A repeatable review pass
 

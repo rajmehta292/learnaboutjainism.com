@@ -22,7 +22,7 @@ App Store Connect showed two screenshot-feedback reports from the app owner on a
 
 ## December 2, 2026 — build 5
 
-A fresh App Store Connect feedback pull on December 3 found three additional screenshot reports for build 5 on an iPhone running iOS 27.2.1. These were not in the earlier hand-written log. Apple returned five screenshot reports total across builds 4 and 5, and no crash-feedback reports. The report text and attached screenshots were reviewed privately; no raw files, device identifiers, or tester contact fields are stored in Git.
+A fresh App Store Connect feedback pull on December 3 found three additional screenshot reports for build 5 on an iPhone running iOS 27.2.1. These were not in the earlier hand-written log. Apple returned five screenshot reports total across builds 4 and 5, and no crash-feedback reports. A further read-only pull at 12:31 UTC confirmed the same five screenshot reports and no crash reports. The report text and attached screenshots were reviewed privately; no raw files, device identifiers, or tester contact fields are stored in Git.
 
 ### 3. Remove the large frame around the home introduction
 

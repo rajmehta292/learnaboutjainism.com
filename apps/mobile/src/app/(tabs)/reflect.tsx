@@ -33,6 +33,12 @@ function toggle<T extends string | number>(list: T[], value: T) {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 }
 
+function openReflectionSource(url: string) {
+  void Linking.openURL(url).catch(() => {
+    Alert.alert("Could not open this reading", "Check your connection and try again.");
+  });
+}
+
 export default function ReflectScreen() {
   const [settings, setSettings] = useState<ReflectionReminderSettings>(emptyReminderSettings);
   const [draft, setDraft] = useState<ReflectionReminderSettings>(emptyReminderSettings);
@@ -117,6 +123,14 @@ export default function ReflectScreen() {
         <Text style={styles.reflectionTitle}>{reflection.title}</Text>
         <Text style={styles.prompt}>{reflection.prompt}</Text>
         <Text style={styles.context}>{reflection.context}</Text>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`Open source: ${reflection.sourceTitle}`}
+          onPress={() => openReflectionSource(reflection.sourceUrl)}
+          style={styles.sourceLink}
+        >
+          <Text style={styles.sourceLinkText}>Read a source · {reflection.sourceTitle}  ↗</Text>
+        </Pressable>
         <Link href={{ pathname: "/topic/[topicId]", params: { topicId: reflection.topicId } }} asChild>
           <Pressable accessibilityRole="link" style={styles.topicLink}>
             <Text style={styles.topicLinkText}>{reflection.topicLabel}  ›</Text>
@@ -269,6 +283,8 @@ const styles = StyleSheet.create({
   reflectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
   prompt: { color: colors.ink, fontSize: 17, lineHeight: 26, marginTop: 12 },
   context: { color: colors.quiet, fontSize: 13, lineHeight: 20, marginTop: 12 },
+  sourceLink: { alignSelf: "flex-start", paddingVertical: 10, marginTop: 3 },
+  sourceLinkText: { color: colors.leaf, fontSize: 12, fontWeight: "700", lineHeight: 18 },
   topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
   topicLinkText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
   notice: { backgroundColor: colors.stone, borderRadius: 14, padding: 16, marginTop: 14 },

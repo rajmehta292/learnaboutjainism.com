@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/routing";
 import ReadingTools from "@/components/ReadingTools";
+import { hasCompleteEditorialReview } from "@/lib/editorial-review";
 
 type Source = Record<string, string | undefined> & { title?: string };
 type TopicLink = { title: string; id: string };
@@ -59,6 +60,7 @@ export default function TopicExperience({
   topicLinks,
   initialNeedsReview,
   needsReviewLabel,
+  draftNotice,
 }: {
   topicId: string;
   title: string;
@@ -67,6 +69,7 @@ export default function TopicExperience({
   topicLinks: TopicLink[];
   initialNeedsReview: boolean;
   needsReviewLabel: string;
+  draftNotice: string;
 }) {
   const [content, setContent] = useState(initialContent);
   const [needsReview, setNeedsReview] = useState(initialNeedsReview);
@@ -79,10 +82,9 @@ export default function TopicExperience({
       .then((result) => {
         if (!active || !result?.publishedContent || typeof result.publishedContent !== "object") return;
         setContent(result.publishedContent as TopicContent);
-        setNeedsReview(false);
+        setNeedsReview(!hasCompleteEditorialReview(result.publishedContent.editorial_review));
         document.title = `${String(result.publishedContent.title || originalTitle)} · Jainism`;
-        const review = result.publishedContent.editorial_review;
-        if (review?.status === "reviewed" && review.reviewed_by && review.reviewer_qualification && review.reviewed_on && Array.isArray(review.sources) && review.sources.length > 0) {
+        if (hasCompleteEditorialReview(result.publishedContent.editorial_review)) {
           document.querySelector('meta[name="robots"]')?.setAttribute("content", "index, follow");
         }
       })
@@ -91,8 +93,8 @@ export default function TopicExperience({
   }, [originalTitle, topicId]);
 
   const paragraphs = (content.overview ?? "").split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
-  const reviewedSources = content.editorial_review?.sources;
-  const sources = reviewedSources?.length ? reviewedSources : (content.primary_sources ?? []);
+  const reviewed = hasCompleteEditorialReview(content.editorial_review);
+  const sources = reviewed ? content.editorial_review?.sources ?? [] : [];
 
   return (
     <main id="main-content">
@@ -115,6 +117,8 @@ export default function TopicExperience({
           <div className="prose-reading">{paragraphs.map((paragraph, index) => <p key={index}>{renderInline(paragraph, topicId, topicLinks)}</p>)}</div>
         ) : <p className="empty-state">More on this topic will be added here.</p>}
 
+        {needsReview && <p className="topic-intro-notice">{draftNotice}</p>}
+
         {sources.length > 0 && (
           <section className="verified-references" aria-labelledby="topic-sources-title">
             <h2 id="topic-sources-title">Sources and further reading</h2>
@@ -129,7 +133,7 @@ export default function TopicExperience({
           </section>
         )}
 
-        {content.misconceptions?.length ? (
+        {reviewed && content.misconceptions?.length ? (
           <section className="reviewed-misconceptions" aria-labelledby="topic-misunderstandings-title">
             <h2 id="topic-misunderstandings-title">Common questions</h2>
             <ul>{content.misconceptions.map((item, index) => <li key={index}><strong>{item.myth}</strong><p>{item.reality}</p></li>)}</ul>

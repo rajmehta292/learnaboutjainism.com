@@ -1485,6 +1485,17 @@ html:lang(hi-IN) .reader-tools {
   font-weight: 600;
 }
 
+.topic-intro-notice {
+  max-width: 68ch;
+  margin: 1.5rem 0 0;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--color-antique-gold);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
 .prose-reading em {
   font-style: italic;
 }

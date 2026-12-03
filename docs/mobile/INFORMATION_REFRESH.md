@@ -14,9 +14,10 @@ Run `npm run mobile:status` from the repository root for a local snapshot. It ch
 5. **Expo:** run `npm run mobile:status -- --eas` and confirm project link, latest build per platform, source commit, and build logs. Credential expiry is not included in the snapshot and must be checked in Expo when rotating signing. Never put credential values in notes or Git.
 6. **Cloudflare/site:** verify the current Pages deployment and feedback route; distinguish ephemeral Pages Function log streams from retained sampled HTTP request analytics and review any configured Logpush destination. Do not interpret zero Logpush jobs as zero provider analytics.
 7. **Feedback:** review TestFlight feedback and the website feedback issue/review queue; summarize without names or emails.
-8. **Update docs:** change the dated status in [the Apple audit](APPLE_RELEASE_AUDIT.md), [feedback log](FEEDBACK_LOG.md), [product backlog](PRODUCT_BACKLOG.csv), and [release tracker](RELEASE_TRACKER.csv). Mark unknown as “not verified,” never as complete.
-9. **Verify:** run lint/typecheck/build or site audit appropriate to the code change; record exact command, date, result, and untested device classes.
-10. **Database:** before a Pages release that changes reader records, check the production D1 migration history, apply only the numbered migration needed, and confirm account deletion covers every new user table. Record migration and deployment separately.
+8. **Content:** run `npm run content:audit` and `npm run content:voice-audit`. Treat flags as a human editing queue, not proof of an error. Update [the content editorial playbook](../CONTENT_EDITORIAL_PLAYBOOK.md) with dated counts and carry release-blocking content work into the product backlog.
+9. **Update docs:** change the dated status in [the Apple audit](APPLE_RELEASE_AUDIT.md), [feedback log](FEEDBACK_LOG.md), [product backlog](PRODUCT_BACKLOG.csv), [quality review](QUALITY_REVIEW.md), and [release tracker](RELEASE_TRACKER.csv). Mark unknown as “not verified,” never as complete.
+10. **Verify:** run lint/typecheck/build or site audit appropriate to the code change; record exact command, date, result, and untested device classes.
+11. **Database:** before a Pages release that changes reader records, check the production D1 migration history, apply only the numbered migration needed, and confirm account deletion covers every new user table. Record migration and deployment separately.
 
 ## Access and secrets
 

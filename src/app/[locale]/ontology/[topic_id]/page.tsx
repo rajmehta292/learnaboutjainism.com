@@ -7,6 +7,7 @@ import TranslationInProgressContent from "@/components/TranslationInProgressCont
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
 import type { SiteLocale } from "@/i18n/routing";
+import { hasCompleteEditorialReview } from "@/lib/editorial-review";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
 type TopicRecord = {
@@ -73,42 +74,6 @@ function getTopicData(topicId: string): TopicData | null {
   }
 }
 
-function isHttpsUrl(value?: string) {
-  try {
-    return new URL(value ?? "").protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-function isCompleteReview(review?: EditorialReview): review is EditorialReview & {
-  reviewed_by: string;
-  reviewer_qualification: string;
-  reviewed_on: string;
-  sources: ReviewedSource[];
-} {
-  return Boolean(
-    review?.status === "reviewed" &&
-      review.reviewed_by?.trim() &&
-      review.reviewer_qualification?.trim() &&
-      /^\d{4}-\d{2}-\d{2}$/.test(review.reviewed_on ?? "") &&
-      Array.isArray(review.sources) &&
-      review.sources.length > 0 &&
-      review.sources.every((source) =>
-        Boolean(
-          source.title?.trim() &&
-            isHttpsUrl(source.url) &&
-            source.source_type?.trim() &&
-            source.locator?.trim(),
-        ),
-      ),
-  );
-}
-
-function getReviewStatus(data: TopicData) {
-  return isCompleteReview(data.editorial_review) ? data.editorial_review : null;
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -126,7 +91,7 @@ export async function generateMetadata({
 
   const data = getTopicData(topic_id);
   const description = data?.overview?.replace(/[*_`]/g, "").replace(/\s+/g, " ").slice(0, 155);
-  const reviewed = isCompleteReview(data?.editorial_review);
+  const reviewed = hasCompleteEditorialReview(data?.editorial_review);
   const pageDescription = description || `A guide to ${topic.title} in Jain traditions.`;
 
   return {
@@ -176,18 +141,20 @@ export default async function TopicPage({
         topicLinks={topicLinks}
         initialNeedsReview
         needsReviewLabel={getMessages(locale as SiteLocale).Navigation.needsReview}
+        draftNotice={getMessages(locale as SiteLocale).Navigation.topicIntroNotice}
       />
     );
   }
 
-  const review = getReviewStatus(data);
+  const reviewed = hasCompleteEditorialReview(data.editorial_review);
   return <TopicExperience
     topicId={topic_id}
     title={topic.title}
     domain={topic.domain}
     initialContent={data}
     topicLinks={topicLinks}
-    initialNeedsReview={!review}
+    initialNeedsReview={!reviewed}
     needsReviewLabel={getMessages(locale as SiteLocale).Navigation.needsReview}
+    draftNotice={getMessages(locale as SiteLocale).Navigation.topicIntroNotice}
   />;
 }
