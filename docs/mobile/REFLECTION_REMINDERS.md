@@ -25,6 +25,8 @@ The initial prompt library is small and illustrative. Each prompt now has a link
 
 Apple and Android each control final delivery. Focus modes, battery controls, operating-system policy, and device settings can delay or suppress a reminder. The app must never promise exact delivery.
 
+Android does not receive exact-alarm access from this feature. Expo's SDK 58 documentation says scheduled notifications may arrive at an approximate time without that permission; the app intentionally avoids requesting a stronger alarm capability for a gentle reflection reminder. The displayed clock is the chosen local schedule time, not a delivery guarantee. See [Expo Notifications for SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/notifications/#getexactalarmpermissionsasync).
+
 ## What is stored and transmitted
 
 The implementation uses operating-system **local notifications**, with settings saved using Expo SQLite's key-value store. The schedule, selected themes, optional practice label, notification IDs, and separate Study-home display choice remain on the device. The notification text is deliberately generic: “A quiet moment for a practice you chose is here when you are ready.” The theme, practice label, full prompt, and journal text are not copied to the lock screen or notification payload. If a person enables the Study-home card, the selected-theme prompt is shown only inside the app; the app does not record whether it was read or completed.
@@ -42,7 +44,8 @@ On Android the Expo notification package contributes notification and reboot-res
 - A schedule change first creates the replacement schedule, stores its IDs, and then cancels the previous IDs. This avoids a gap if the replacement cannot be created.
 - Turning the feature off records old IDs and attempts to cancel all scheduled notifications. If cancellation fails temporarily, a later screen load retries.
 - Each new scheduled reminder has a non-personal app-ownership marker. When Reflect loads, the app compares scheduled requests with its saved IDs and removes any orphaned app-owned reminders. It also retries IDs whose cancellation previously failed. Build 8's older reminders are recognized by their fixed title and `screen: reflect` route data.
-- If a replacement schedule partially succeeds and later scheduling or settings storage fails, the app tries to cancel the new requests and records any failed cancellations for retry. If storage itself remains unavailable, startup reconciliation can still identify the new app-owned requests.
+- If a replacement schedule partially succeeds and its settings write fails, the app tries to cancel the new requests and record any failed cancellations. When the previous settings record can be read on the next start, reconciliation can still identify untracked app-owned requests. If the settings store itself cannot be read, reconciliation waits until a reload succeeds.
+- If saved reminder settings cannot be read or have an unsupported/incomplete format, startup stops before schedule reconciliation or cancellation. The Reflect screen keeps reminder controls disabled and offers a reload; a person can retry after a temporary storage problem. No automatic reset or destructive repair is offered.
 - Android channel settings are controlled by Android after creation. Changing importance or sound may require the person to adjust the channel in system settings.
 - A notification tap routes to Reflect. The app does not include a prompt, journal text, or selected theme in the tap payload.
 
@@ -84,12 +87,13 @@ Test the current candidate on the owner's physical iPhone before external review
 | Practice-only choice in current source | With no reflection themes selected, choose the optional practice reminder and days; the reminder remains enabled after closing and reopening Reflect. The label never appears in the notification. |
 | Study-home prompt choice in current source | Enable the separate display choice, save changed themes as reflection choices (notifications can remain off), reopen Study, and confirm the matching prompt appears; disable it and confirm the card is removed. Reading it must not request permission or create completion/streak data. |
 | Recovery reconciliation in current source | Create or replace reminders, then reopen Reflect; only the IDs saved for the active choice remain scheduled. Unknown app-owned reminder IDs are removed, while a reminder owned by another feature is left alone. |
+| Unreadable saved settings in current source | On a test device, make the reminder record unreadable, open Reflect, and confirm it offers reload and About help, disables edits, and leaves the existing scheduled IDs untouched until the saved choice can be read. |
 
 ## Code map
 
 - `apps/mobile/src/data/reflections.ts`: theme labels, prompts, topic links, and day selection.
 - `apps/mobile/src/lib/reflection-reminders.ts`: local storage, permission timing, scheduling, replacement, and cancellation.
-- `apps/mobile/src/lib/reflection-reminder-model.mjs`: validated settings, daily/weekly schedule planning, and app-owned orphan detection; unit checks live in `apps/mobile/tests/reflection-reminder-model.test.mjs`.
+- `apps/mobile/src/lib/reflection-reminder-model.mjs`: persisted-format validation, validated settings, daily/weekly schedule planning, and app-owned orphan detection; unit checks live in `apps/mobile/tests/reflection-reminder-model.test.mjs`.
 - `apps/mobile/src/lib/study-home-preferences.ts` and `study-home-preference-model.mjs`: the separate device-local opt-in for showing today's prompt on Study.
 - `apps/mobile/tests/study-home-preference-model.test.mjs`: default-off and malformed-setting regression checks.
 - `apps/mobile/src/app/(tabs)/index.tsx`: optional daily prompt card on Study.

@@ -42,6 +42,8 @@ The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hos
 
 If saved topics or reading progress cannot be read safely, the app does not treat the data as an empty list or write over it. It pauses changes, offers a reload action and a link to About for help, and resumes editing only after a successful read. If a save result is uncertain, reload first so the screen reflects what the device actually stored.
 
+The current source applies the same fail-closed rule to saved reminder choices: an unreadable or incomplete record does not become an empty schedule, does not trigger cleanup of scheduled reminders, and cannot be edited until it reloads successfully. Reflect offers both reload and About help. This recovery update is newer than iOS build 9 and Android build 6; verify storage-failure recovery, reminder delivery, Reduce Motion, and screen-reader behavior in a new native candidate before release.
+
 ## Where things live
 
 - `src/app` — app screens and navigation

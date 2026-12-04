@@ -11,6 +11,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 - The current mobile source now follows the phone's light/dark appearance across app screens and system bars. This is not in iOS build 9 or Android build 6; a new native build and device review are required. The app-start splash remains a static warm-light image. See [App colors and appearance](THEMING.md).
 - The current mobile source now keeps unreadable or uncertain on-device reading state read-only until a reload succeeds, so an empty fallback cannot overwrite saved topics or progress. This safety fix is source-only and has not been checked in a new signed build.
 - Topic screens now show whether they are loading, refreshing a saved copy, using the last available copy after a failed refresh, or unable to update the offline copy. Reviewed-source details have explicit labels and linked sources have larger touch targets. These are source-only changes; builds 9 and 6 do not contain them.
+- The current mobile source protects saved reminders when local settings cannot be read, provides reload recovery, prevents overlapping saves, and respects Reduce Motion while the system setting is checked. These changes also postdate iOS build 9 and Android build 6. See the [15-cycle UI refinement plan](UI_REFINEMENT_PROGRAM.md) and [reminder recovery and device checks](REFLECTION_REMINDERS.md).
 - The App Store version is still a draft. Required store screenshots and some final declarations are outstanding.
 - Android production build 6 (versionCode 6) finished in EAS from an earlier mobile source commit. It has not been uploaded to Google Play. The downloaded AAB structure is verified, but build 6 does not contain the current reflection-card or file-export changes; a new build is needed to test those changes on a real Android phone.
 - The mobile source now consumes a generated local catalog of 50 domains, 1,401 topics, and six reading paths. Website data remains canonical; CI and EAS check the generated copy for drift. The catalog's visible content is unchanged, but the signed builds predate this build-time boundary. See [Mobile catalog generation](CATALOG_GENERATION.md).
@@ -33,6 +34,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 11. [App colors and appearance](THEMING.md): how the current source follows light/dark settings, contrast checks, and what still needs device review.
 12. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
 13. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
+14. [Mobile UI refinement program](UI_REFINEMENT_PROGRAM.md): the completed fifteen source cycles, updated device-evidence roadmap, and release boundary.
 
 ## Generated status snapshot
 

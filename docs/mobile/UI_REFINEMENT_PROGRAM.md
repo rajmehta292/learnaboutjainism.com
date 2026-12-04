@@ -64,26 +64,23 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 | 19 | Create repeatable UI evidence and plain-language release notes for each fix | E | 4 | 2 | 2 | 4.0 |
 | 20 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 |
 
-## Current ranked open backlog after UI14
+## Current ranked open backlog after UI15
 
-Completed work is excluded below. Scores were reassessed after UI13's local-state recovery and UI14's topic-content states. This is the active selection order; the sequenced cycles combine closely related tasks where a shared change improves the same user journey.
+Completed work is excluded below. Scores were reassessed after notification recovery and accessibility source checks. The next highest-value work now depends on installing a new native candidate and collecting real-device evidence; source-only work cannot prove the remaining behaviors.
 
 | Rank | Remaining work | Pillar | Leverage | Architecture | Risk | Score | Planned cycle |
 | ---: | --- | :---: | ---: | ---: | ---: | ---: | :---: |
-| 1 | Audit notification status/empty/error copy for gentle, actionable recovery | C | 4 | 3 | 2 | 6.0 | UI15 |
-| 2 | Test Reduce Motion and focus/announcement behavior after Library expansion | C | 4 | 3 | 2 | 6.0 | UI15 |
-| 3 | Make large-text layout behavior intentional across navigation and forms | E | 4 | 4 | 3 | 5.3 | Future cycle |
-| 4 | Verify accessible tap targets, expanded state, labels, and icon/text contrast | C | 5 | 3 | 3 | 5.0 | UI15 |
-| 5 | Measure largest category expansion/search cost before considering virtualization | D | 3 | 3 | 2 | 4.5 | Future cycle; needs device evidence |
-| 6 | Establish design tokens for spacing, row shape, separators, and typography | B | 4 | 3 | 3 | 4.0 | Future cycle |
-| 7 | Create repeatable UI evidence and plain-language release notes for each fix | E | 4 | 2 | 2 | 4.0 | UI15 |
-| 8 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 | Future cycle |
+| 1 | Test current candidate with VoiceOver, TalkBack, Reduce Motion, large text, contrast, and tablet layouts | C | 5 | 4 | 3 | 6.7 | UI16; needs signed build and devices |
+| 2 | Make large-text layout behavior intentional across navigation and forms | E | 4 | 4 | 3 | 5.3 | UI17; use UI16 findings |
+| 3 | Measure largest category expansion/search cost before considering virtualization | D | 3 | 3 | 2 | 4.5 | UI18; needs phone performance evidence |
+| 4 | Establish design tokens for spacing, row shape, separators, and typography | B | 4 | 3 | 3 | 4.0 | UI19; consolidate only repeated patterns |
+| 5 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 | UI20; check iPhone SE-class width and iPad first |
 
 ## 15-cycle workspace-specific sequence
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01–UI14 are complete; UI15 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again. UI11 resolved the Journal editor/keyboard issue. UI12 enables automatic appearance across source screens; real-device confirmation is still open. UI13 protects unreadable/uncertain local reading state. UI14 makes cached/refresh/error states explicit, keeps valid network content readable when cache storage fails, labels reviewed-source details, and raises source-link targets to 44 points. Broader Dynamic Type, performance, and native-device evidence remain open.
+**Progress:** UI01–UI15 are complete. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again. UI11 improved the Journal editor and keyboard flow. UI12 enables automatic appearance across source screens; real-device confirmation remains open. UI13 protects unreadable/uncertain local reading state. UI14 makes cached/refresh/error states explicit and keeps valid network content readable when cache storage fails. UI15 prevents unreadable reminder settings from being treated as a new empty schedule, protects existing scheduled notifications until a reload succeeds, prevents concurrent save taps, and fails closed while Reduce Motion is being read. Wider Dynamic Type, device performance, notification delivery, and native-device accessibility evidence remain open.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
@@ -101,7 +98,7 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 | UI12 | E | Apply palette tokens throughout screens/navigation and enable system appearance in one release-safe change; this directly completes UI10. **Complete.** |
 | UI13 | C | Preserve malformed or uncertain local reading state, lock writes until a successful reload, and make recovery clear. **Complete.** |
 | UI14 | E | Improve Topic loading/offline/source scanability; keep text wrapping and offline-cache outcomes honest. **Complete.** |
-| UI15 | C | Audit notification recovery, Reduce Motion, focus/tap behavior, and accessibility evidence. **Next.** |
+| UI15 | C | Preserve reminder schedules when settings cannot be read; prevent concurrent saves; audit Reduce Motion, focus, accessibility state, and 44-point reminder targets. **Complete.** |
 
 ## Hard constraints
 
@@ -110,3 +107,4 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 - Do not change religious guidance or imply a universal Jain practice. Optional language and reader choice remain explicit.
 - Do not claim device verification based on TypeScript, web export, screenshots from an older build, or source inspection.
 - Do not submit an EAS build or store version as part of this UI program. Report exactly which source is newer than build 9 and what owner/device proof remains.
+- UI01–UI15 complete the current 15-cycle source refinement program; the remaining UI16–UI20 roadmap is evidence-led and requires a fresh signed build plus access to representative devices.
