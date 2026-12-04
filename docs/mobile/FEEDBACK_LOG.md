@@ -60,7 +60,7 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 **Screenshot evidence:** In the expanded Jainism basics list, the topic chevrons sit below the topic titles, consuming extra vertical space and making the rows hard to scan. The reading-path screenshot shows a single border enclosing the sequence, with step numbers positioned separately from topic rows.
 
-**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. A compact navigational preview from visible topic titles/counts is next. These are source changes only; no updated signed build has been tested on a device.
+**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject now shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These are source changes only; no updated signed build has been tested on a device.
 
 **Still verify:** The screenshots come from an iPhone, but corrected source must be checked at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. New source is not in build 9; a later signed build will be needed to test these changes on hardware.
 

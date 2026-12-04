@@ -3,6 +3,7 @@ import { AccessibilityInfo, BackHandler, LayoutAnimation, Platform, Pressable, S
 import { SymbolView } from "expo-symbols";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
+import { subjectPreviewAccessibilityLabel, subjectPreviewLabel } from "../../components/subject-preview.mjs";
 import TopicRow from "../../components/TopicRow";
 import { studyDomains, topicList } from "../../data/catalog";
 import { colors, spacing } from "../../lib/theme";
@@ -102,7 +103,7 @@ export default function LibraryScreen() {
               <View key={domain.id} style={styles.subjectGroup}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={domain.title}
+                  accessibilityLabel={subjectPreviewAccessibilityLabel(domain.title, domain.topics.length, domain.topics[0]?.title)}
                   accessibilityHint={expanded ? "Hides the topics in this subject area." : "Shows the topics in this subject area."}
                   accessibilityState={{ expanded }}
                   onPress={() => toggleDomain(domain.id)}
@@ -111,6 +112,7 @@ export default function LibraryScreen() {
                   <View style={styles.subjectCopy}>
                     <Text style={styles.subjectTitle}>{domain.title}</Text>
                     <Text style={styles.subjectMeta}>{domain.topics.length} topics</Text>
+                    <Text style={styles.subjectPreview}>{subjectPreviewLabel(domain.topics[0]?.title)}</Text>
                   </View>
                   <SymbolView
                     name={{ ios: expanded ? "chevron.down" : "chevron.right", android: expanded ? "expand_more" : "chevron_right", web: expanded ? "expand_more" : "chevron_right" }}
@@ -165,6 +167,7 @@ const styles = StyleSheet.create({
   subjectCopy: { flex: 1, paddingRight: 16 },
   subjectTitle: { color: colors.ink, fontSize: 16, fontWeight: "600" },
   subjectMeta: { color: colors.quiet, fontSize: 12, marginTop: 5 },
+  subjectPreview: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 3 },
   domainTopics: { paddingLeft: 12, paddingBottom: 8 },
   topicRows: { overflow: "hidden" },
   closeSubject: { minHeight: 44, alignItems: "center", flexDirection: "row", justifyContent: "flex-end", gap: 7, paddingHorizontal: 8 },
