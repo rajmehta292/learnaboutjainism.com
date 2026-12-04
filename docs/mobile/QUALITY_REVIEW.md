@@ -259,3 +259,20 @@ This cycle changes the working source only. iOS build 9 and Android build 6 do n
 | 8. Concurrent actions | Could an in-flight save/export/page read overlap a destructive list action? | Save, export, paging, open, and delete controls are guarded during conflicting work; edits are locked while a save is in flight. | Rapidly tap controls during slow device I/O. |
 | 9. Permission surface | Does a private-cache export need broad Android shared-storage access? | Expo config blocks `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE`; an automated source test and SDK config introspection verify the block directives. | Inspect the merged Android manifest in the resulting AAB/APK. |
 | 10. Reader understanding | Does the privacy explanation cover local storage and the whole export path? | Journal screen, About, README, privacy guide, English/Hindi/Gujarati website copy, backlog, release tracker, and this quality record explain local storage, temporary copies, destinations, backups, and the old-binary boundary. | Check wording with nontechnical testers, have fluent readers review Hindi/Gujarati, and publish the privacy wording alongside the binary that contains file export. |
+
+## Ten refinement passes: mobile catalog contract (Cycle 15)
+
+This cycle changes how source data reaches the mobile bundle. It preserves existing topic/path content and adds no network or account behavior.
+
+| Pass | Refinement question | Result in current source | Proof still needed |
+| --- | --- | --- | --- |
+| 1. Source of truth | Could the website and mobile app maintain separate hand-edited topic lists? | Website ontology and reading paths remain canonical; the mobile file is generated. | Continue committing source and generated projection together. |
+| 2. Identifier shape | Can malformed topic or path identifiers enter a new app catalog? | Generator uses the shared topic/path shape validators and rejects invalid IDs. | Run the generator check after every canonical-data edit. |
+| 3. Exact membership | Can a path point to a topic absent from the catalog? | Generation validates every path reference against the exact topic set and rejects duplicate IDs/references. | Keep canonical-source checks in CI and EAS. |
+| 4. Data minimization | Could editor-only ontology/path fields ride into the app? | The projection explicitly selects only display names, descriptions, questions, IDs, and links; tests confirm editorial-only fields are omitted. | Review the projection if a new screen needs another field. |
+| 5. Deterministic output | Will identical source create noisy generated diffs? | Generator uses stable source order, stable formatting, and no generated timestamp; check mode compares exact bytes. | Re-run generation on a clean tree to confirm no diff. |
+| 6. CI drift guard | Can a stale catalog pass code review? | Quality workflow runs `mobile:catalog:check`; a test also compares the committed artifact to the canonical data. | Confirm the check remains required in repository branch protection. |
+| 7. Cloud build guard | Can a direct EAS build bypass the catalog freshness check? | The mobile package's `eas-build-pre-install` hook runs the same read-only check; it was executed locally. | Confirm the next real EAS build logs this hook. |
+| 8. Runtime boundary | Does Metro still import the website's root catalog or ID utility? | `catalog.ts` imports only the generated file; a regression test rejects the old relative root imports. | Recheck after new catalog consumers are added. |
+| 9. Compatibility | Did visible IDs, order, titles, or reading paths change? | Generated content retains the canonical order and full 50-domain/1,401-topic/six-path set; mobile export bundles successfully. | Compare search and path flows on iPhone, iPad, and Android devices. |
+| 10. Honest performance claim | Did this demonstrably reduce app latency or install size? | The architecture boundary and Metro module count improve; binary/runtime speed is not claimed because measured bundle sizes remain rounded to the same values. | Measure installed app size/startup only if a future performance decision needs it. |

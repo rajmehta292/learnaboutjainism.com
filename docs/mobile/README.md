@@ -10,6 +10,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 - All five TestFlight screenshot reports found so far are recorded in [the feedback log](FEEDBACK_LOG.md). Build 9 contains the feedback refinements, optional local reminders, private on-device journal, reflection-to-journal handoff, and subject-close control. The current mobile source also supports an optional Study-screen daily reflection card and bounded file-based journal export. Real-device and accessibility checks are still needed.
 - The App Store version is still a draft. Required store screenshots and some final declarations are outstanding.
 - Android production build 6 (versionCode 6) finished in EAS from an earlier mobile source commit. It has not been uploaded to Google Play. The downloaded AAB structure is verified, but build 6 does not contain the current reflection-card or file-export changes; a new build is needed to test those changes on a real Android phone.
+- The mobile source now consumes a generated local catalog of 50 domains, 1,401 topics, and six reading paths. Website data remains canonical; CI and EAS check the generated copy for drift. The catalog's visible content is unchanged, but the signed builds predate this build-time boundary. See [Mobile catalog generation](CATALOG_GENERATION.md).
 - The live website has a translated “Mobile app coming soon” section in English, Hindi, and Gujarati. The current branch has newer body and journal wording than production; compare the live pages after integrating this source. It describes plans without promising that journaling or account sync are available.
 - Build 9 includes optional local reflection reminders and an on-device journal. Reminder choices, the Study-screen display choice, and journal entries stay on the device and do not sync to the website; reminders do not reveal themes or writing. The Study-screen card and streamed file-export changes are current source only and are not in build 9. Permissions, storage, privacy, and device checks are documented in [Daily reflection and reminder feature](REFLECTION_REMINDERS.md) and [Journal storage and privacy](JOURNAL_PRIVACY.md).
 - Assessment: this iOS app is **not ready for public App Store submission yet**. Build 9 still needs device checks; external testing, required screenshots, editorial review, and final store declarations remain. See the live-state snapshot and audit below.
@@ -25,8 +26,9 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 7. [Ten-pass quality review](QUALITY_REVIEW.md): refinement findings and the evidence still needed.
 8. [Daily reflection and reminder feature](REFLECTION_REMINDERS.md): exact behavior, permissions, local data, and test plan.
 9. [Journal storage and privacy](JOURNAL_PRIVACY.md): what stays on the phone, backup and share-sheet limits, and the device review list.
-10. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
-11. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
+10. [Mobile catalog generation](CATALOG_GENERATION.md): how website topics become a checked mobile catalog and what to do after changing them.
+11. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
+12. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
 
 ## Generated status snapshot
 
@@ -35,6 +37,7 @@ Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md
 
 - `apps/mobile/src/app` contains phone screens.
 - `apps/mobile/src/lib` contains storage, networking, and shared app logic.
+- `apps/mobile/scripts/generate-catalog.mjs` turns the canonical website topic and path files into the app's checked catalog copy.
 - `apps/mobile/app.json` contains app identity and platform capabilities.
 - `src/app/[locale]` contains localized website screens.
 - `messages` contains English, Hindi, and Gujarati website copy.

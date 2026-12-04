@@ -42,7 +42,9 @@ The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hos
 
 - `src/app` — app screens and navigation
 - `src/components` — reusable screen pieces
-- `src/data/catalog.ts` — website topic index and reading paths
+- `src/data/catalog.ts` — in-app topic and reading-path index over the generated catalog
+- `src/data/generated/catalog.json` — generated app-only catalog projection; refresh with `npm run mobile:catalog:generate` after canonical website topic/path data changes
+- `scripts/generate-catalog.mjs` — checks IDs and references, builds that projection, and rejects stale data during CI/EAS builds
 - `src/lib/content.ts` — article download and offline cache
 - `src/lib/reading-state.tsx` — saved and completed reading stored on the device
 - `src/lib/journal-store.ts` and `src/app/journal.tsx` — local journal database and screen
@@ -69,6 +71,7 @@ npm run mobile:start          # preview the app
 npm run mobile:lint           # check mobile code style
 npm run mobile:typecheck      # check TypeScript types
   npm run mobile:test:unit      # check local reading, reminder, and journal rules
+npm run mobile:catalog:check  # ensure topic/path data matches the website source
 npm run mobile:assets         # regenerate the app icon and splash images
 npm run mobile:build:ios      # request a signed iOS cloud build
 npm run mobile:build:android  # request a signed Android cloud build
