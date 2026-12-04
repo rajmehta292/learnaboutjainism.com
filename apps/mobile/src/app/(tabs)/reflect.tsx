@@ -14,6 +14,7 @@ import {
 } from "../../lib/reflection-reminders";
 import { loadStudyHomePreferences, saveStudyHomePreferences } from "../../lib/study-home-preferences";
 import { nextReflectionChoiceId } from "../../lib/reflection-choice-model.mjs";
+import { adjustClockTime, formatClockTime, toggleSelection } from "../../lib/reflection-form-model.mjs";
 import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 const weekdays = [
@@ -25,16 +26,6 @@ const weekdays = [
   { id: 6, short: "Fri", full: "Friday" },
   { id: 7, short: "Sat", full: "Saturday" },
 ];
-
-function formatTime(hour: number, minute: number) {
-  const period = hour < 12 ? "AM" : "PM";
-  const shownHour = hour % 12 || 12;
-  return `${shownHour}:${String(minute).padStart(2, "0")} ${period}`;
-}
-
-function toggle<T extends string | number>(list: T[], value: T) {
-  return list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-}
 
 function openReflectionSource(url: string) {
   void Linking.openURL(url).catch(() => {
@@ -103,8 +94,8 @@ export default function ReflectScreen() {
   }
 
   function changeTime(deltaMinutes: number) {
-    const total = (draft.hour * 60 + draft.minute + deltaMinutes + 1440) % 1440;
-    setDraft((value) => ({ ...value, hour: Math.floor(total / 60), minute: total % 60 }));
+    const nextTime = adjustClockTime(draft.hour, draft.minute, deltaMinutes);
+    setDraft((value) => ({ ...value, ...nextTime }));
   }
 
   async function save() {
@@ -206,7 +197,7 @@ export default function ReflectScreen() {
               accessibilityLabel={`${theme.label}: ${theme.description}`}
               accessibilityState={{ checked: selected }}
               disabled={!canEdit}
-              onPress={() => { setDraft((value) => ({ ...value, themes: toggle(value.themes, theme.id) })); setMessage(""); }}
+              onPress={() => { setDraft((value) => ({ ...value, themes: toggleSelection(value.themes, theme.id) })); setMessage(""); }}
               style={[styles.themeChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
             >
               <View style={styles.themeCopy}>
@@ -334,7 +325,7 @@ export default function ReflectScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" disabled={!canEdit} onPress={() => changeTime(-15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
           <Text style={styles.timeAdjustText}>− 15 min</Text>
         </Pressable>
-        <Text accessibilityLabel={`Reminder time ${formatTime(draft.hour, draft.minute)}`} style={styles.time}>{formatTime(draft.hour, draft.minute)}</Text>
+        <Text accessibilityLabel={`Reminder time ${formatClockTime(draft.hour, draft.minute)}`} style={styles.time}>{formatClockTime(draft.hour, draft.minute)}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes later" disabled={!canEdit} onPress={() => changeTime(15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
           <Text style={styles.timeAdjustText}>+ 15 min</Text>
         </Pressable>
@@ -352,7 +343,7 @@ export default function ReflectScreen() {
               accessibilityLabel={day.full}
               accessibilityState={{ checked: selected }}
               disabled={!canEdit}
-              onPress={() => { setDraft((value) => ({ ...value, weekdays: toggle(value.weekdays, day.id).sort((a, b) => a - b) })); setMessage(""); }}
+              onPress={() => { setDraft((value) => ({ ...value, weekdays: toggleSelection(value.weekdays, day.id).sort((a, b) => a - b) })); setMessage(""); }}
               style={[styles.dayChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
             >
               <Text style={[styles.dayText, selected && styles.choiceTextSelected]}>{day.short}</Text>

@@ -56,7 +56,7 @@ The current app applies a fail-closed rule to saved reminder choices: an unreada
 - `src/lib/content.ts` — article download and offline cache
 - `src/lib/reading-state.tsx` — saved and completed reading stored on the device
 - `src/lib/journal-store.ts` and `src/app/journal.tsx` — local journal database and screen
-- `src/lib/reflection-reminders.ts`, `src/lib/reflection-reminder-operations.mjs`, and `src/app/(tabs)/reflect.tsx` — optional reflection and practice reminders, with a testable replacement/recovery flow
+- `src/lib/reflection-reminders.ts`, `src/lib/reflection-reminder-operations.mjs`, `src/lib/reflection-choice-model.mjs`, `src/lib/reflection-form-model.mjs`, and `src/app/(tabs)/reflect.tsx` — reflection and practice reminders, with separate prompt, time, selection, and schedule rules
 - `src/lib/theme.ts` — app colors and spacing
 - [App colors and appearance](../../docs/mobile/THEMING.md) — how the source follows the phone's light/dark setting, contrast checks, and remaining device review
 - [Reader state guide](../../docs/mobile/READER_STATES.md) — plain-language loading, empty, offline, and recovery states
