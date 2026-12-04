@@ -10,9 +10,10 @@ import { readingPaths, topicsForPath, type ReadingPath } from "../../data/catalo
 import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
 import { loadReflectionThemeChoices } from "../../lib/reflection-reminders";
 import { loadStudyHomePreferences } from "../../lib/study-home-preferences";
-import { colors, spacing } from "../../lib/theme";
+import { useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 function StudyPathCard({ path, index }: { path: ReadingPath; index: number }) {
+  const styles = useThemedStyles(createStyles);
   const href = { pathname: "/path/[pathId]", params: { pathId: path.id } } as Href;
   return (
     <Link href={href} asChild>
@@ -34,6 +35,7 @@ function StudyPathCard({ path, index }: { path: ReadingPath; index: number }) {
 }
 
 export default function StudyScreen() {
+  const styles = useThemedStyles(createStyles);
   const [showDailyReflection, setShowDailyReflection] = useState(false);
   const [selectedThemes, setSelectedThemes] = useState<ReflectionThemeId[]>([]);
   const [preferencesReady, setPreferencesReady] = useState(false);
@@ -138,36 +140,38 @@ export default function StudyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: {
-    marginTop: 8,
-    marginBottom: 12,
-  },
-  dailyReflection: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section, marginBottom: spacing.section },
-  dailyEyebrow: { color: colors.leaf, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
-  dailyTitle: { color: colors.ink, fontFamily: "serif", fontSize: 22, lineHeight: 28, marginTop: 8 },
-  dailyPrompt: { color: colors.ink, fontSize: 16, lineHeight: 24, marginTop: 8 },
-  dailyAction: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, marginTop: 5 },
-  dailyActionText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
-  dailyNote: { color: colors.quiet, fontSize: 12, lineHeight: 18 },
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 36, lineHeight: 43, marginTop: 5, marginBottom: 12 },
-  lead: { color: colors.quiet, fontSize: 16, lineHeight: 24, marginBottom: 12 },
-  primaryButton: { alignSelf: "flex-start", minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },
-  primaryButtonText: { color: colors.leaf, fontWeight: "700", fontSize: 16 },
-  primaryButtonArrow: { color: colors.leaf, fontSize: 20, lineHeight: 24 },
-  buttonPressed: { opacity: 0.65 },
-  paths: { gap: 0 },
-  pathIntro: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: -6, marginBottom: 8 },
-  pathCard: { flexDirection: "row", alignItems: "flex-start", gap: 14, backgroundColor: "transparent", borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 19, paddingHorizontal: 4, minHeight: 92 },
-  cardPressed: { backgroundColor: colors.stone, borderRadius: 8 },
-  pathIndex: { color: colors.brass, fontFamily: "serif", fontSize: 20, paddingTop: 2 },
-  pathCopy: { flex: 1 },
-  pathTitle: { color: colors.ink, fontFamily: "serif", fontSize: 20, lineHeight: 26 },
-  pathDescription: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  pathAction: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginTop: 12 },
-  topicList: { overflow: "hidden" },
-  topicSection: { marginTop: spacing.card },
-  notice: { marginTop: spacing.section, backgroundColor: colors.stone, borderRadius: 14, padding: 16 },
-  noticeTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, marginBottom: 6 },
-  noticeText: { color: colors.quiet, fontSize: 13, lineHeight: 20 },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    hero: {
+      marginTop: 8,
+      marginBottom: 12,
+    },
+    dailyReflection: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section, marginBottom: spacing.section },
+    dailyEyebrow: { color: palette.accent, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
+    dailyTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 22, lineHeight: 28, marginTop: 8 },
+    dailyPrompt: { color: palette.textPrimary, fontSize: 16, lineHeight: 24, marginTop: 8 },
+    dailyAction: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, marginTop: 5 },
+    dailyActionText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
+    dailyNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 36, lineHeight: 43, marginTop: 5, marginBottom: 12 },
+    lead: { color: palette.textSecondary, fontSize: 16, lineHeight: 24, marginBottom: 12 },
+    primaryButton: { alignSelf: "flex-start", minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },
+    primaryButtonText: { color: palette.accent, fontWeight: "700", fontSize: 16 },
+    primaryButtonArrow: { color: palette.accent, fontSize: 20, lineHeight: 24 },
+    buttonPressed: { opacity: 0.65 },
+    paths: { gap: 0 },
+    pathIntro: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: -6, marginBottom: 8 },
+    pathCard: { flexDirection: "row", alignItems: "flex-start", gap: 14, backgroundColor: "transparent", borderBottomWidth: 1, borderBottomColor: palette.divider, paddingVertical: 19, paddingHorizontal: 4, minHeight: 92 },
+    cardPressed: { backgroundColor: palette.surfaceMuted, borderRadius: 8 },
+    pathIndex: { color: palette.accentWarm, fontFamily: "serif", fontSize: 20, paddingTop: 2 },
+    pathCopy: { flex: 1 },
+    pathTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 20, lineHeight: 26 },
+    pathDescription: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 6 },
+    pathAction: { color: palette.accent, fontSize: 14, fontWeight: "700", marginTop: 12 },
+    topicList: { overflow: "hidden" },
+    topicSection: { marginTop: spacing.card },
+    notice: { marginTop: spacing.section, backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16 },
+    noticeTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15, marginBottom: 6 },
+    noticeText: { color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
+  });
+}

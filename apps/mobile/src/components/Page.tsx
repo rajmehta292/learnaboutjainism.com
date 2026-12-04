@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PAGE_CONTENT_FRAME } from "./page-layout.mjs";
 import { pageKeyboardSettings } from "./page-keyboard.mjs";
-import { colors, spacing } from "../lib/theme";
+import { useAppPalette, spacing } from "../lib/theme";
 
 export default function Page({
   children,
@@ -12,9 +12,10 @@ export default function Page({
   keyboardAware = false,
 }: PropsWithChildren<{ footer?: ReactNode; contentStyle?: StyleProp<ViewStyle>; keyboardAware?: boolean }>) {
   const keyboardSettings = pageKeyboardSettings(keyboardAware, Platform.OS);
+  const palette = useAppPalette();
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: palette.canvas }]} edges={["top", "left", "right"]}>
       <ScrollView
         contentContainerStyle={[styles.content, contentStyle]}
         keyboardShouldPersistTaps="handled"
@@ -30,7 +31,7 @@ export default function Page({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.canvas },
+  safe: { flex: 1 },
   content: { paddingHorizontal: spacing.page, paddingTop: 16, paddingBottom: 40 },
   footer: { marginTop: spacing.section },
 });

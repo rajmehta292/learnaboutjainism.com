@@ -30,6 +30,15 @@ test("all reading and status text roles meet 4.5:1 on every app surface", () => 
   }
 });
 
+test("destructive recovery messages remain readable on their dedicated surface", () => {
+  for (const [scheme, palette] of [["light", LIGHT_PALETTE], ["dark", DARK_PALETTE]]) {
+    assert.ok(
+      contrastRatio(palette.destructive, palette.surfaceDanger) >= 4.5,
+      `${scheme} destructive text on its error surface must meet 4.5:1`,
+    );
+  }
+});
+
 test("accent labels and component outlines meet non-text contrast targets", () => {
   for (const [scheme, palette] of [["light", LIGHT_PALETTE], ["dark", DARK_PALETTE]]) {
     assert.ok(contrastRatio(palette.accentText, palette.accent) >= 4.5, `${scheme} accent label must meet 4.5:1`);

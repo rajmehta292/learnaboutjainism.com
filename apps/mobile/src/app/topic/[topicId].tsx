@@ -6,9 +6,11 @@ import Page from "../../components/Page";
 import { topicById } from "../../data/catalog";
 import { fetchTopic, getCachedTopic, type TopicArticle } from "../../lib/content";
 import { useReadingState } from "../../lib/reading-state";
-import { colors, spacing } from "../../lib/theme";
+import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 export default function TopicScreen() {
+  const palette = useAppPalette();
+  const styles = useThemedStyles(createStyles);
   const router = useRouter();
   const { topicId } = useLocalSearchParams<{ topicId: string }>();
   const id = Array.isArray(topicId) ? topicId[0] : topicId;
@@ -107,7 +109,7 @@ export default function TopicScreen() {
       ) : null}
 
       {offline ? <Text style={styles.offline}>Showing the saved copy on this device. We’ll refresh it when you’re online.</Text> : null}
-      {loading && !article ? <View style={styles.loading}><ActivityIndicator color={colors.leaf} /><Text style={styles.loadingText}>Loading the article…</Text></View> : null}
+      {loading && !article ? <View style={styles.loading}><ActivityIndicator color={palette.accent} /><Text style={styles.loadingText}>Loading the article…</Text></View> : null}
       {error && !article ? (
         <View style={styles.errorBox}>
           <Text style={styles.error}>{error}</Text>
@@ -169,36 +171,38 @@ export default function TopicScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: spacing.card },
-  backText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 12 },
-  body: { color: colors.ink, fontSize: 17, lineHeight: 27, marginTop: 16 },
-  draftNotice: { backgroundColor: "#EEE6DA", borderRadius: 12, padding: 14, marginBottom: 17 },
-  draftTitle: { color: colors.draft, fontWeight: "700", fontSize: 14, marginBottom: 4 },
-  draftBody: { color: colors.quiet, fontSize: 13, lineHeight: 19 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginBottom: 16 },
-  actionButton: { borderWidth: 1, borderColor: colors.leaf, borderRadius: 9, paddingHorizontal: 13, paddingVertical: 10 },
-  actionText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
-  completeButton: { backgroundColor: colors.leaf },
-  completeText: { color: colors.white },
-  offline: { color: colors.quiet, backgroundColor: colors.stone, borderRadius: 9, padding: 10, fontSize: 12, lineHeight: 18 },
-  loading: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 22 },
-  loadingText: { color: colors.quiet, fontSize: 14 },
-  error: { color: "#8B3D2E", fontSize: 14, lineHeight: 21, paddingVertical: 14 },
-  errorBox: { backgroundColor: "#F7E8E2", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10 },
-  disabled: { opacity: 0.5 },
-  storageError: { backgroundColor: "#F7E8E2", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 13 },
-  storageErrorText: { color: "#7A3328", fontSize: 13, lineHeight: 19 },
-  retryButton: { alignSelf: "flex-start", paddingVertical: 7, marginTop: 2 },
-  retryText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
-  section: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: spacing.section, paddingTop: 17 },
-  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginBottom: 10 },
-  source: { borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 13 },
-  sourceTitle: { color: colors.leaf, fontSize: 15, fontWeight: "700", lineHeight: 21 },
-  sourceMeta: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 6 },
-  reviewByline: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginBottom: 8 },
-  question: { borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 13 },
-  questionTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, lineHeight: 21 },
-  aboutLink: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginTop: spacing.section },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: spacing.card },
+    backText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 12 },
+    body: { color: palette.textPrimary, fontSize: 17, lineHeight: 27, marginTop: 16 },
+    draftNotice: { backgroundColor: palette.surfaceMuted, borderRadius: 12, padding: 14, marginBottom: 17 },
+    draftTitle: { color: palette.statusDraft, fontWeight: "700", fontSize: 14, marginBottom: 4 },
+    draftBody: { color: palette.textSecondary, fontSize: 13, lineHeight: 19 },
+    actions: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginBottom: 16 },
+    actionButton: { borderWidth: 1, borderColor: palette.accent, borderRadius: 9, paddingHorizontal: 13, paddingVertical: 10 },
+    actionText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
+    completeButton: { backgroundColor: palette.accent },
+    completeText: { color: palette.accentText },
+    offline: { color: palette.textSecondary, backgroundColor: palette.surfaceMuted, borderRadius: 9, padding: 10, fontSize: 12, lineHeight: 18 },
+    loading: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 22 },
+    loadingText: { color: palette.textSecondary, fontSize: 14 },
+    error: { color: palette.destructive, fontSize: 14, lineHeight: 21, paddingVertical: 14 },
+    errorBox: { backgroundColor: palette.surfaceDanger, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10 },
+    disabled: { opacity: 0.5 },
+    storageError: { backgroundColor: palette.surfaceDanger, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 13 },
+    storageErrorText: { color: palette.destructive, fontSize: 13, lineHeight: 19 },
+    retryButton: { alignSelf: "flex-start", paddingVertical: 7, marginTop: 2 },
+    retryText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
+    section: { borderTopWidth: 1, borderTopColor: palette.divider, marginTop: spacing.section, paddingTop: 17 },
+    sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginBottom: 10 },
+    source: { borderBottomWidth: 1, borderBottomColor: palette.divider, paddingVertical: 13 },
+    sourceTitle: { color: palette.accent, fontSize: 15, fontWeight: "700", lineHeight: 21 },
+    sourceMeta: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
+    reviewByline: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 8 },
+    question: { borderBottomWidth: 1, borderBottomColor: palette.divider, paddingVertical: 13 },
+    questionTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15, lineHeight: 21 },
+    aboutLink: { color: palette.accent, fontSize: 14, fontWeight: "700", marginTop: spacing.section },
+  });
+}

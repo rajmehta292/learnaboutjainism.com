@@ -12,7 +12,7 @@ import {
   type ReflectionReminderSettings,
 } from "../../lib/reflection-reminders";
 import { loadStudyHomePreferences, saveStudyHomePreferences } from "../../lib/study-home-preferences";
-import { colors, spacing } from "../../lib/theme";
+import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 const weekdays = [
   { id: 1, short: "Sun", full: "Sunday" },
@@ -41,6 +41,8 @@ function openReflectionSource(url: string) {
 }
 
 export default function ReflectScreen() {
+  const palette = useAppPalette();
+  const styles = useThemedStyles(createStyles);
   const [settings, setSettings] = useState<ReflectionReminderSettings>(emptyReminderSettings);
   const [draft, setDraft] = useState<ReflectionReminderSettings>(emptyReminderSettings);
   const [ready, setReady] = useState(false);
@@ -195,7 +197,7 @@ export default function ReflectScreen() {
             value={showDailyReflectionOnStudy}
             onValueChange={(value) => { void updateStudyHomePreference(value); }}
             disabled={!ready || saving || savingHomePreference}
-            trackColor={{ false: colors.line, true: colors.leaf }}
+            trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>
         <Text style={styles.privacyNote}>Saved themes shape the prompt shown there. You can save reflection choices with reminders off; no notification permission or read-tracking is needed.</Text>
@@ -215,7 +217,7 @@ export default function ReflectScreen() {
             value={draft.enabled}
             onValueChange={(enabled) => { setDraft((value) => ({ ...value, enabled })); setMessage(""); }}
             disabled={!ready || saving || Platform.OS === "web"}
-            trackColor={{ false: colors.line, true: colors.leaf }}
+            trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>
         <Text style={styles.privacyNote}>The lock-screen message stays general. Your selected themes, practice label, and schedule stay on this device and are not sent to the website.</Text>
@@ -315,56 +317,58 @@ export default function ReflectScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
-  intro: { color: colors.quiet, fontSize: 16, lineHeight: 24 },
-  reflectionCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section },
-  practiceCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 14, padding: 16, marginTop: spacing.section },
-  journalLink: { minHeight: 52, alignItems: "center", flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: colors.line, marginTop: spacing.section, paddingHorizontal: 4 },
-  journalLinkTitle: { color: colors.leaf, fontSize: 15, fontWeight: "700" },
-  journalLinkArrow: { color: colors.brass, fontSize: 24 },
-  cardEyebrow: { color: colors.leaf, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
-  reflectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
-  prompt: { color: colors.ink, fontSize: 17, lineHeight: 26, marginTop: 12 },
-  context: { color: colors.quiet, fontSize: 13, lineHeight: 20, marginTop: 12 },
-  sourceLink: { alignSelf: "flex-start", paddingVertical: 10, marginTop: 3 },
-  sourceLinkText: { color: colors.leaf, fontSize: 12, fontWeight: "700", lineHeight: 18 },
-  topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
-  topicLinkText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
-  notice: { backgroundColor: colors.stone, borderRadius: 14, padding: 16, marginTop: 14 },
-  noticeTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, marginBottom: 6 },
-  noticeText: { color: colors.quiet, fontSize: 13, lineHeight: 20 },
-  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 25, lineHeight: 32, marginTop: spacing.section },
-  helper: { color: colors.quiet, fontSize: 13, lineHeight: 20, marginTop: 6 },
-  settingCard: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 15, marginTop: 14 },
-  switchRow: { alignItems: "center", flexDirection: "row", gap: 12 },
-  switchCopy: { flex: 1 },
-  settingTitle: { color: colors.ink, fontWeight: "700", fontSize: 15 },
-  settingDescription: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  privacyNote: { color: colors.quiet, fontSize: 12, lineHeight: 18, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 10, marginTop: 12 },
-  fieldLabel: { color: colors.ink, fontSize: 13, fontWeight: "700", marginTop: 14, marginBottom: 7 },
-  practiceInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 46, paddingHorizontal: 12, fontSize: 14 },
-  subhead: { color: colors.ink, fontSize: 16, fontWeight: "700", marginTop: 20, marginBottom: 9 },
-  timeCard: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, minHeight: 60, paddingHorizontal: 10 },
-  timeAdjust: { borderRadius: 8, minHeight: 42, justifyContent: "center", paddingHorizontal: 9 },
-  timeAdjustText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
-  time: { color: colors.ink, fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
-  footnote: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 7 },
-  choiceRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
-  dayChoice: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, borderColor: colors.line, borderWidth: 1, backgroundColor: colors.paper },
-  dayText: { color: colors.quiet, fontSize: 12, fontWeight: "700" },
-  choiceSelected: { backgroundColor: colors.leaf, borderColor: colors.leaf },
-  choiceTextSelected: { color: colors.white },
-  themeList: { gap: 8 },
-  themeChoice: { minHeight: 58, alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: 12, backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
-  themeCopy: { flex: 1 },
-  themeTitle: { color: colors.ink, fontSize: 14, fontWeight: "700" },
-  themeDescription: { color: colors.quiet, fontSize: 12, lineHeight: 17, marginTop: 3 },
-  checkmark: { color: colors.quiet, fontSize: 18 },
-  saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: colors.leaf, borderRadius: 11, marginTop: 20, paddingHorizontal: 16 },
-  savePressed: { opacity: 0.8 },
-  disabled: { opacity: 0.55 },
-  saveButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
-  status: { color: colors.ink, fontSize: 13, lineHeight: 19, marginTop: 10 },
-  footerNote: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 18, marginBottom: 20 },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
+    intro: { color: palette.textSecondary, fontSize: 16, lineHeight: 24 },
+    reflectionCard: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section },
+    practiceCard: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 14, padding: 16, marginTop: spacing.section },
+    journalLink: { minHeight: 52, alignItems: "center", flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: palette.divider, marginTop: spacing.section, paddingHorizontal: 4 },
+    journalLinkTitle: { color: palette.accent, fontSize: 15, fontWeight: "700" },
+    journalLinkArrow: { color: palette.accentWarm, fontSize: 24 },
+    cardEyebrow: { color: palette.accent, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
+    reflectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
+    prompt: { color: palette.textPrimary, fontSize: 17, lineHeight: 26, marginTop: 12 },
+    context: { color: palette.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 12 },
+    sourceLink: { alignSelf: "flex-start", paddingVertical: 10, marginTop: 3 },
+    sourceLinkText: { color: palette.accent, fontSize: 12, fontWeight: "700", lineHeight: 18 },
+    topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
+    topicLinkText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
+    notice: { backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16, marginTop: 14 },
+    noticeTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15, marginBottom: 6 },
+    noticeText: { color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
+    sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 25, lineHeight: 32, marginTop: spacing.section },
+    helper: { color: palette.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 6 },
+    settingCard: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.divider, borderRadius: 14, padding: 15, marginTop: 14 },
+    switchRow: { alignItems: "center", flexDirection: "row", gap: 12 },
+    switchCopy: { flex: 1 },
+    settingTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15 },
+    settingDescription: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
+    privacyNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, borderTopWidth: 1, borderTopColor: palette.divider, paddingTop: 10, marginTop: 12 },
+    fieldLabel: { color: palette.textPrimary, fontSize: 13, fontWeight: "700", marginTop: 14, marginBottom: 7 },
+    practiceInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: 46, paddingHorizontal: 12, fontSize: 14 },
+    subhead: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", marginTop: 20, marginBottom: 9 },
+    timeCard: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 12, minHeight: 60, paddingHorizontal: 10 },
+    timeAdjust: { borderRadius: 8, minHeight: 42, justifyContent: "center", paddingHorizontal: 9 },
+    timeAdjustText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
+    time: { color: palette.textPrimary, fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
+    footnote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 7 },
+    choiceRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
+    dayChoice: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, borderColor: palette.divider, borderWidth: 1, backgroundColor: palette.surface },
+    dayText: { color: palette.textSecondary, fontSize: 12, fontWeight: "700" },
+    choiceSelected: { backgroundColor: palette.accent, borderColor: palette.accent },
+    choiceTextSelected: { color: palette.accentText },
+    themeList: { gap: 8 },
+    themeChoice: { minHeight: 58, alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: 12, backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10 },
+    themeCopy: { flex: 1 },
+    themeTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "700" },
+    themeDescription: { color: palette.textSecondary, fontSize: 12, lineHeight: 17, marginTop: 3 },
+    checkmark: { color: palette.textSecondary, fontSize: 18 },
+    saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: palette.accent, borderRadius: 11, marginTop: 20, paddingHorizontal: 16 },
+    savePressed: { opacity: 0.8 },
+    disabled: { opacity: 0.55 },
+    saveButtonText: { color: palette.accentText, fontSize: 15, fontWeight: "700" },
+    status: { color: palette.textPrimary, fontSize: 13, lineHeight: 19, marginTop: 10 },
+    footerNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 18, marginBottom: 20 },
+  });
+}

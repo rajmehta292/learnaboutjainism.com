@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "../../lib/theme";
+import { useAppPalette } from "../../lib/theme";
 
 const tabSymbols = {
   index: { ios: "book.closed.fill", android: "auto_stories", web: "auto_stories" },
@@ -13,17 +13,18 @@ const tabSymbols = {
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const palette = useAppPalette();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.leaf,
-        tabBarInactiveTintColor: colors.quiet,
+        tabBarActiveTintColor: palette.accent,
+        tabBarInactiveTintColor: palette.textSecondary,
         tabBarIconStyle: { marginTop: 1 },
         tabBarStyle: {
-          backgroundColor: colors.paper,
-          borderTopColor: colors.line,
+          backgroundColor: palette.surface,
+          borderTopColor: palette.divider,
           height: 62 + insets.bottom,
           paddingTop: 6,
           paddingBottom: Math.max(8, insets.bottom),

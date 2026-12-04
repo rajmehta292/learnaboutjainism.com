@@ -29,7 +29,7 @@ import {
   type JournalCategory,
   type JournalEntry,
 } from "../lib/journal-store";
-import { colors, spacing } from "../lib/theme";
+import { useThemedStyles, spacing, type AppPalette } from "../lib/theme";
 
 const categories: { id: JournalCategory; label: string }[] = [
   { id: "reflection", label: "Reflection" },
@@ -50,6 +50,7 @@ function categoryLabel(category: JournalCategory) {
 }
 
 export default function JournalScreen() {
+  const styles = useThemedStyles(createStyles);
   const { reflectionId } = useLocalSearchParams<{ reflectionId?: string }>();
   const bodyInputRef = useRef<TextInputInstance>(null);
   const linkedReflection = typeof reflectionId === "string"
@@ -449,53 +450,55 @@ export default function JournalScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
-  bodyText: { color: colors.quiet, fontSize: 15, lineHeight: 23 },
-  hiddenNotice: { minHeight: 280, justifyContent: "center" },
-  privacyCard: { backgroundColor: colors.stone, borderRadius: 12, marginTop: spacing.section, padding: 15 },
-  privacyTitle: { color: colors.ink, fontSize: 14, fontWeight: "700", marginBottom: 6 },
-  privacyText: { color: colors.quiet, fontSize: 12, lineHeight: 18 },
-  promptContext: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, marginTop: 14, padding: 14 },
-  promptContextEyebrow: { color: colors.leaf, fontSize: 11, fontWeight: "700", letterSpacing: 0.3, textTransform: "uppercase" },
-  promptContextTitle: { color: colors.ink, fontFamily: "serif", fontSize: 19, lineHeight: 25, marginTop: 6 },
-  promptContextBody: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  editorHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: spacing.section, marginBottom: 12 },
-  editorCard: { backgroundColor: colors.stone, borderRadius: 14, padding: 15 },
-  editorActions: { backgroundColor: colors.stone, borderRadius: 14, marginTop: 12, padding: 15 },
-  actionsTitle: { color: colors.ink, fontSize: 15, fontWeight: "700" },
-  actionsDescription: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 4 },
-  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 24, lineHeight: 31 },
-  fieldLabel: { color: colors.ink, fontSize: 14, fontWeight: "700", marginTop: 14, marginBottom: 7 },
-  titleInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 48, paddingHorizontal: 13, fontSize: 15 },
-  bodyInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 160, padding: 13, fontSize: 15, lineHeight: 23 },
-  characterCount: { color: colors.quiet, fontSize: 11, textAlign: "right", marginTop: 5 },
-  categoryList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  categoryChoice: { minHeight: 44, justifyContent: "center", borderColor: colors.line, borderWidth: 1, borderRadius: 22, backgroundColor: colors.paper, paddingHorizontal: 13 },
-  categoryChoiceSelected: { backgroundColor: colors.leaf, borderColor: colors.leaf },
-  categoryText: { color: colors.quiet, fontSize: 12, fontWeight: "600" },
-  categoryTextSelected: { color: colors.white },
-  helperText: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: 7 },
-  promptButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 7, paddingHorizontal: 4 },
-  promptButtonText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
-  saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: colors.leaf, borderRadius: 11, marginTop: 10, paddingHorizontal: 16 },
-  saveButtonText: { color: colors.white, fontSize: 15, fontWeight: "700" },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.55 },
-  status: { color: colors.ink, fontSize: 13, lineHeight: 19, marginTop: 9 },
-  entriesHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: spacing.section, marginBottom: 12 },
-  entriesTitleBlock: { flex: 1 },
-  emptyText: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 4 },
-  entryList: { gap: 10 },
-  entryCard: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 12, padding: 14 },
-  entryMeta: { color: colors.leaf, fontSize: 11, fontWeight: "700" },
-  entryTitle: { color: colors.ink, fontFamily: "serif", fontSize: 20, lineHeight: 26, marginTop: 7 },
-  entryBody: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 7 },
-  entryActions: { borderTopWidth: 1, borderTopColor: colors.line, flexDirection: "row", gap: 20, marginTop: 10, paddingTop: 5 },
-  textButton: { minHeight: 42, justifyContent: "center", paddingHorizontal: 5 },
-  textButtonLabel: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
-  deleteButtonLabel: { color: colors.draft, fontSize: 13, fontWeight: "700" },
-  secondaryButton: { alignItems: "center", justifyContent: "center", minHeight: 46, borderColor: colors.line, borderWidth: 1, borderRadius: 10, marginTop: 12 },
-  secondaryButtonText: { color: colors.leaf, fontSize: 13, fontWeight: "700" },
-  clearButton: { alignSelf: "center", minHeight: 46, justifyContent: "center", marginTop: 9, paddingHorizontal: 12 },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
+    bodyText: { color: palette.textSecondary, fontSize: 15, lineHeight: 23 },
+    hiddenNotice: { minHeight: 280, justifyContent: "center" },
+    privacyCard: { backgroundColor: palette.surfaceMuted, borderRadius: 12, marginTop: spacing.section, padding: 15 },
+    privacyTitle: { color: palette.textPrimary, fontSize: 14, fontWeight: "700", marginBottom: 6 },
+    privacyText: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
+    promptContext: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 12, marginTop: 14, padding: 14 },
+    promptContextEyebrow: { color: palette.accent, fontSize: 11, fontWeight: "700", letterSpacing: 0.3, textTransform: "uppercase" },
+    promptContextTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 19, lineHeight: 25, marginTop: 6 },
+    promptContextBody: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 6 },
+    editorHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: spacing.section, marginBottom: 12 },
+    editorCard: { backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 15 },
+    editorActions: { backgroundColor: palette.surfaceMuted, borderRadius: 14, marginTop: 12, padding: 15 },
+    actionsTitle: { color: palette.textPrimary, fontSize: 15, fontWeight: "700" },
+    actionsDescription: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
+    sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 24, lineHeight: 31 },
+    fieldLabel: { color: palette.textPrimary, fontSize: 14, fontWeight: "700", marginTop: 14, marginBottom: 7 },
+    titleInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: 48, paddingHorizontal: 13, fontSize: 15 },
+    bodyInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: 160, padding: 13, fontSize: 15, lineHeight: 23 },
+    characterCount: { color: palette.textSecondary, fontSize: 11, textAlign: "right", marginTop: 5 },
+    categoryList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    categoryChoice: { minHeight: 44, justifyContent: "center", borderColor: palette.divider, borderWidth: 1, borderRadius: 22, backgroundColor: palette.surface, paddingHorizontal: 13 },
+    categoryChoiceSelected: { backgroundColor: palette.accent, borderColor: palette.accent },
+    categoryText: { color: palette.textSecondary, fontSize: 12, fontWeight: "600" },
+    categoryTextSelected: { color: palette.accentText },
+    helperText: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 7 },
+    promptButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 7, paddingHorizontal: 4 },
+    promptButtonText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
+    saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: palette.accent, borderRadius: 11, marginTop: 10, paddingHorizontal: 16 },
+    saveButtonText: { color: palette.accentText, fontSize: 15, fontWeight: "700" },
+    pressed: { opacity: 0.8 },
+    disabled: { opacity: 0.55 },
+    status: { color: palette.textPrimary, fontSize: 13, lineHeight: 19, marginTop: 9 },
+    entriesHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", gap: 12, marginTop: spacing.section, marginBottom: 12 },
+    entriesTitleBlock: { flex: 1 },
+    emptyText: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 4 },
+    entryList: { gap: 10 },
+    entryCard: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 12, padding: 14 },
+    entryMeta: { color: palette.accent, fontSize: 11, fontWeight: "700" },
+    entryTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 20, lineHeight: 26, marginTop: 7 },
+    entryBody: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 7 },
+    entryActions: { borderTopWidth: 1, borderTopColor: palette.divider, flexDirection: "row", gap: 20, marginTop: 10, paddingTop: 5 },
+    textButton: { minHeight: 42, justifyContent: "center", paddingHorizontal: 5 },
+    textButtonLabel: { color: palette.accent, fontSize: 13, fontWeight: "700" },
+    deleteButtonLabel: { color: palette.statusDraft, fontSize: 13, fontWeight: "700" },
+    secondaryButton: { alignItems: "center", justifyContent: "center", minHeight: 46, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, marginTop: 12 },
+    secondaryButtonText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
+    clearButton: { alignSelf: "center", minHeight: 46, justifyContent: "center", marginTop: 9, paddingHorizontal: 12 },
+  });
+}

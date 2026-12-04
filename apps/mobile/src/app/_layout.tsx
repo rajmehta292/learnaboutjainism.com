@@ -4,8 +4,10 @@ import * as Notifications from "expo-notifications";
 import { useEffect, useRef } from "react";
 import { Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
+import { NavigationBar } from "expo-navigation-bar";
+import * as SystemUI from "expo-system-ui";
 import { ReadingStateProvider } from "../lib/reading-state";
-import { colors } from "../lib/theme";
+import { useAppPalette } from "../lib/theme";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -40,11 +42,20 @@ function ReflectionNotificationRoute() {
 }
 
 export default function RootLayout() {
+  const palette = useAppPalette();
+
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(palette.canvas).catch((error: unknown) => {
+      console.warn("Could not update the app background to match its appearance.", error);
+    });
+  }, [palette.canvas]);
+
   return (
     <ReadingStateProvider>
       <ReflectionNotificationRoute />
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+      <StatusBar style="auto" />
+      {Platform.OS === "android" ? <NavigationBar style="auto" /> : null}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="journal" />
         <Stack.Screen name="path/[pathId]" />

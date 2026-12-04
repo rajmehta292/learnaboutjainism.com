@@ -7,7 +7,7 @@ import { subjectPreviewAccessibilityLabel, subjectPreviewMeta } from "../../comp
 import { MAX_TOPIC_SEARCH_LENGTH, searchTopicCatalog } from "../../components/topic-search.mjs";
 import TopicRow from "../../components/TopicRow";
 import { studyDomains, topicList } from "../../data/catalog";
-import { colors, spacing } from "../../lib/theme";
+import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -23,6 +23,8 @@ function animateListChange() {
 }
 
 export default function LibraryScreen() {
+  const palette = useAppPalette();
+  const styles = useThemedStyles(createStyles);
   const [query, setQuery] = useState("");
   const [expandedDomainId, setExpandedDomainId] = useState<string | null>(null);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -75,7 +77,7 @@ export default function LibraryScreen() {
           maxLength={MAX_TOPIC_SEARCH_LENGTH}
           onChangeText={updateQuery}
           placeholder="Try ahimsa, karma, or Jain texts"
-          placeholderTextColor={colors.quiet}
+          placeholderTextColor={palette.textSecondary}
           returnKeyType="search"
           style={styles.searchInput}
           value={query}
@@ -91,7 +93,7 @@ export default function LibraryScreen() {
             <SymbolView
               name={{ ios: "xmark.circle.fill", android: "cancel", web: "cancel" }}
               size={19}
-              tintColor={colors.quiet}
+              tintColor={palette.textSecondary}
               accessibilityElementsHidden
               importantForAccessibility="no"
             />
@@ -137,7 +139,7 @@ export default function LibraryScreen() {
                   <SymbolView
                     name={{ ios: expanded ? "chevron.down" : "chevron.right", android: expanded ? "expand_more" : "chevron_right", web: expanded ? "expand_more" : "chevron_right" }}
                     size={19}
-                    tintColor={colors.brass}
+                    tintColor={palette.accentWarm}
                     accessibilityElementsHidden
                     importantForAccessibility="no"
                   />
@@ -157,7 +159,7 @@ export default function LibraryScreen() {
                       <SymbolView
                         name={{ ios: "chevron.up", android: "expand_less", web: "expand_less" }}
                         size={17}
-                        tintColor={colors.leaf}
+                        tintColor={palette.accent}
                         accessibilityElementsHidden
                         importantForAccessibility="no"
                       />
@@ -173,24 +175,26 @@ export default function LibraryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 32, lineHeight: 39 },
-  intro: { color: colors.quiet, fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 18 },
-  searchBox: { minHeight: 52, borderWidth: 1, borderColor: colors.line, borderRadius: 12, backgroundColor: colors.paper, flexDirection: "row", alignItems: "center", paddingLeft: 15, marginBottom: 20 },
-  searchInput: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: 0, fontSize: 15, color: colors.ink },
-  clearSearch: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 3 },
-  resultCount: { color: colors.quiet, fontSize: 13, marginBottom: 10 },
-  rows: { overflow: "hidden" },
-  empty: { color: colors.quiet, fontSize: 15, lineHeight: 23, paddingVertical: 16 },
-  subjects: { marginTop: spacing.card },
-  subjectGroup: { overflow: "hidden", borderBottomWidth: 1, borderBottomColor: colors.line },
-  subject: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingVertical: 12, minHeight: 72 },
-  subjectPressed: { backgroundColor: colors.stone },
-  subjectCopy: { flex: 1, paddingRight: 16 },
-  subjectTitle: { color: colors.ink, fontSize: 16, fontWeight: "600" },
-  subjectMeta: { color: colors.quiet, fontSize: 12, marginTop: 5 },
-  domainTopics: { paddingLeft: 12, paddingBottom: 8 },
-  topicRows: { overflow: "hidden" },
-  closeSubject: { minHeight: 44, alignItems: "center", flexDirection: "row", justifyContent: "flex-end", gap: 7, paddingHorizontal: 8 },
-  closeSubjectText: { color: colors.leaf, fontSize: 12, fontWeight: "700" },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 32, lineHeight: 39 },
+    intro: { color: palette.textSecondary, fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 18 },
+    searchBox: { minHeight: 52, borderWidth: 1, borderColor: palette.divider, borderRadius: 12, backgroundColor: palette.surface, flexDirection: "row", alignItems: "center", paddingLeft: 15, marginBottom: 20 },
+    searchInput: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: 0, fontSize: 15, color: palette.textPrimary },
+    clearSearch: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 3 },
+    resultCount: { color: palette.textSecondary, fontSize: 13, marginBottom: 10 },
+    rows: { overflow: "hidden" },
+    empty: { color: palette.textSecondary, fontSize: 15, lineHeight: 23, paddingVertical: 16 },
+    subjects: { marginTop: spacing.card },
+    subjectGroup: { overflow: "hidden", borderBottomWidth: 1, borderBottomColor: palette.divider },
+    subject: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingVertical: 12, minHeight: 72 },
+    subjectPressed: { backgroundColor: palette.surfaceMuted },
+    subjectCopy: { flex: 1, paddingRight: 16 },
+    subjectTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600" },
+    subjectMeta: { color: palette.textSecondary, fontSize: 12, marginTop: 5 },
+    domainTopics: { paddingLeft: 12, paddingBottom: 8 },
+    topicRows: { overflow: "hidden" },
+    closeSubject: { minHeight: 44, alignItems: "center", flexDirection: "row", justifyContent: "flex-end", gap: 7, paddingHorizontal: 8 },
+    closeSubjectText: { color: palette.accent, fontSize: 12, fontWeight: "700" },
+  });
+}

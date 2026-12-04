@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
-import { colors, spacing } from "../../lib/theme";
+import { useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 const links = [
   { label: "Visit the website", url: "https://learnaboutjainism.com/en" },
@@ -11,6 +11,7 @@ const links = [
 ];
 
 export default function AboutScreen() {
+  const styles = useThemedStyles(createStyles);
   return (
     <Page>
       <Eyebrow>About Learn About Jainism</Eyebrow>
@@ -50,17 +51,19 @@ export default function AboutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 12 },
-  body: { color: colors.quiet, fontSize: 16, lineHeight: 25 },
-  notice: { backgroundColor: colors.stone, borderRadius: 14, padding: 17, marginTop: spacing.section },
-  noticeTitle: { color: colors.ink, fontSize: 16, fontWeight: "700", marginBottom: 7 },
-  noticeText: { color: colors.quiet, fontSize: 14, lineHeight: 21 },
-  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, marginTop: spacing.section, marginBottom: 12 },
-  links: { borderTopWidth: 1, borderTopColor: colors.line },
-  link: { minHeight: 56, borderBottomWidth: 1, borderBottomColor: colors.line, alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
-  linkPressed: { opacity: 0.65 },
-  linkText: { color: colors.leaf, fontSize: 15, fontWeight: "600" },
-  arrow: { color: colors.brass, fontSize: 17 },
-  localData: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: spacing.section },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 12 },
+    body: { color: palette.textSecondary, fontSize: 16, lineHeight: 25 },
+    notice: { backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 17, marginTop: spacing.section },
+    noticeTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", marginBottom: 7 },
+    noticeText: { color: palette.textSecondary, fontSize: 14, lineHeight: 21 },
+    sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, marginTop: spacing.section, marginBottom: 12 },
+    links: { borderTopWidth: 1, borderTopColor: palette.divider },
+    link: { minHeight: 56, borderBottomWidth: 1, borderBottomColor: palette.divider, alignItems: "center", flexDirection: "row", justifyContent: "space-between" },
+    linkPressed: { opacity: 0.65 },
+    linkText: { color: palette.accent, fontSize: 15, fontWeight: "600" },
+    arrow: { color: palette.accentWarm, fontSize: 17 },
+    localData: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: spacing.section },
+  });
+}

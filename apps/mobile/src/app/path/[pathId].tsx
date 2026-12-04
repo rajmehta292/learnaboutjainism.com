@@ -4,9 +4,10 @@ import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import TopicRow from "../../components/TopicRow";
 import { isCatalogPathId, readingPaths, topicsForPath } from "../../data/catalog";
-import { colors, spacing } from "../../lib/theme";
+import { useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 export default function ReadingPathScreen() {
+  const styles = useThemedStyles(createStyles);
   const { pathId } = useLocalSearchParams<{ pathId: string }>();
   const id = Array.isArray(pathId) ? pathId[0] : pathId;
   const path = isCatalogPathId(id) ? readingPaths.find((item) => item.id === id) : undefined;
@@ -41,14 +42,16 @@ export default function ReadingPathScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  back: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginBottom: spacing.section },
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 11 },
-  description: { color: colors.quiet, fontSize: 16, lineHeight: 24 },
-  questions: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 16, marginTop: spacing.section },
-  questionHeading: { color: colors.ink, fontSize: 15, fontWeight: "700", marginBottom: 8 },
-  question: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
-  sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, marginTop: spacing.section, marginBottom: 12 },
-  rows: { overflow: "hidden" },
-  note: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: spacing.section },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    back: { color: palette.accent, fontSize: 14, fontWeight: "700", marginBottom: spacing.section },
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 11 },
+    description: { color: palette.textSecondary, fontSize: 16, lineHeight: 24 },
+    questions: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.divider, borderRadius: 14, padding: 16, marginTop: spacing.section },
+    questionHeading: { color: palette.textPrimary, fontSize: 15, fontWeight: "700", marginBottom: 8 },
+    question: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 6 },
+    sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, marginTop: spacing.section, marginBottom: 12 },
+    rows: { overflow: "hidden" },
+    note: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: spacing.section },
+  });
+}

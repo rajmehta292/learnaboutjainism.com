@@ -1,9 +1,10 @@
 import { Link } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import Page from "../components/Page";
-import { colors } from "../lib/theme";
+import { useThemedStyles, type AppPalette } from "../lib/theme";
 
 export default function NotFoundScreen() {
+  const styles = useThemedStyles(createStyles);
   return (
     <Page>
       <Text style={styles.title}>Page not found</Text>
@@ -13,8 +14,10 @@ export default function NotFoundScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 30 },
-  body: { color: colors.quiet, fontSize: 15, marginTop: 10 },
-  link: { color: colors.leaf, fontWeight: "700", marginTop: 20 },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 30 },
+    body: { color: palette.textSecondary, fontSize: 15, marginTop: 10 },
+    link: { color: palette.accent, fontWeight: "700", marginTop: 20 },
+  });
+}
