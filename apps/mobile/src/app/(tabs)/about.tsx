@@ -15,7 +15,7 @@ export default function AboutScreen() {
   return (
     <Page>
       <Eyebrow>About Learn About Jainism</Eyebrow>
-      <Text style={styles.title}>A careful guide to a living tradition</Text>
+      <Text accessibilityRole="header" style={styles.title}>A careful guide to a living tradition</Text>
       <Text style={styles.body}>
         Learn About Jainism is a learning library for exploring Jain ideas, texts, communities, and practices. It makes room for the many traditions and voices found across Jain communities.
       </Text>
@@ -34,7 +34,7 @@ export default function AboutScreen() {
         </Text>
       </View>
 
-      <Text style={styles.sectionTitle}>Learn more</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Learn more</Text>
       <View style={styles.links}>
         {links.map((link) => (
           <Pressable key={link.url} accessibilityRole="link" onPress={() => { void Linking.openURL(link.url); }} style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}>

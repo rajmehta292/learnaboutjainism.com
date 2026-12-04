@@ -8,6 +8,7 @@ If you are new to the project, read these guides in order:
 2. [Mobile project center](../../docs/mobile/README.md) — current Apple status, beta feedback, roadmap, and release notes
 3. [Store release guide](../../docs/MOBILE_STORE_RELEASE.md) — step-by-step publishing and testing
 4. [Reader state guide](../../docs/mobile/READER_STATES.md) — what loading, empty, offline, and recovery messages mean
+5. [Accessibility checks](../../docs/mobile/ACCESSIBILITY_AUDIT.md) — what the code checks and how to review VoiceOver, TalkBack, and larger text on a device
 
 ## Try the app
 
@@ -33,7 +34,7 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Journal:** write, edit, export, or delete entries stored on this device. Build 11 streams exports through a temporary file before opening the operating system share sheet.
 - **About:** read about the library and open its privacy and feedback pages.
 
-Topic pages keep a valid article readable when the local offline-cache write fails, and they distinguish an in-progress refresh from a refresh that could not reach the library. Reviewed-source fields are labeled instead of compressed into unlabeled metadata. Source links have a 44-point minimum touch height; larger accessibility text and native rendering still need device review.
+Topic pages keep a valid article readable when the local offline-cache write fails, and they distinguish an in-progress refresh from a refresh that could not reach the library. Reviewed-source fields are labeled instead of compressed into unlabeled metadata. The current source gives audited custom controls at least 48 logical units of touch space; larger accessibility text, screen-reader order, and native rendering still need device review.
 
 In the current app, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay on the device. iOS build 11 (1.0.0) includes the journal, optional local reflection and user-labeled practice reminders, the explicit reflection-to-journal handoff, the UI refinements through UI15, and six corrective responses to the latest build 10 feedback. Apple marked it `VALID` and assigned it to the internal Family TestFlight group on December 4, 2026. It was built from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8`. The owner still needs to check the exact build on an iPhone before it is offered to external testers. The source branch has additional Program 3 Cycles 1–3 that are not in build 11. Android build 6 is older than the current app source and has not been uploaded to Google Play. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
 

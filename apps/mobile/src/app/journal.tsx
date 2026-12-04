@@ -14,6 +14,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import Eyebrow from "../components/Eyebrow";
 import Page from "../components/Page";
+import { MIN_TOUCH_TARGET_SIZE } from "../components/touch-target.mjs";
 import { dailyReflections, reflectionForToday } from "../data/reflections";
 import { appendReflectionPrompt, selectJournalReflection } from "../lib/journal-reflection-model.mjs";
 import {
@@ -297,13 +298,13 @@ export default function JournalScreen() {
       {!foreground ? (
         <View style={styles.hiddenNotice}>
           <Eyebrow>Journal privacy</Eyebrow>
-          <Text style={styles.title}>Your journal is hidden</Text>
+          <Text accessibilityRole="header" style={styles.title}>Your journal is hidden</Text>
           <Text style={styles.bodyText}>Your writing is hidden while the app is in the background. Return to the app to continue.</Text>
         </View>
       ) : (
         <>
           <Eyebrow>Your notes</Eyebrow>
-          <Text style={styles.title}>Journal</Text>
+          <Text accessibilityRole="header" style={styles.title}>Journal</Text>
           <Text style={styles.bodyText}>Write a few lines about a teaching, a practice, or an ordinary moment you want to remember.</Text>
 
           <View style={styles.privacyCard}>
@@ -320,7 +321,7 @@ export default function JournalScreen() {
           ) : null}
 
           <View style={styles.editorHeading}>
-            <Text style={styles.sectionTitle}>{editingId === null ? "New entry" : "Edit entry"}</Text>
+            <Text accessibilityRole="header" style={styles.sectionTitle}>{editingId === null ? "New entry" : "Edit entry"}</Text>
             {editingId !== null ? (
               <Pressable accessibilityRole="button" onPress={() => discardDraftThen(clearDraft)} disabled={saving} style={[styles.textButton, saving && styles.disabled]}>
                 <Text style={styles.textButtonLabel}>Cancel edit</Text>
@@ -383,7 +384,7 @@ export default function JournalScreen() {
           </View>
 
           <View style={styles.editorActions}>
-            <Text style={styles.actionsTitle}>Save when you’re ready</Text>
+            <Text accessibilityRole="header" style={styles.actionsTitle}>Save when you’re ready</Text>
             <Text style={styles.actionsDescription}>You can include a reflection prompt if it is helpful.</Text>
             <Pressable accessibilityRole="button" onPress={addTodayPrompt} disabled={saving} style={[styles.promptButton, saving && styles.disabled]}>
               <Text style={styles.promptButtonText}>{linkedReflection ? "Add this reflection to your entry" : "Add today’s reflection prompt"}</Text>
@@ -396,7 +397,7 @@ export default function JournalScreen() {
 
           <View style={styles.entriesHeading}>
             <View style={styles.entriesTitleBlock}>
-              <Text style={styles.sectionTitle}>Your entries</Text>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>Your entries</Text>
               <Text style={styles.helperText}>Saved in this app on this device.</Text>
             </View>
             {entries.length > 0 ? (
@@ -473,12 +474,12 @@ function createStyles(palette: AppPalette) {
     bodyInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: 160, padding: 13, fontSize: 15, lineHeight: 23 },
     characterCount: { color: palette.textSecondary, fontSize: 11, textAlign: "right", marginTop: 5 },
     categoryList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-    categoryChoice: { minHeight: 44, justifyContent: "center", borderColor: palette.divider, borderWidth: 1, borderRadius: 22, backgroundColor: palette.surface, paddingHorizontal: 13 },
+    categoryChoice: { minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", borderColor: palette.divider, borderWidth: 1, borderRadius: 22, backgroundColor: palette.surface, paddingHorizontal: 13 },
     categoryChoiceSelected: { backgroundColor: palette.accent, borderColor: palette.accent },
     categoryText: { color: palette.textSecondary, fontSize: 12, fontWeight: "600" },
     categoryTextSelected: { color: palette.accentText },
     helperText: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 7 },
-    promptButton: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 7, paddingHorizontal: 4 },
+    promptButton: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginTop: 7, paddingHorizontal: 4 },
     promptButtonText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     saveButton: { minHeight: 50, alignItems: "center", justifyContent: "center", backgroundColor: palette.accent, borderRadius: 11, marginTop: 10, paddingHorizontal: 16 },
     saveButtonText: { color: palette.accentText, fontSize: 15, fontWeight: "700" },
@@ -494,11 +495,11 @@ function createStyles(palette: AppPalette) {
     entryTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 20, lineHeight: 26, marginTop: 7 },
     entryBody: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, marginTop: 7 },
     entryActions: { borderTopWidth: 1, borderTopColor: palette.divider, flexDirection: "row", gap: 20, marginTop: 10, paddingTop: 5 },
-    textButton: { minHeight: 42, justifyContent: "center", paddingHorizontal: 5 },
+    textButton: { minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingHorizontal: 5 },
     textButtonLabel: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     deleteButtonLabel: { color: palette.statusDraft, fontSize: 13, fontWeight: "700" },
-    secondaryButton: { alignItems: "center", justifyContent: "center", minHeight: 46, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, marginTop: 12 },
+    secondaryButton: { alignItems: "center", justifyContent: "center", minHeight: MIN_TOUCH_TARGET_SIZE, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, marginTop: 12 },
     secondaryButtonText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
-    clearButton: { alignSelf: "center", minHeight: 46, justifyContent: "center", marginTop: 9, paddingHorizontal: 12 },
+    clearButton: { alignSelf: "center", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginTop: 9, paddingHorizontal: 12 },
   });
 }

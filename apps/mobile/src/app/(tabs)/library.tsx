@@ -7,6 +7,7 @@ import { subjectPreviewAccessibilityLabel, subjectPreviewMeta } from "../../comp
 import { createTopicSearchIndex, MAX_TOPIC_SEARCH_LENGTH, searchTopicIndex } from "../../components/topic-search.mjs";
 import { hasScrolledPastNextSubject, preserveVisibleContentOffset } from "../../components/library-collapse-model.mjs";
 import TopicRow from "../../components/TopicRow";
+import { MIN_TOUCH_TARGET_SIZE } from "../../components/touch-target.mjs";
 import { studyDomains, topicList } from "../../data/catalog";
 import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
@@ -130,7 +131,7 @@ export default function LibraryScreen() {
       onContentFrameLayout={handleContentFrameLayout}
     >
       <Eyebrow>The library</Eyebrow>
-      <Text style={styles.title}>Browse topics</Text>
+      <Text accessibilityRole="header" style={styles.title}>Browse topics</Text>
       <Text style={styles.intro}>Search by a Jain term, a question, or a subject area.</Text>
       <View style={styles.searchBox}>
         <TextInput
@@ -229,7 +230,7 @@ function createStyles(palette: AppPalette) {
     intro: { color: palette.textSecondary, fontSize: 15, lineHeight: 22, marginTop: 8, marginBottom: 18 },
     searchBox: { minHeight: 52, borderWidth: 1, borderColor: palette.divider, borderRadius: 12, backgroundColor: palette.surface, flexDirection: "row", alignItems: "center", paddingLeft: 15, marginBottom: 20 },
     searchInput: { flex: 1, minWidth: 0, minHeight: 50, paddingHorizontal: 0, fontSize: 15, color: palette.textPrimary },
-    clearSearch: { width: 44, height: 44, alignItems: "center", justifyContent: "center", marginRight: 3 },
+    clearSearch: { width: MIN_TOUCH_TARGET_SIZE, height: MIN_TOUCH_TARGET_SIZE, alignItems: "center", justifyContent: "center", marginRight: 3 },
     resultCount: { color: palette.textSecondary, fontSize: 13, marginBottom: 10 },
     rows: { overflow: "hidden" },
     empty: { color: palette.textSecondary, fontSize: 15, lineHeight: 23, paddingVertical: 16 },

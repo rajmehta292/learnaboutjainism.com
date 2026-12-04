@@ -7,7 +7,7 @@ export default function SectionHeading({ title, eyebrow }: { title: string; eyeb
   return (
     <View style={styles.wrap}>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <Text style={styles.title}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.title}>{title}</Text>
     </View>
   );
 }

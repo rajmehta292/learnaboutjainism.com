@@ -1,8 +1,9 @@
 import { Link, useLocalSearchParams } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import TopicRow from "../../components/TopicRow";
+import { MIN_TOUCH_TARGET_SIZE } from "../../components/touch-target.mjs";
 import { isCatalogPathId, readingPaths, topicsForPath } from "../../data/catalog";
 import { useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
@@ -15,28 +16,32 @@ export default function ReadingPathScreen() {
   if (!path) {
     return (
       <Page>
-        <Text style={styles.title}>Reading path not found</Text>
+        <Text accessibilityRole="header" style={styles.title}>Reading path not found</Text>
         <Text style={styles.description}>This link does not match a reading path in the library.</Text>
-        <Link href="/(tabs)" style={styles.recoveryLink}>Return to Study</Link>
+        <Link href="/(tabs)" asChild>
+          <Pressable accessibilityRole="link" style={styles.recoveryLink}><Text style={styles.linkText}>Return to Study</Text></Pressable>
+        </Link>
       </Page>
     );
   }
 
   return (
     <Page>
-      <Link href="/(tabs)" style={styles.back}>‹  Back to study</Link>
+      <Link href="/(tabs)" asChild>
+        <Pressable accessibilityRole="link" style={styles.back}><Text style={styles.linkText}>‹  Back to study</Text></Pressable>
+      </Link>
       <Eyebrow>Reading path</Eyebrow>
-      <Text style={styles.title}>{path.title}</Text>
+      <Text accessibilityRole="header" style={styles.title}>{path.title}</Text>
       <Text style={styles.description}>{path.description}</Text>
 
       {path.guiding_questions.length ? (
         <View style={styles.questions}>
-          <Text style={styles.questionHeading}>Questions to keep in mind</Text>
+          <Text accessibilityRole="header" style={styles.questionHeading}>Questions to keep in mind</Text>
           {path.guiding_questions.map((question) => <Text key={question} style={styles.question}>•  {question}</Text>)}
         </View>
       ) : null}
 
-      <Text style={styles.sectionTitle}>Read in this order</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Read in this order</Text>
       <View style={styles.rows}>
         {topicsForPath(path).map((topic, index) => (
           <TopicRow key={topic.id} topic={topic} leadingIndex={index + 1} />
@@ -50,8 +55,9 @@ export default function ReadingPathScreen() {
 
 function createStyles(palette: AppPalette) {
   return StyleSheet.create({
-    back: { color: palette.accent, fontSize: 14, fontWeight: "700", marginBottom: spacing.section },
-    recoveryLink: { color: palette.accent, fontWeight: "700", marginTop: spacing.section, minHeight: 44, textAlignVertical: "center" },
+    back: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginBottom: spacing.section },
+    recoveryLink: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginTop: spacing.section },
+    linkText: { color: palette.accent, fontWeight: "700", fontSize: 14 },
     title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 11 },
     description: { color: palette.textSecondary, fontSize: 16, lineHeight: 24 },
     questions: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.divider, borderRadius: 14, padding: 16, marginTop: spacing.section },

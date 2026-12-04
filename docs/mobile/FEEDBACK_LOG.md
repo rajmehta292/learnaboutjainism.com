@@ -1,5 +1,9 @@
 # TestFlight feedback log
 
+## Read-only status refresh — December 4, 2026
+
+The latest App Store Connect read returned the same 12 screenshot-feedback reports across builds 4, 5, 9, and 10, no crash reports, and no reports for build 11. The six build 10 themes are implemented in build 11, which is processed and assigned to the internal Family group. This confirms the feedback is addressed in the candidate's source and uploaded binary; it does not confirm that the owner has visually checked the fixes on an iPhone. Program 3 Cycle 4 accessibility changes are newer source and are not included in build 11.
+
 ## December 2, 2026 — build 4
 
 App Store Connect showed two screenshot-feedback reports from the app owner on an iPhone running iOS 27.2.1. Personal contact information and device identifiers are intentionally omitted here.

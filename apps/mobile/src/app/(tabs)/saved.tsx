@@ -2,6 +2,7 @@ import { Link, type Href } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Page from "../../components/Page";
 import TopicRow from "../../components/TopicRow";
+import { MIN_TOUCH_TARGET_SIZE } from "../../components/touch-target.mjs";
 import { topicById } from "../../data/catalog";
 import { useReadingState } from "../../lib/reading-state";
 import { useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
@@ -14,7 +15,7 @@ export default function SavedScreen() {
 
   return (
     <Page>
-      <Text style={styles.title}>My study</Text>
+      <Text accessibilityRole="header" style={styles.title}>My study</Text>
       <Text style={styles.intro}>Your saved topics and reading progress stay on this device.</Text>
       {storageError ? (
         <View style={styles.errorCard}>
@@ -28,7 +29,7 @@ export default function SavedScreen() {
         </View>
       ) : null}
 
-      <Text style={styles.sectionTitle}>Saved topics</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Saved topics</Text>
       {!ready ? <Text style={styles.empty}>Loading your reading list…</Text> : savedTopics.length ? (
         <View style={styles.rows}>{savedTopics.map((topic) => <TopicRow key={topic.id} topic={topic} />)}</View>
       ) : canWrite && !storageError ? (
@@ -36,14 +37,14 @@ export default function SavedScreen() {
           <Text style={styles.emptyTitle}>Your list is ready when you are</Text>
           <Text style={styles.empty}>Open a topic and choose “Save topic” to keep it here.</Text>
           <Link href="/(tabs)/library" asChild>
-            <Pressable accessibilityRole="button" style={styles.secondaryButton}>
+            <Pressable accessibilityRole="link" style={styles.secondaryButton}>
               <Text style={styles.secondaryButtonText}>Find a topic</Text>
             </Pressable>
           </Link>
         </View>
       ) : null}
 
-      <Text style={[styles.sectionTitle, styles.completedHeading]}>Completed reading</Text>
+      <Text accessibilityRole="header" style={[styles.sectionTitle, styles.completedHeading]}>Completed reading</Text>
       {completedTopics.length ? (
         <View style={styles.completedList}>
           {completedTopics.map((topic) => {
@@ -74,10 +75,10 @@ function createStyles(palette: AppPalette) {
     empty: { color: palette.textSecondary, fontSize: 14, lineHeight: 21, paddingVertical: 8 },
     errorCard: { backgroundColor: palette.surfaceDanger, borderRadius: 12, padding: 14, marginTop: 16 },
     errorText: { color: palette.destructive, fontSize: 14, lineHeight: 20 },
-    retryButton: { alignSelf: "flex-start", paddingVertical: 9, marginTop: 4 },
+    retryButton: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingVertical: 9, marginTop: 4 },
     retryText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
-    helpButton: { alignSelf: "flex-start", paddingVertical: 8, marginTop: 2 },
-    secondaryButton: { alignSelf: "flex-start", borderColor: palette.accent, borderWidth: 1, borderRadius: 9, paddingHorizontal: 15, paddingVertical: 10, marginTop: 7 },
+    helpButton: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingVertical: 8, marginTop: 2 },
+    secondaryButton: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, borderColor: palette.accent, borderWidth: 1, borderRadius: 9, paddingHorizontal: 15, paddingVertical: 10, marginTop: 7 },
     secondaryButtonText: { color: palette.accent, fontWeight: "700", fontSize: 14 },
     completedHeading: { marginTop: spacing.section + 4 },
     completedList: { borderTopWidth: 1, borderTopColor: palette.divider },

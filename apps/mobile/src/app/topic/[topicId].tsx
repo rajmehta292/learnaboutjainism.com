@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
+import { MIN_TOUCH_TARGET_SIZE } from "../../components/touch-target.mjs";
 import { formatSourceDetails } from "../../components/source-display.mjs";
 import { topicById } from "../../data/catalog";
 import { fetchTopic, getCachedTopic, type TopicArticle } from "../../lib/content";
@@ -72,9 +73,11 @@ export default function TopicScreen() {
   if (!metadata) {
     return (
       <Page>
-        <Text style={styles.title}>Topic not found</Text>
+        <Text accessibilityRole="header" style={styles.title}>Topic not found</Text>
         <Text style={styles.body}>This link does not match a topic in the library.</Text>
-        <Link href="/(tabs)/library" style={styles.aboutLink}>Browse topics</Link>
+        <Link href="/(tabs)/library" asChild>
+          <Pressable accessibilityRole="link" style={styles.aboutLink}><Text style={styles.aboutLinkText}>Browse topics</Text></Pressable>
+        </Link>
       </Page>
     );
   }
@@ -106,11 +109,11 @@ export default function TopicScreen() {
 
   return (
     <Page>
-      <Pressable accessibilityRole="button" onPress={returnToPreviousScreen} style={styles.back}>
+      <Pressable accessibilityRole="button" accessibilityLabel={router.canGoBack() ? "Go back" : "Open the topic library"} onPress={returnToPreviousScreen} style={styles.back}>
         <Text style={styles.backText}>{router.canGoBack() ? "‹  Back" : "‹  Topic library"}</Text>
       </Pressable>
       <Eyebrow>{currentArticle?.domain || metadata.domainTitle}</Eyebrow>
-      <Text style={styles.title}>{title}</Text>
+      <Text accessibilityRole="header" style={styles.title}>{title}</Text>
       {currentArticle && currentArticle.editorialStatus !== "reviewed" ? (
         <View style={styles.draftNotice}>
           <Text style={styles.draftTitle}>A starting point</Text>
@@ -179,7 +182,7 @@ export default function TopicScreen() {
 
       {reviewedSources.length ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Sources and further reading</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Sources and further reading</Text>
           <Text style={styles.reviewByline}>
             {reviewerDetails.join(" · ")}
           </Text>
@@ -205,7 +208,7 @@ export default function TopicScreen() {
 
       {currentArticle?.editorialStatus === "reviewed" && currentArticle.content.misconceptions?.length ? (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Common questions</Text>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>Common questions</Text>
           {currentArticle.content.misconceptions.map((item, index) => (
             <View key={index} style={styles.question}>
               <Text style={styles.questionTitle}>{item.myth}</Text>
@@ -215,14 +218,16 @@ export default function TopicScreen() {
         </View>
       ) : null}
 
-      <Link href="/(tabs)/about" style={styles.aboutLink}>About this library  ›</Link>
+      <Link href="/(tabs)/about" asChild>
+        <Pressable accessibilityRole="link" style={styles.aboutLink}><Text style={styles.aboutLinkText}>About this library  ›</Text></Pressable>
+      </Link>
     </Page>
   );
 }
 
 function createStyles(palette: AppPalette) {
   return StyleSheet.create({
-    back: { alignSelf: "flex-start", paddingVertical: 5, marginBottom: spacing.card },
+    back: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginBottom: spacing.card },
     backText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 12 },
     body: { color: palette.textPrimary, fontSize: 17, lineHeight: 27, marginTop: 16 },
@@ -230,7 +235,7 @@ function createStyles(palette: AppPalette) {
     draftTitle: { color: palette.statusDraft, fontWeight: "700", fontSize: 14, marginBottom: 4 },
     draftBody: { color: palette.textSecondary, fontSize: 13, lineHeight: 19 },
     actions: { flexDirection: "row", flexWrap: "wrap", gap: 9, marginBottom: 16 },
-    actionButton: { borderWidth: 1, borderColor: palette.accent, borderRadius: 9, paddingHorizontal: 13, paddingVertical: 10 },
+    actionButton: { minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", borderWidth: 1, borderColor: palette.accent, borderRadius: 9, paddingHorizontal: 13, paddingVertical: 10 },
     actionText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     completeButton: { backgroundColor: palette.accent },
     completeText: { color: palette.accentText },
@@ -244,17 +249,18 @@ function createStyles(palette: AppPalette) {
     disabled: { opacity: 0.5 },
     storageError: { backgroundColor: palette.surfaceDanger, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 13 },
     storageErrorText: { color: palette.destructive, fontSize: 13, lineHeight: 19 },
-    retryButton: { alignSelf: "flex-start", paddingVertical: 7, marginTop: 2 },
+    retryButton: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingVertical: 7, marginTop: 2 },
     retryText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     section: { borderTopWidth: 1, borderTopColor: palette.divider, marginTop: spacing.section, paddingTop: 17 },
     sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginBottom: 10 },
     source: { borderBottomWidth: 1, borderBottomColor: palette.divider, paddingVertical: 13 },
-    sourceLink: { minHeight: 44, justifyContent: "center" },
+    sourceLink: { minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center" },
     sourceTitle: { color: palette.accent, fontSize: 15, fontWeight: "700", lineHeight: 21 },
     sourceMeta: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
     reviewByline: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 8 },
     question: { borderBottomWidth: 1, borderBottomColor: palette.divider, paddingVertical: 13 },
     questionTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15, lineHeight: 21 },
-    aboutLink: { color: palette.accent, fontSize: 14, fontWeight: "700", marginTop: spacing.section },
+    aboutLink: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginTop: spacing.section },
+    aboutLinkText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
   });
 }

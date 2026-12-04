@@ -38,6 +38,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 15. [UI16 device checklist](UI16_DEVICE_CHECKLIST.md): what the owner can check on iPhone, what requires external iPad access, and the Android device blocker.
 16. [Reader states](READER_STATES.md): loading, empty, offline, and recovery messages in plain language.
 17. [Mobile performance notes](PERFORMANCE.md): how the Library search comparison was measured and what it does not prove.
+18. [Accessibility checks](ACCESSIBILITY_AUDIT.md): accessible names, headings, touch targets, text scaling, and the iPhone/iPad/Android device checklist.
 
 ## Generated status snapshot
 

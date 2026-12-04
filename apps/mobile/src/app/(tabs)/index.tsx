@@ -6,6 +6,7 @@ import Page from "../../components/Page";
 import SectionHeading from "../../components/SectionHeading";
 import { splitStudyPaths } from "../../components/study-path-sections.mjs";
 import TopicRow from "../../components/TopicRow";
+import { MIN_TOUCH_TARGET_SIZE } from "../../components/touch-target.mjs";
 import { readingPaths, topicsForPath, type ReadingPath } from "../../data/catalog";
 import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
 import { loadReflectionThemeChoices } from "../../lib/reflection-reminders";
@@ -88,12 +89,12 @@ export default function StudyScreen() {
     <Page>
       <View style={styles.hero}>
         <Eyebrow>A learning library</Eyebrow>
-        <Text style={styles.title}>Learn About Jainism</Text>
+        <Text accessibilityRole="header" style={styles.title}>Learn About Jainism</Text>
         <Text style={styles.lead}>
           A calm place to explore Jain teachings, texts, history, and living communities.
         </Text>
         <Link href="/(tabs)/library" asChild>
-          <Pressable accessibilityRole="button" style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}>
+          <Pressable accessibilityRole="link" style={({ pressed }) => [styles.primaryButton, pressed && styles.buttonPressed]}>
             <Text style={styles.primaryButtonText}>Browse the library</Text>
             <Text accessibilityElementsHidden style={styles.primaryButtonArrow}>→</Text>
           </Pressable>
@@ -175,16 +176,16 @@ function createStyles(palette: AppPalette) {
     dailyEyebrow: { color: palette.accent, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
     dailyTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 22, lineHeight: 28, marginTop: 8 },
     dailyPrompt: { color: palette.textPrimary, fontSize: 16, lineHeight: 24, marginTop: 8 },
-    dailyAction: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, marginTop: 5 },
+    dailyAction: { alignSelf: "flex-start", justifyContent: "center", minHeight: MIN_TOUCH_TARGET_SIZE, marginTop: 5 },
     dailyActionText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     dailyNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
     preferenceNotice: { marginTop: spacing.section, backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16 },
     preferenceNoticeText: { color: palette.textPrimary, fontSize: 14, lineHeight: 21 },
-    preferenceAction: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingRight: 8 },
+    preferenceAction: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingVertical: 8, paddingRight: 8 },
     preferenceActionText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 36, lineHeight: 43, marginTop: 5, marginBottom: 12 },
     lead: { color: palette.textSecondary, fontSize: 16, lineHeight: 24, marginBottom: 12 },
-    primaryButton: { alignSelf: "flex-start", minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },
+    primaryButton: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },
     primaryButtonText: { color: palette.accent, fontWeight: "700", fontSize: 16 },
     primaryButtonArrow: { color: palette.accent, fontSize: 20, lineHeight: 24 },
     buttonPressed: { opacity: 0.65 },

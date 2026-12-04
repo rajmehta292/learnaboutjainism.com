@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
+import { MIN_TOUCH_TARGET_SIZE } from "../../components/touch-target.mjs";
 import { reflectionForToday, reflectionThemes, reflectionsForThemes } from "../../data/reflections";
 import {
   applyReflectionReminderSettings,
@@ -190,10 +191,10 @@ export default function ReflectScreen() {
   return (
     <Page>
       <Eyebrow>Reflection and reminders</Eyebrow>
-      <Text style={styles.title}>Reflect</Text>
+      <Text accessibilityRole="header" style={styles.title}>Reflect</Text>
       <Text style={styles.intro}>Choose a reflection, write privately, or set a local reminder for a practice you already follow. These are separate choices; a reminder is scheduled only after you turn it on and save.</Text>
 
-      <Text style={styles.subhead}>Themes for the daily prompt</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>Themes for the daily prompt</Text>
       <Text style={styles.helper}>Choose one or more themes for the prompt shown on Study. Clear every choice to draw from all five themes.</Text>
       <View style={styles.themeList}>
         {reflectionThemes.map((theme) => {
@@ -244,7 +245,7 @@ export default function ReflectScreen() {
           </Pressable>
         </Link>
         <Link href={{ pathname: "/journal", params: { reflectionId: reflection.id } }} asChild>
-          <Pressable accessibilityRole="button" style={styles.journalLink}>
+          <Pressable accessibilityRole="link" style={styles.journalLink}>
             <Text style={styles.journalLinkTitle}>Write about this reflection</Text>
             <Text style={styles.journalLinkArrow}>›</Text>
           </Pressable>
@@ -256,7 +257,7 @@ export default function ReflectScreen() {
         <Text style={styles.noticeText}>Each question is a contemporary reflection linked to a reading. It is not a scriptural quotation, a vow, or a measure of anyone&apos;s practice.</Text>
       </View>
 
-      <Text style={styles.sectionTitle}>Choose where today&apos;s prompt appears</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Choose where today&apos;s prompt appears</Text>
       {!homePreferenceReady && !homePreferenceError ? <Text accessibilityRole="status" style={styles.helper}>Checking your saved display choice…</Text> : null}
       {homePreferenceError ? (
         <View style={styles.recoveryCard}>
@@ -283,7 +284,7 @@ export default function ReflectScreen() {
         <Text style={styles.privacyNote}>Saved themes shape the prompt shown on Study. This is a separate display choice and never schedules a notification or tracks whether you read it.</Text>
       </View>
 
-      <Text style={styles.sectionTitle}>Choose your reminders</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>Choose your reminders</Text>
       <Text style={styles.helper}>Nothing is scheduled unless you choose a time, at least one day and one kind of reminder, turn reminders on, and save.</Text>
 
       {loadError ? (
@@ -328,7 +329,7 @@ export default function ReflectScreen() {
         <Text style={styles.privacyNote}>The lock-screen message stays general. Your selected themes, practice label, and schedule stay on this device and are not sent to the website.</Text>
       </View>
 
-      <Text style={styles.subhead}>Time</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>Time</Text>
       <View style={styles.timeCard}>
         <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" disabled={!canEdit} onPress={() => changeTime(-15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
           <Text style={styles.timeAdjustText}>− 15 min</Text>
@@ -340,7 +341,7 @@ export default function ReflectScreen() {
       </View>
       <Text style={styles.footnote}>The time follows your device&apos;s local time zone. Delivery can vary with device power-saving settings.</Text>
 
-      <Text style={styles.subhead}>Days</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>Days</Text>
       <View style={styles.choiceRow}>
         {weekdays.map((day) => {
           const selected = draft.weekdays.includes(day.id);
@@ -360,7 +361,7 @@ export default function ReflectScreen() {
         })}
       </View>
 
-      <Text style={styles.subhead}>Practice reminder</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>Practice reminder</Text>
       <View style={styles.settingCard}>
         <Pressable
           accessibilityRole="checkbox"
@@ -416,16 +417,16 @@ function createStyles(palette: AppPalette) {
     reflectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
     prompt: { color: palette.textPrimary, fontSize: 17, lineHeight: 26, marginTop: 12 },
     context: { color: palette.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 12 },
-    sourceLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingVertical: 10, marginTop: 3 },
+    sourceLink: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingVertical: 10, marginTop: 3 },
     sourceLinkText: { color: palette.accent, fontSize: 12, fontWeight: "700", lineHeight: 18 },
     promptChoiceHint: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 8 },
-    topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
+    topicLink: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginTop: 8 },
     topicLinkText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     notice: { backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16, marginTop: 14 },
     recoveryCard: { backgroundColor: palette.surfaceMuted, borderColor: palette.divider, borderWidth: 1, borderRadius: 14, padding: 16, marginTop: 14 },
-    recoveryButton: { minHeight: 44, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, marginTop: 10, paddingHorizontal: 14 },
+    recoveryButton: { minHeight: MIN_TOUCH_TARGET_SIZE, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, marginTop: 10, paddingHorizontal: 14 },
     recoveryButtonText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
-    recoveryHelpLink: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 8, marginTop: 4 },
+    recoveryHelpLink: { minHeight: MIN_TOUCH_TARGET_SIZE, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 8, marginTop: 4 },
     recoveryHelpText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     noticeTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15, marginBottom: 6 },
     noticeText: { color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
@@ -438,15 +439,15 @@ function createStyles(palette: AppPalette) {
     settingDescription: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
     privacyNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, borderTopWidth: 1, borderTopColor: palette.divider, paddingTop: 10, marginTop: 12 },
     fieldLabel: { color: palette.textPrimary, fontSize: 13, fontWeight: "700", marginTop: 14, marginBottom: 7 },
-    practiceInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: 46, paddingHorizontal: 12, fontSize: 14 },
+    practiceInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: MIN_TOUCH_TARGET_SIZE, paddingHorizontal: 12, fontSize: 14 },
     subhead: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", marginTop: 20, marginBottom: 9 },
     timeCard: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 12, minHeight: 60, paddingHorizontal: 10 },
-    timeAdjust: { borderRadius: 8, minHeight: 44, justifyContent: "center", paddingHorizontal: 9 },
+    timeAdjust: { borderRadius: 8, minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", paddingHorizontal: 9 },
     timeAdjustText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     time: { color: palette.textPrimary, fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
     footnote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 7 },
     choiceRow: { flexDirection: "row", justifyContent: "space-between", gap: 6 },
-    dayChoice: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 10, borderColor: palette.divider, borderWidth: 1, backgroundColor: palette.surface },
+    dayChoice: { flex: 1, minHeight: MIN_TOUCH_TARGET_SIZE, alignItems: "center", justifyContent: "center", borderRadius: 10, borderColor: palette.divider, borderWidth: 1, backgroundColor: palette.surface },
     dayText: { color: palette.textSecondary, fontSize: 12, fontWeight: "700" },
     choiceSelected: { backgroundColor: palette.accent, borderColor: palette.accent },
     choiceTextSelected: { color: palette.accentText },
