@@ -6,6 +6,7 @@ import {
   parsePublishedContentResponse,
   parseStaticTopicResponse,
   RequestTimeoutError,
+  sanitizeCachedTopicArticle,
 } from "../src/lib/content-model.mjs";
 
 const topicId = "D01.T001";
@@ -15,11 +16,12 @@ test("static topic responses must match the requested catalog ID and shape", () 
   const parsed = parseStaticTopicResponse({
     success: true,
     topic: { id: topicId, title: "A topic", domain: "Foundations" },
-    content,
+    content: { ...content, primary_sources: [{ title: "Unverified lead", notes: "Keep this out of reader content." }] },
     editorialStatus: "reviewed",
   }, topicId);
   assert.equal(parsed.title, "A topic");
   assert.equal(parsed.editorialStatus, "draft", "a review label without review evidence stays a draft");
+  assert.deepEqual(parsed.content, content, "unverified legacy sources are removed from reader content");
   assert.throws(() => parseStaticTopicResponse({
     success: true,
     topic: { id: "D99.T999", title: "A topic", domain: "Foundations" },
@@ -29,9 +31,28 @@ test("static topic responses must match the requested catalog ID and shape", () 
   assert.throws(() => parseStaticTopicResponse({
     success: true,
     topic: { id: topicId, title: "A topic", domain: "Foundations" },
+    content: { primary_sources: [{ title: "Unverified lead" }] },
+    editorialStatus: "draft",
+  }, topicId), /reader-facing content/);
+  assert.throws(() => parseStaticTopicResponse({
+    success: true,
+    topic: { id: topicId, title: "A topic", domain: "Foundations" },
     content: [],
     editorialStatus: "draft",
   }, topicId), /expected format/);
+});
+
+test("review status requires a real calendar date as well as complete source details", () => {
+  const review = {
+    status: "reviewed",
+    reviewed_by: "Jain studies reviewer",
+    reviewer_qualification: "Textual studies",
+    reviewed_on: "2026-12-03",
+    sources: [{ title: "A text", url: "https://example.test/text", source_type: "Primary text", locator: "Chapter 1, verse 2" }],
+  };
+  const topic = { id: topicId, title: "A topic", domain: "Foundations" };
+  assert.equal(parseStaticTopicResponse({ success: true, topic, content: { ...content, editorial_review: review }, editorialStatus: "reviewed" }, topicId).editorialStatus, "reviewed");
+  assert.equal(parseStaticTopicResponse({ success: true, topic, content: { ...content, editorial_review: { ...review, reviewed_on: "2026-99-03" } }, editorialStatus: "reviewed" }, topicId).editorialStatus, "draft");
 });
 
 test("optional published content accepts an empty response and rejects malformed content", () => {
@@ -39,12 +60,31 @@ test("optional published content accepts an empty response and rejects malformed
   assert.equal(parsePublishedContentResponse({ error: "not published" }), null);
   assert.throws(() => parsePublishedContentResponse({ publishedContent: [] }), /expected format/);
   assert.throws(() => parsePublishedContentResponse({ publishedContent: { overview: 42 } }), /expected format/);
+  assert.throws(() => parsePublishedContentResponse({ publishedContent: { primary_sources: [{ title: "Unverified lead" }] } }), /reader-facing content/);
 });
 
 test("cached article validation binds the article to its topic and review evidence", () => {
   assert.equal(isTopicArticle({ id: topicId, title: "A topic", domain: "Foundations", content, editorialStatus: "draft" }, topicId), true);
   assert.equal(isTopicArticle({ id: "D01.T002", title: "A topic", domain: "Foundations", content, editorialStatus: "draft" }, topicId), false);
   assert.equal(isTopicArticle({ id: topicId, title: "A topic", domain: "Foundations", content, editorialStatus: "reviewed" }, topicId), false);
+});
+
+test("older cached article records are reduced to reader-facing fields", () => {
+  const cached = sanitizeCachedTopicArticle({
+    id: topicId,
+    title: "A topic",
+    domain: "Foundations",
+    content: { ...content, primary_sources: [{ title: "Unverified lead" }], private_note: "internal" },
+    editorialStatus: "draft",
+    unrecognizedField: "discarded",
+  }, topicId);
+  assert.deepEqual(cached, {
+    id: topicId,
+    title: "A topic",
+    domain: "Foundations",
+    content,
+    editorialStatus: "draft",
+  });
 });
 
 test("request timeout aborts a stalled native fetch and rejects with a typed error", async () => {

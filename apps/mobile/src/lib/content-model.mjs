@@ -1,3 +1,8 @@
+import {
+  hasCompleteEditorialReview,
+  sanitizeReaderFacingTopic,
+} from "../../../../src/lib/reader-content.mjs";
+
 export const MAX_TOPIC_RESPONSE_CHARS = 512_000;
 
 export class RequestTimeoutError extends Error {
@@ -15,30 +20,6 @@ function abortError() {
 
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function isCompleteReview(review) {
-  return Boolean(
-    isRecord(review) &&
-      review.status === "reviewed" &&
-      typeof review.reviewed_by === "string" && review.reviewed_by.trim() &&
-      typeof review.reviewer_qualification === "string" && review.reviewer_qualification.trim() &&
-      typeof review.reviewed_on === "string" && /^\d{4}-\d{2}-\d{2}$/.test(review.reviewed_on) &&
-      Array.isArray(review.sources) && review.sources.length > 0 &&
-      review.sources.every((source) => {
-        if (!isRecord(source) || typeof source.url !== "string") return false;
-        try {
-          return Boolean(
-            typeof source.title === "string" && source.title.trim() &&
-              new URL(source.url).protocol === "https:" &&
-              typeof source.source_type === "string" && source.source_type.trim() &&
-              typeof source.locator === "string" && source.locator.trim(),
-          );
-        } catch {
-          return false;
-        }
-      }),
-  );
 }
 
 export function isTopicContent(value) {
@@ -68,13 +49,16 @@ export function parseStaticTopicResponse(value, topicId) {
   ) {
     throw new Error("The article response was not in the expected format.");
   }
+  const reviewed = value.editorialStatus === "reviewed" && hasCompleteEditorialReview(value.content.editorial_review);
+  const content = sanitizeReaderFacingTopic(value.content, reviewed);
+  if (!content.title && !content.overview) {
+    throw new Error("The article response did not contain reader-facing content.");
+  }
   return {
-    content: value.content,
+    content,
     title: value.topic.title.trim(),
     domain: value.topic.domain.trim(),
-    editorialStatus: value.editorialStatus === "reviewed" && isCompleteReview(value.content.editorial_review)
-      ? "reviewed"
-      : "draft",
+    editorialStatus: reviewed ? "reviewed" : "draft",
   };
 }
 
@@ -83,9 +67,14 @@ export function parsePublishedContentResponse(value) {
   if (!isTopicContent(value.publishedContent)) {
     throw new Error("The published article response was not in the expected format.");
   }
+  const reviewed = hasCompleteEditorialReview(value.publishedContent.editorial_review);
+  const content = sanitizeReaderFacingTopic(value.publishedContent, reviewed);
+  if (!content.title && !content.overview) {
+    throw new Error("The published article response did not contain reader-facing content.");
+  }
   return {
-    content: value.publishedContent,
-    editorialStatus: isCompleteReview(value.publishedContent.editorial_review) ? "reviewed" : "draft",
+    content,
+    editorialStatus: reviewed ? "reviewed" : "draft",
   };
 }
 
@@ -97,8 +86,22 @@ export function isTopicArticle(value, expectedId) {
       typeof value.domain === "string" && value.domain.trim() &&
       isTopicContent(value.content) &&
       (value.editorialStatus === "draft" || value.editorialStatus === "reviewed") &&
-      (value.editorialStatus !== "reviewed" || isCompleteReview(value.content.editorial_review)),
+      (value.editorialStatus !== "reviewed" || hasCompleteEditorialReview(value.content.editorial_review)),
   );
+}
+
+export function sanitizeCachedTopicArticle(value, expectedId) {
+  if (!isTopicArticle(value, expectedId)) return null;
+  const reviewed = value.editorialStatus === "reviewed" && hasCompleteEditorialReview(value.content.editorial_review);
+  const content = sanitizeReaderFacingTopic(value.content, reviewed);
+  if (!content.title && !content.overview) return null;
+  return {
+    id: value.id,
+    title: value.title,
+    domain: value.domain,
+    content,
+    editorialStatus: reviewed ? "reviewed" : "draft",
+  };
 }
 
 export async function fetchJsonWithTimeout(url, {

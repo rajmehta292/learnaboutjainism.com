@@ -1486,6 +1486,8 @@ html:lang(hi-IN) .reader-tools {
 }
 
 .topic-intro-notice {
+  display: grid;
+  gap: 0.65rem;
   max-width: 68ch;
   margin: 1.5rem 0 0;
   padding: 0.9rem 1rem;
@@ -1495,6 +1497,9 @@ html:lang(hi-IN) .reader-tools {
   font-size: 0.9rem;
   line-height: 1.65;
 }
+
+.topic-intro-notice p { margin: 0; }
+.topic-intro-notice a { width: fit-content; color: var(--color-leaf); font-size: 0.85rem; font-weight: 650; text-underline-offset: 3px; }
 
 .prose-reading em {
   font-style: italic;

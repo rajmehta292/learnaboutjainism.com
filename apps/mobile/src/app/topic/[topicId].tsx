@@ -66,9 +66,8 @@ export default function TopicScreen() {
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1").trim())
     .filter(Boolean);
-  const reviewedSources = article?.editorialStatus === "reviewed"
-    ? article.content.editorial_review?.sources ?? []
-    : [];
+  const reviewRecord = article?.editorialStatus === "reviewed" ? article.content.editorial_review : undefined;
+  const reviewedSources = reviewRecord?.sources ?? [];
   const returnToPreviousScreen = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/library");
@@ -83,8 +82,8 @@ export default function TopicScreen() {
       <Text style={styles.title}>{title}</Text>
       {article && article.editorialStatus !== "reviewed" ? (
         <View style={styles.draftNotice}>
-          <Text style={styles.draftTitle}>A brief introduction</Text>
-          <Text style={styles.draftBody}>Jain communities hold a range of perspectives. This introduction is one place to begin exploring the topic.</Text>
+          <Text style={styles.draftTitle}>A starting point</Text>
+          <Text style={styles.draftBody}>This introduction has not yet completed the library’s source review. Jain communities may explain some topics differently. References appear after we confirm the text, edition, and exact passage.</Text>
         </View>
       ) : null}
 
@@ -133,6 +132,9 @@ export default function TopicScreen() {
       {reviewedSources.length ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Sources and further reading</Text>
+          <Text style={styles.reviewByline}>
+            Reviewed by {reviewRecord?.reviewed_by} · {reviewRecord?.reviewer_qualification} · Review date: {reviewRecord?.reviewed_on}
+          </Text>
           {reviewedSources.map((source, index) => (
             <View key={`${source.title ?? "source"}-${index}`} style={styles.source}>
               {source.url?.startsWith("https://") ? (
@@ -195,6 +197,7 @@ const styles = StyleSheet.create({
   source: { borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 13 },
   sourceTitle: { color: colors.leaf, fontSize: 15, fontWeight: "700", lineHeight: 21 },
   sourceMeta: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 6 },
+  reviewByline: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginBottom: 8 },
   question: { borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 13 },
   questionTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, lineHeight: 21 },
   aboutLink: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginTop: spacing.section },

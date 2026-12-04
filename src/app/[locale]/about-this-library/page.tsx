@@ -52,6 +52,11 @@ export default async function AboutThisLibraryPage({ params }: { params: Promise
         <section className="editorial-copy">
           <p>{copy.draftCopy}</p>
 
+          <section aria-labelledby="source-review-heading">
+            <h2 id="source-review-heading">{copy.sourceReviewHeading}</h2>
+            <p>{copy.sourceReviewCopy}</p>
+          </section>
+
           <h2>{copy.sourcesHeading}</h2>
           <ul className="reference-list">
             <li>

@@ -3,14 +3,13 @@
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Link } from "@/i18n/routing";
 import ReadingTools from "@/components/ReadingTools";
-import { hasCompleteEditorialReview } from "@/lib/editorial-review";
+import { hasCompleteEditorialReview, sanitizeReaderFacingTopic } from "@/lib/editorial-review";
 
 type Source = Record<string, string | undefined> & { title?: string };
 type TopicLink = { title: string; id: string };
 type TopicContent = {
   title?: string;
   overview?: string;
-  primary_sources?: Source[];
   editorial_review?: {
     status?: string;
     reviewed_by?: string;
@@ -61,6 +60,11 @@ export default function TopicExperience({
   initialNeedsReview,
   needsReviewLabel,
   draftNotice,
+  aboutLabel,
+  topicSourcesHeading,
+  reviewedByLabel,
+  reviewDateLabel,
+  locale,
 }: {
   topicId: string;
   title: string;
@@ -70,6 +74,11 @@ export default function TopicExperience({
   initialNeedsReview: boolean;
   needsReviewLabel: string;
   draftNotice: string;
+  aboutLabel: string;
+  topicSourcesHeading: string;
+  reviewedByLabel: string;
+  reviewDateLabel: string;
+  locale: "en" | "hi" | "gu";
 }) {
   const [content, setContent] = useState(initialContent);
   const [needsReview, setNeedsReview] = useState(initialNeedsReview);
@@ -81,10 +90,13 @@ export default function TopicExperience({
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (!active || !result?.publishedContent || typeof result.publishedContent !== "object") return;
-        setContent(result.publishedContent as TopicContent);
-        setNeedsReview(!hasCompleteEditorialReview(result.publishedContent.editorial_review));
-        document.title = `${String(result.publishedContent.title || originalTitle)} · Jainism`;
-        if (hasCompleteEditorialReview(result.publishedContent.editorial_review)) {
+        const readerContent = sanitizeReaderFacingTopic(result.publishedContent);
+        if (!readerContent.title && !readerContent.overview) return;
+        setContent(readerContent);
+        const isReviewed = hasCompleteEditorialReview(readerContent.editorial_review);
+        setNeedsReview(!isReviewed);
+        document.title = `${readerContent.title || originalTitle} · Jainism`;
+        if (isReviewed) {
           document.querySelector('meta[name="robots"]')?.setAttribute("content", "index, follow");
         }
       })
@@ -95,6 +107,11 @@ export default function TopicExperience({
   const paragraphs = (content.overview ?? "").split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
   const reviewed = hasCompleteEditorialReview(content.editorial_review);
   const sources = reviewed ? content.editorial_review?.sources ?? [] : [];
+  const reviewDate = content.editorial_review?.reviewed_on;
+  const reviewLocale = locale === "hi" ? "hi-IN" : locale === "gu" ? "gu-IN" : "en-US";
+  const formattedReviewDate = reviewDate
+    ? new Intl.DateTimeFormat(reviewLocale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${reviewDate}T00:00:00.000Z`))
+    : "";
 
   return (
     <main id="main-content">
@@ -117,11 +134,19 @@ export default function TopicExperience({
           <div className="prose-reading">{paragraphs.map((paragraph, index) => <p key={index}>{renderInline(paragraph, topicId, topicLinks)}</p>)}</div>
         ) : <p className="empty-state">More on this topic will be added here.</p>}
 
-        {needsReview && <p className="topic-intro-notice">{draftNotice}</p>}
+        {needsReview && (
+          <aside className="topic-intro-notice" aria-label={needsReviewLabel}>
+            <p>{draftNotice}</p>
+            <Link href="/about-this-library">{aboutLabel} <span aria-hidden="true">→</span></Link>
+          </aside>
+        )}
 
         {sources.length > 0 && (
           <section className="verified-references" aria-labelledby="topic-sources-title">
-            <h2 id="topic-sources-title">Sources and further reading</h2>
+            <h2 id="topic-sources-title">{topicSourcesHeading}</h2>
+            <p className="review-byline">
+              {reviewedByLabel}: {content.editorial_review?.reviewed_by} · {content.editorial_review?.reviewer_qualification} · {reviewDateLabel}: {formattedReviewDate}
+            </p>
             <ul>{sources.map((source, index) => <li key={`${source.title ?? "source"}-${index}`}>
               {source.url?.startsWith("https://") ? <a href={source.url} target="_blank" rel="noreferrer">{source.title || "Untitled source"}</a> : <strong>{source.title || "Untitled source"}</strong>}
               {source.author && <p>{source.author}</p>}

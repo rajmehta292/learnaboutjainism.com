@@ -14,6 +14,7 @@ export function parsePublishedContentResponse(value: unknown): {
   editorialStatus: TopicArticle["editorialStatus"];
 } | null;
 export function isTopicArticle(value: unknown, expectedId: string): value is TopicArticle;
+export function sanitizeCachedTopicArticle(value: unknown, expectedId: string): TopicArticle | null;
 export function fetchJsonWithTimeout(
   url: string,
   options: {

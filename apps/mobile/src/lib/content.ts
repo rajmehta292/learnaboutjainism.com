@@ -2,9 +2,9 @@ import Storage from "expo-sqlite/kv-store";
 import { topicById } from "../data/catalog";
 import {
   fetchJsonWithTimeout,
-  isTopicArticle,
   parsePublishedContentResponse,
   parseStaticTopicResponse,
+  sanitizeCachedTopicArticle,
 } from "./content-model.mjs";
 
 const API_ROOT = process.env.EXPO_PUBLIC_API_ROOT || "https://learnaboutjainism.com/api";
@@ -58,7 +58,7 @@ export async function getCachedTopic(topicId: string): Promise<TopicArticle | nu
     const raw = await Storage.getItem(cacheKey(topicId));
     if (!raw) return null;
     const cached: unknown = JSON.parse(raw);
-    return isTopicArticle(cached, topicId) ? cached : null;
+    return sanitizeCachedTopicArticle(cached, topicId);
   } catch {
     return null;
   }

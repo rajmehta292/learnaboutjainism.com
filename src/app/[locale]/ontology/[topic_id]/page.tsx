@@ -7,7 +7,7 @@ import TranslationInProgressContent from "@/components/TranslationInProgressCont
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
 import type { SiteLocale } from "@/i18n/routing";
-import { hasCompleteEditorialReview } from "@/lib/editorial-review";
+import { hasCompleteEditorialReview, sanitizeReaderFacingTopic } from "@/lib/editorial-review";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
 type TopicRecord = {
@@ -37,7 +37,6 @@ type EditorialReview = {
 type TopicData = {
   overview?: string;
   title?: string;
-  primary_sources?: Array<Record<string, string | undefined>>;
   misconceptions?: Array<{ myth: string; reality: string }>;
   editorial_review?: EditorialReview;
 };
@@ -132,29 +131,41 @@ export default async function TopicPage({
 
   const data = getTopicData(topic_id);
   if (!data) {
+    const messages = getMessages(locale as SiteLocale);
     return (
       <TopicExperience
         topicId={topic_id}
         title={topic.title}
         domain={topic.domain}
-        initialContent={{ title: topic.title, overview: "" }}
+        initialContent={sanitizeReaderFacingTopic({ title: topic.title, overview: "" })}
         topicLinks={topicLinks}
         initialNeedsReview
-        needsReviewLabel={getMessages(locale as SiteLocale).Navigation.needsReview}
-        draftNotice={getMessages(locale as SiteLocale).Navigation.topicIntroNotice}
+        needsReviewLabel={messages.Navigation.needsReview}
+        draftNotice={messages.Navigation.topicIntroNotice}
+        aboutLabel={messages.Navigation.footerAbout}
+        topicSourcesHeading={messages.Editorial.topicSourcesHeading}
+        reviewedByLabel={messages.Editorial.reviewedByLabel}
+        reviewDateLabel={messages.Editorial.reviewDateLabel}
+        locale={locale as SiteLocale}
       />
     );
   }
 
   const reviewed = hasCompleteEditorialReview(data.editorial_review);
+  const messages = getMessages(locale as SiteLocale);
   return <TopicExperience
     topicId={topic_id}
     title={topic.title}
     domain={topic.domain}
-    initialContent={data}
+    initialContent={sanitizeReaderFacingTopic(data, reviewed)}
     topicLinks={topicLinks}
     initialNeedsReview={!reviewed}
-    needsReviewLabel={getMessages(locale as SiteLocale).Navigation.needsReview}
-    draftNotice={getMessages(locale as SiteLocale).Navigation.topicIntroNotice}
+    needsReviewLabel={messages.Navigation.needsReview}
+    draftNotice={messages.Navigation.topicIntroNotice}
+    aboutLabel={messages.Navigation.footerAbout}
+    topicSourcesHeading={messages.Editorial.topicSourcesHeading}
+    reviewedByLabel={messages.Editorial.reviewedByLabel}
+    reviewDateLabel={messages.Editorial.reviewDateLabel}
+    locale={locale as SiteLocale}
   />;
 }

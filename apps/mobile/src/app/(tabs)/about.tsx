@@ -26,6 +26,13 @@ export default function AboutScreen() {
         </Text>
       </View>
 
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>How references are checked</Text>
+        <Text style={styles.noticeText}>
+          We show references after a reviewer records their background and review date and confirms the text, edition, and exact passage. A topic marked “A starting point” has not completed that process. A source review helps you follow the material; it does not mean every Jain community shares one interpretation.
+        </Text>
+      </View>
+
       <Text style={styles.sectionTitle}>Learn more</Text>
       <View style={styles.links}>
         {links.map((link) => (

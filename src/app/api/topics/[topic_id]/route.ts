@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import ontology from "@/data/ontology.json";
-import { hasCompleteEditorialReview } from "@/lib/editorial-review";
+import { hasCompleteEditorialReview, sanitizeReaderFacingTopic } from "@/lib/editorial-review";
 
 type TopicIndexRecord = {
   topic_id: string;
@@ -55,7 +55,7 @@ export async function GET(
         title: content.title?.trim() || indexedTopic.title,
         domain: indexedTopic.domain,
       },
-      content,
+      content: sanitizeReaderFacingTopic(content, reviewed),
       editorialStatus: reviewed ? "reviewed" : "draft",
       editorialNote: "This topic is a starting point. Explore reliable sources and the perspectives of different Jain communities as you continue learning.",
     });
