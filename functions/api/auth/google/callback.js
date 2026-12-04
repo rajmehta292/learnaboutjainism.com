@@ -7,6 +7,7 @@ import {
   setSessionCookie,
   signInLocation,
 } from "../../../_shared/reader-auth.js";
+import { fetchAuthProvider } from "../../../_shared/provider-fetch.js";
 
 let cachedGoogleKeys = null;
 let cachedGoogleKeysUntil = 0;
@@ -18,7 +19,7 @@ function decodeJson(value) {
 
 async function googleKeys() {
   if (cachedGoogleKeys && Date.now() < cachedGoogleKeysUntil) return cachedGoogleKeys;
-  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs", { headers: { accept: "application/json" } });
+  const response = await fetchAuthProvider("https://www.googleapis.com/oauth2/v3/certs", { headers: { accept: "application/json" } });
   if (!response.ok) throw new Error("Google signing keys could not be loaded.");
   const data = await response.json();
   if (!Array.isArray(data.keys)) throw new Error("Google signing keys were invalid.");
@@ -100,7 +101,7 @@ export async function onRequestGet(context) {
   }
 
   try {
-    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    const tokenResponse = await fetchAuthProvider("https://oauth2.googleapis.com/token", {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded", accept: "application/json" },
       body: new URLSearchParams({

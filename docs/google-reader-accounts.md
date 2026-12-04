@@ -42,6 +42,10 @@ Every successful Google sign-in receives a reader account. Only emails listed in
 
 The existing Cloudflare Access editor flow remains available as a second sign-in method.
 
+## Sign-in provider timeouts and errors
+
+The server gives each Google token or signing-key request and each Cloudflare Access signing-key request up to five seconds. A timeout, failed provider response, or unusable signing-key response is handled with a generic message; upstream response details are not shown to readers or librarians. If Google sign-in fails, the temporary sign-in cookie is cleared and the person can start a new sign-in. The app does not retry an authorization-code exchange automatically because Google may already have consumed that one-time code before a network timeout. If Access signing keys are temporarily unavailable, the editor API returns a generic temporary-unavailable response; an invalid or expired Access token remains an authentication failure.
+
 ## Reader data
 
 Accounts can save topics, mark them complete, see recently opened topics, and save private notes on topic pages. Account APIs require the signed-in session and scope every database read and write to that account. Notes are plain text, limited to 20,000 characters, and rendered as text. Deleting an account removes its sessions, reading history, saved topics, and notes.
@@ -52,5 +56,6 @@ Sessions use random, database-backed tokens in **Secure**, **HttpOnly**, **SameS
 
 - [Google OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
 - [Google OAuth 2.0 for web server applications](https://developers.google.com/identity/protocols/oauth2/web-server)
+- [Cloudflare Access JWT validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/)
 - [Cloudflare Pages Functions bindings](https://developers.cloudflare.com/pages/functions/bindings/)
 - [Cloudflare D1](https://developers.cloudflare.com/d1/)

@@ -1,4 +1,4 @@
-import { verifyEditor } from "./access.js";
+import { AccessKeysUnavailableError, verifyEditor } from "./access.js";
 import { currentUser, readJsonBody } from "./reader-auth.js";
 import { isCatalogTopicId } from "./topic-catalog.mjs";
 
@@ -31,7 +31,15 @@ export async function editorContext(context) {
   if (readerAccount?.user?.role === "librarian") {
     return { db: readerAccount.db, actor: readerAccount.user.email, authMethod: "Google" };
   }
-  const claims = await verifyEditor(request, context.env);
+  let claims;
+  try {
+    claims = await verifyEditor(request, context.env);
+  } catch (error) {
+    if (error instanceof AccessKeysUnavailableError) {
+      return { response: json({ error: "Librarian sign-in is temporarily unavailable. Please try again shortly." }, 503) };
+    }
+    throw error;
+  }
   if (!claims) {
     const status = readerAccount?.user ? 403 : 401;
     const message = status === 403
