@@ -59,7 +59,15 @@ export async function writeTask(db, topicId, actor, expectedVersion, updates, ev
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
     return { response: json({ error: "A current page version is required." }, 400) };
   }
-  const current = await getTask(db, topicId, true);
+  const current = await getTask(db, topicId) ?? {
+    topic_id: topicId,
+    status: "needs_review",
+    assignee: "",
+    notes: "",
+    draft_content: null,
+    published_content: null,
+    version: 0,
+  };
   if (current.version !== expectedVersion) {
     return { response: json({ error: "Another editor updated this page. Reload it before saving again.", currentVersion: current.version }, 409) };
   }
@@ -70,20 +78,24 @@ export async function writeTask(db, topicId, actor, expectedVersion, updates, ev
   const notes = updates.notes ?? current.notes;
   const draftContent = updates.draftContent === undefined ? current.draft_content : updates.draftContent;
   const publishedContent = updates.publishedContent === undefined ? current.published_content : updates.publishedContent;
-  const result = await db.prepare(`
-    UPDATE review_tasks
-    SET status = ?, assignee = ?, notes = ?, draft_content = ?, published_content = ?,
-        version = version + 1, updated_at = ?, updated_by = ?
-    WHERE topic_id = ? AND version = ?
-  `).bind(status, assignee, notes, draftContent, publishedContent, updatedAt, actor, topicId, expectedVersion).run();
-  if (result.meta?.changes !== 1) {
+  const results = await db.batch([
+    db.prepare("INSERT OR IGNORE INTO review_tasks (topic_id) VALUES (?)").bind(topicId),
+    db.prepare(`
+      UPDATE review_tasks
+      SET status = ?, assignee = ?, notes = ?, draft_content = ?, published_content = ?,
+          version = version + 1, updated_at = ?, updated_by = ?
+      WHERE topic_id = ? AND version = ?
+    `).bind(status, assignee, notes, draftContent, publishedContent, updatedAt, actor, topicId, expectedVersion),
+    db.prepare(`
+      INSERT INTO review_history (topic_id, actor, action, status, note, content_snapshot, version, created_at)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?
+      WHERE changes() = 1
+    `).bind(topicId, actor, event.action, status, event.note ?? "", event.contentSnapshot ?? null, expectedVersion + 1, updatedAt),
+  ]);
+  if (results[1]?.meta?.changes !== 1) {
     return { response: json({ error: "Another editor updated this page. Reload it before saving again." }, 409) };
   }
 
   const nextVersion = expectedVersion + 1;
-  await db.prepare(`
-    INSERT INTO review_history (topic_id, actor, action, status, note, content_snapshot, version, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(topicId, actor, event.action, status, event.note ?? "", event.contentSnapshot ?? null, nextVersion, updatedAt).run();
   return { task: await getTask(db, topicId), version: nextVersion };
 }
