@@ -31,15 +31,16 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 8. [Daily reflection and reminder feature](REFLECTION_REMINDERS.md): exact behavior, permissions, local data, and test plan.
 9. [Journal storage and privacy](JOURNAL_PRIVACY.md): what stays on the phone, backup and share-sheet limits, and the device review list.
 10. [Privacy and permission audit](PRIVACY_PERMISSION_AUDIT.md): what is local, what the content host receives, which permissions the source declares, and what still needs final-build review.
-11. [Mobile catalog generation](CATALOG_GENERATION.md): how website topics become a checked mobile catalog and what to do after changing them.
-12. [App colors and appearance](THEMING.md): how the current source follows light/dark settings, contrast checks, and what still needs device review.
-13. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
-14. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
-15. [Mobile UI refinement program](UI_REFINEMENT_PROGRAM.md): completed fifteen source cycles, current product cycles, and release boundaries.
-16. [UI16 device checklist](UI16_DEVICE_CHECKLIST.md): what the owner can check on iPhone, what requires external iPad access, and the Android device blocker.
-17. [Reader states](READER_STATES.md): loading, empty, offline, and recovery messages in plain language.
-18. [Mobile performance notes](PERFORMANCE.md): how the Library search comparison was measured and what it does not prove.
-19. [Accessibility checks](ACCESSIBILITY_AUDIT.md): accessible names, headings, touch targets, text scaling, and the iPhone/iPad/Android device checklist.
+11. [Practice reminder and future planner scope](PRACTICE_PLANNER_SCOPE.md): current behavior, future design options, portability trade-offs, and the Jain-reader decision gates.
+12. [Mobile catalog generation](CATALOG_GENERATION.md): how website topics become a checked mobile catalog and what to do after changing them.
+13. [App colors and appearance](THEMING.md): how the current source follows light/dark settings, contrast checks, and what still needs device review.
+14. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
+15. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
+16. [Mobile UI refinement program](UI_REFINEMENT_PROGRAM.md): completed fifteen source cycles, current product cycles, and release boundaries.
+17. [UI16 device checklist](UI16_DEVICE_CHECKLIST.md): what the owner can check on iPhone, what requires external iPad access, and the Android device blocker.
+18. [Reader states](READER_STATES.md): loading, empty, offline, and recovery messages in plain language.
+19. [Mobile performance notes](PERFORMANCE.md): how the Library search comparison was measured and what it does not prove.
+20. [Accessibility checks](ACCESSIBILITY_AUDIT.md): accessible names, headings, touch targets, text scaling, and the iPhone/iPad/Android device checklist.
 
 ## Generated status snapshot
 

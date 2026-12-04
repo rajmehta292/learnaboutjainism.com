@@ -2,6 +2,8 @@
 
 This guide describes optional local reminders in two release stages. Signed iOS build 11 (1.0.0) includes theme-based reflections, a user-labeled Sāmāyika / Samayik reminder, and the optional Study prompt; Apple marked it `VALID` and assigned it to internal Family on December 4, 2026. It still needs physical-device and Jain-reader checks before external beta. Android needs a new build from current source and device checks.
 
+For an implementation-ready explanation of why the app currently supports one user-named practice reminder, and what would need to change before supporting several routines, see [Practice reminders and a future planner](PRACTICE_PLANNER_SCOPE.md).
+
 ## What a person can do
 
 - Read one short reflection prompt in the app and open its related learning topic.
