@@ -68,7 +68,7 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01–UI08 are complete; UI09 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again.
+**Progress:** UI01–UI09 are complete; UI10 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
@@ -80,7 +80,7 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 | UI06 | E | Improve Library spacing, expansion state, and visual scan order. **Complete.** |
 | UI07 | D | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. **Complete.** |
 | UI08 | B | Add responsive maximum reading width to the shared page shell. **Complete.** |
-| UI09 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. |
+| UI09 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. **Complete.** |
 | UI10 | C | Introduce a tested semantic palette and make the app follow system appearance. |
 | UI11 | E | Apply light/dark surface, border, icon, status, and navigation treatment throughout screens. |
 | UI12 | D | Adapt large text and narrow/wide layouts; preserve function during rotation/window resize. |

@@ -265,6 +265,23 @@ The 80-row cap is a bounded presentation choice, not a claim that only 80 topics
 
 The frame constrains all shared pages uniformly. Topic typography itself was not changed in this cycle.
 
+### UI09 — Study home starting point and path hierarchy (December 3, 2026)
+
+| Pass | Review question | Result |
+| --- | --- | --- |
+| 1. Starting point | Is there one clear first route for someone new? | The canonical first path, “Jainism: the basics,” is now the first named starting point. |
+| 2. Direct entry | Can someone open a topic without committing to a sequence? | Three first-path topics appear immediately below it as direct links. |
+| 3. Path choice | Are alternative routes visually distinguished from the default start? | Remaining paths sit under “Explore more / Other reading paths.” |
+| 4. Optionality | Could a reading route sound like a required religious practice? | Copy identifies it as an optional reading route and says any topic can be chosen at any time. |
+| 5. Canonical order | Were content records or route IDs rewritten? | No. The first catalog path is the curated start; other paths retain their source order and exact IDs. |
+| 6. Quick-start scope | Does the shortcut expose only the first few path topics? | Yes. It uses the first three resolved topic IDs from the same path in the same order. |
+| 7. Empty data | Does the page assume that at least one path exists? | The first-path and more-path sections render only when those records exist; the general Library action remains available. |
+| 8. Accessibility | Are path cards usable and described as optional links? | Cards retain full-row links; their labels include title/description and their hints state that they open an optional reading path. |
+| 9. Regression gate | Did current checks pass? | Mobile tests 52/52, mobile lint/typecheck/catalog check, Expo iOS/Android/web export, root lint/typecheck, account tests 57/57, and Next build pass. |
+| 10. Device proof | Was this visual hierarchy checked on a signed iPhone or iPad build? | No. It remains a source change; native screen-reader, touch, and large-text review remain open. |
+
+The starting path follows the canonical sequence order. If editors reorder paths, the first path will intentionally become the home starting point and should be reviewed with that content change.
+
 Keep device checks marked outstanding until someone tests the exact candidate on real hardware. The migration schema has been checked locally and the live production schema was read without changing it.
 
 Snapshot recorded at 12:02 UTC on December 3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, `npm run site:audit`, `npx expo install --check`, `npx expo-doctor`, and `npm audit` passed. The static audit checked 10,309 exported files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The three localized home exports contain their Coming Soon section. English, Hindi, and Gujarati had matching message-key paths (335 paths); the six reading-path IDs matched across all three locales. At that snapshot, CSV checks found 18 unique backlog tasks and 14 release-tracker records. The preferences migration passed a local SQLite schema, JSON constraint, insert/read, and account-delete cascade check. A read-only production D1 schema check found no `reader_preferences` table, so this migration is not live and the account preference feature must not be described as available. At 11:59 UTC, Apple still showed iOS build 8 `VALID` and internal-only; the read-only EAS refresh confirmed the latest iOS build is 8 and Android build is 5, both from earlier commits than the current branch. The root override pins only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; `npm audit` reports zero vulnerabilities and local iOS fingerprint generation passes. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. Production currently has the mobile section, but not the latest source body copy; this was checked on all three routes at 11:44 UTC. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).

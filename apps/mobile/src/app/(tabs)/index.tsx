@@ -4,19 +4,41 @@ import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import SectionHeading from "../../components/SectionHeading";
+import { splitStudyPaths } from "../../components/study-path-sections.mjs";
 import TopicRow from "../../components/TopicRow";
-import { readingPaths, topicsForPath } from "../../data/catalog";
+import { readingPaths, topicsForPath, type ReadingPath } from "../../data/catalog";
 import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
 import { loadReflectionThemeChoices } from "../../lib/reflection-reminders";
 import { loadStudyHomePreferences } from "../../lib/study-home-preferences";
 import { colors, spacing } from "../../lib/theme";
+
+function StudyPathCard({ path, index }: { path: ReadingPath; index: number }) {
+  const href = { pathname: "/path/[pathId]", params: { pathId: path.id } } as Href;
+  return (
+    <Link href={href} asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${path.title}. ${path.description}`}
+        accessibilityHint="Opens this optional reading path."
+        style={({ pressed }) => [styles.pathCard, pressed && styles.cardPressed]}
+      >
+        <Text style={styles.pathIndex}>{String(index + 1).padStart(2, "0")}</Text>
+        <View style={styles.pathCopy}>
+          <Text style={styles.pathTitle}>{path.title}</Text>
+          <Text style={styles.pathDescription}>{path.description}</Text>
+          <Text style={styles.pathAction}>Open reading path  →</Text>
+        </View>
+      </Pressable>
+    </Link>
+  );
+}
 
 export default function StudyScreen() {
   const [showDailyReflection, setShowDailyReflection] = useState(false);
   const [selectedThemes, setSelectedThemes] = useState<ReflectionThemeId[]>([]);
   const [preferencesReady, setPreferencesReady] = useState(false);
   const [, setTodayKey] = useState(() => new Date().toDateString());
-  const firstPath = readingPaths[0];
+  const { firstPath, morePaths } = splitStudyPaths(readingPaths);
   const firstTopics = firstPath ? topicsForPath(firstPath).slice(0, 3) : [];
   const reflection = reflectionForToday(
     selectedThemes.length ? selectedThemes : ["ahimsa" as ReflectionThemeId],
@@ -79,30 +101,29 @@ export default function StudyScreen() {
         </View>
       ) : null}
 
-      <SectionHeading eyebrow="Choose a path" title="A gentle place to begin" />
-      <View style={styles.paths}>
-        {readingPaths.map((path, index) => {
-          const href = { pathname: "/path/[pathId]", params: { pathId: path.id } } as Href;
-          return (
-            <Link key={path.id} href={href} asChild>
-              <Pressable accessibilityRole="link" style={({ pressed }) => [styles.pathCard, pressed && styles.cardPressed]}>
-                <Text style={styles.pathIndex}>{String(index + 1).padStart(2, "0")}</Text>
-                <View style={styles.pathCopy}>
-                  <Text style={styles.pathTitle}>{path.title}</Text>
-                  <Text style={styles.pathDescription}>{path.description}</Text>
-                  <Text style={styles.pathAction}>Open reading path  →</Text>
-                </View>
-              </Pressable>
-            </Link>
-          );
-        })}
-      </View>
-
-      {firstTopics.length > 0 ? (
+      {firstPath ? (
         <>
-          <SectionHeading eyebrow="First questions" title="Start with the basics" />
-          <View style={styles.topicList}>
-            {firstTopics.map((topic) => <TopicRow key={topic.id} topic={topic} />)}
+          <SectionHeading eyebrow="Start here" title={firstPath.title} />
+          <Text style={styles.pathIntro}>An optional reading route. You can choose any topic at any time.</Text>
+          <View style={styles.paths}>
+            <StudyPathCard path={firstPath} index={0} />
+          </View>
+          {firstTopics.length > 0 ? (
+            <View style={styles.topicSection}>
+              <Eyebrow>Or open one topic</Eyebrow>
+              <View style={styles.topicList}>
+                {firstTopics.map((topic) => <TopicRow key={topic.id} topic={topic} />)}
+              </View>
+            </View>
+          ) : null}
+        </>
+      ) : null}
+
+      {morePaths.length > 0 ? (
+        <>
+          <SectionHeading eyebrow="Explore more" title="Other reading paths" />
+          <View style={styles.paths}>
+            {morePaths.map((path, index) => <StudyPathCard key={path.id} path={path} index={index + 1} />)}
           </View>
         </>
       ) : null}
@@ -136,6 +157,7 @@ const styles = StyleSheet.create({
   primaryButtonArrow: { color: colors.leaf, fontSize: 20, lineHeight: 24 },
   buttonPressed: { opacity: 0.65 },
   paths: { gap: 0 },
+  pathIntro: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: -6, marginBottom: 8 },
   pathCard: { flexDirection: "row", alignItems: "flex-start", gap: 14, backgroundColor: "transparent", borderBottomWidth: 1, borderBottomColor: colors.line, paddingVertical: 19, paddingHorizontal: 4, minHeight: 92 },
   cardPressed: { backgroundColor: colors.stone, borderRadius: 8 },
   pathIndex: { color: colors.brass, fontFamily: "serif", fontSize: 20, paddingTop: 2 },
@@ -144,6 +166,7 @@ const styles = StyleSheet.create({
   pathDescription: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
   pathAction: { color: colors.leaf, fontSize: 14, fontWeight: "700", marginTop: 12 },
   topicList: { overflow: "hidden" },
+  topicSection: { marginTop: spacing.card },
   notice: { marginTop: spacing.section, backgroundColor: colors.stone, borderRadius: 14, padding: 16 },
   noticeTitle: { color: colors.ink, fontWeight: "700", fontSize: 15, marginBottom: 6 },
   noticeText: { color: colors.quiet, fontSize: 13, lineHeight: 20 },
