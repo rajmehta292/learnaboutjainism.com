@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import { useSiteLocale } from "@/i18n/LocaleProvider";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 
 type User = { id: string; email: string; name: string; role: "reader" | "librarian" };
 type Progress = { topicId: string; completed: number; lastAccessed: string };

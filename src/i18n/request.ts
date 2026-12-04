@@ -1,7 +1,8 @@
 import {getRequestConfig} from 'next-intl/server';
 import {routing} from './routing';
+import type { SiteLocale } from './locale';
 
-function isSupportedLocale(value: string | undefined): value is (typeof routing.locales)[number] {
+function isSupportedLocale(value: string | undefined): value is SiteLocale {
   return routing.locales.some((supportedLocale) => supportedLocale === value);
 }
 

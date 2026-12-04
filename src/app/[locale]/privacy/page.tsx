@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getMessages } from "@/i18n/messages";
-import { routing, type SiteLocale } from "@/i18n/routing";
+import { routing } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 
 export function generateStaticParams() {
   return routing.publishedLocales.map((locale) => ({ locale }));

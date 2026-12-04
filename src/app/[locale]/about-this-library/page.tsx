@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/routing";
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: SiteLocale }> }): Promise<Metadata> {

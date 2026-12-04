@@ -6,7 +6,7 @@ import TopicExperience from "@/components/TopicExperience";
 import TranslationInProgressContent from "@/components/TranslationInProgressContent";
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { isCatalogTopicId } from "@/lib/catalog-id-contract.mjs";
 import { hasCompleteEditorialReview, sanitizeReaderFacingTopic } from "@/lib/editorial-review";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";

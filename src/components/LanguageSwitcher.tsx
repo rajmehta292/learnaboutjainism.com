@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useSiteLocale } from "@/i18n/LocaleProvider";
 import type { SiteCopy } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { hasTopicIdShape } from "@/lib/content-id-schema.mjs";
 
 const localeCodes = new Set<SiteLocale>(["en", "hi", "gu"]);

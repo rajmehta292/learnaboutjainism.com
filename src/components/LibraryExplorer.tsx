@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
 import type { SiteCopy } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 
 export type LibraryTopic = { id: string; title: string; hasEntry: boolean };
 export type LibraryGroup = keyof SiteCopy["Library"]["groups"];

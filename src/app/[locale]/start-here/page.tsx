@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Link } from "@/i18n/routing";
 import { englishHref, getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import learningPaths from "@/data/learningPaths.json";
 import ontology from "@/data/ontology.json";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
