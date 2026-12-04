@@ -32,10 +32,7 @@ export default function ReadingPathScreen() {
       <Text style={styles.sectionTitle}>Read in this order</Text>
       <View style={styles.rows}>
         {topicsForPath(path).map((topic, index) => (
-          <View key={topic.id}>
-            <Text style={styles.number}>{String(index + 1).padStart(2, "0")}</Text>
-            <TopicRow topic={topic} />
-          </View>
+          <TopicRow key={topic.id} topic={topic} leadingIndex={index + 1} />
         ))}
       </View>
 
@@ -52,7 +49,6 @@ const styles = StyleSheet.create({
   questionHeading: { color: colors.ink, fontSize: 15, fontWeight: "700", marginBottom: 8 },
   question: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
   sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 23, marginTop: spacing.section, marginBottom: 12 },
-  rows: { overflow: "hidden", borderRadius: 14, borderWidth: 1, borderColor: colors.line },
-  number: { position: "absolute", right: 13, top: 11, zIndex: 1, color: colors.brass, fontSize: 11, fontWeight: "700" },
+  rows: { overflow: "hidden" },
   note: { color: colors.quiet, fontSize: 12, lineHeight: 18, marginTop: spacing.section },
 });

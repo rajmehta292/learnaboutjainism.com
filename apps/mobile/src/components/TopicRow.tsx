@@ -5,17 +5,23 @@ import type { TopicSummary } from "../data/catalog";
 import { colors } from "../lib/theme";
 import { TOPIC_ROW_LAYOUT, topicRowAccessibilityLabel } from "./topic-row-layout.mjs";
 
-export default function TopicRow({ topic, showDomain = true }: { topic: TopicSummary; showDomain?: boolean }) {
+export default function TopicRow({ topic, showDomain = true, leadingIndex }: { topic: TopicSummary; showDomain?: boolean; leadingIndex?: number }) {
   const href = { pathname: "/topic/[topicId]", params: { topicId: topic.id } } as Href;
+  const hasStepNumber = Number.isInteger(leadingIndex) && (leadingIndex ?? 0) > 0;
 
   return (
     <Link href={href} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={topicRowAccessibilityLabel(topic, showDomain)}
+        accessibilityLabel={topicRowAccessibilityLabel(topic, showDomain, hasStepNumber ? leadingIndex : undefined)}
         accessibilityHint="Opens this topic."
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
+        {hasStepNumber ? (
+          <View style={styles.leading}>
+            <Text style={styles.stepNumber}>{String(leadingIndex).padStart(2, "0")}</Text>
+          </View>
+        ) : null}
         <View style={styles.copy}>
           <Text style={styles.title}>{topic.title}</Text>
           {showDomain ? <Text style={styles.meta}>{topic.domainTitle}</Text> : null}
@@ -40,6 +46,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
   },
   pressed: { backgroundColor: colors.stone, borderRadius: 8 },
+  leading: TOPIC_ROW_LAYOUT.leading,
+  stepNumber: { color: colors.brass, fontSize: 12, fontWeight: "700", fontVariant: ["tabular-nums"] },
   copy: TOPIC_ROW_LAYOUT.copy,
   title: { color: colors.ink, fontSize: 16, lineHeight: 22, fontWeight: "600" },
   meta: { color: colors.quiet, fontSize: 12, marginTop: 4 },

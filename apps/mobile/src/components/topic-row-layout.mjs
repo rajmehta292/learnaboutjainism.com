@@ -17,6 +17,14 @@ export const TOPIC_ROW_LAYOUT = Object.freeze({
     flexBasis: 0,
     minWidth: 0,
   }),
+  leading: Object.freeze({
+    width: 32,
+    minHeight: 44,
+    flexGrow: 0,
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  }),
   accessory: Object.freeze({
     width: 44,
     height: 44,
@@ -27,8 +35,9 @@ export const TOPIC_ROW_LAYOUT = Object.freeze({
   }),
 });
 
-export function topicRowAccessibilityLabel(topic, showDomain = true) {
+export function topicRowAccessibilityLabel(topic, showDomain = true, stepNumber) {
   const title = topic.title.trim();
   const domain = topic.domainTitle.trim();
-  return showDomain && domain ? `${title}, ${domain}` : title;
+  const label = showDomain && domain ? `${title}, ${domain}` : title;
+  return Number.isInteger(stepNumber) && stepNumber > 0 ? `Step ${String(stepNumber).padStart(2, "0")}, ${label}` : label;
 }

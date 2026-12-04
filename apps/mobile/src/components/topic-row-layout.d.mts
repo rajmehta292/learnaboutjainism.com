@@ -19,6 +19,14 @@ export declare const TOPIC_ROW_LAYOUT: {
     flexBasis: number;
     minWidth: number;
   };
+  leading: {
+    width: number;
+    minHeight: number;
+    flexGrow: number;
+    flexShrink: number;
+    alignItems: "center";
+    justifyContent: "center";
+  };
   accessory: {
     width: number;
     height: number;
@@ -29,4 +37,4 @@ export declare const TOPIC_ROW_LAYOUT: {
   };
 };
 
-export declare function topicRowAccessibilityLabel(topic: Pick<TopicSummary, "title" | "domainTitle">, showDomain?: boolean): string;
+export declare function topicRowAccessibilityLabel(topic: Pick<TopicSummary, "title" | "domainTitle">, showDomain?: boolean, stepNumber?: number): string;
