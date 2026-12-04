@@ -4,22 +4,15 @@ import {
   requestHasSameOrigin,
   requireReader,
 } from "../../_shared/reader-auth.js";
+import { normalizeReadingPathId } from "../../_shared/topic-catalog.mjs";
 
-const ALLOWED_PATH_IDS = new Set([
-  "first-questions",
-  "soul-and-karma",
-  "cosmos-and-time",
-  "nonviolence-and-many-sidedness",
-  "stories-and-history",
-  "texts-and-communities",
-]);
 const MAX_PATH_SELECTIONS = 3;
 
 function validPathIds(value) {
   if (!Array.isArray(value) || value.length > MAX_PATH_SELECTIONS) return null;
-  const pathIds = [...new Set(value)];
-  if (pathIds.some((pathId) => typeof pathId !== "string" || !ALLOWED_PATH_IDS.has(pathId))) return null;
-  return pathIds;
+  const pathIds = value.map(normalizeReadingPathId);
+  if (pathIds.some((pathId) => pathId === null)) return null;
+  return [...new Set(pathIds)];
 }
 
 export async function onRequestGet(context) {

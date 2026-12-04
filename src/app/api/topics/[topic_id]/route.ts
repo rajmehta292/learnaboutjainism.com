@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import ontology from "@/data/ontology.json";
+import { isCatalogTopicId } from "@/lib/catalog-id-contract.mjs";
 import { hasCompleteEditorialReview, sanitizeReaderFacingTopic } from "@/lib/editorial-review";
 
 type TopicIndexRecord = {
@@ -30,7 +31,7 @@ export async function GET(
   { params }: { params: Promise<{ topic_id: string }> },
 ) {
   const { topic_id: topicId } = await params;
-  if (!/^D\d{2}\.T\d{3}$/.test(topicId)) {
+  if (!isCatalogTopicId(topicId)) {
     return NextResponse.json({ success: false, error: "Topic not found." }, { status: 404 });
   }
 

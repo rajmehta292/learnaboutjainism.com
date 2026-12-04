@@ -7,6 +7,7 @@ import TranslationInProgressContent from "@/components/TranslationInProgressCont
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
 import type { SiteLocale } from "@/i18n/routing";
+import { isCatalogTopicId } from "@/lib/catalog-id-contract.mjs";
 import { hasCompleteEditorialReview, sanitizeReaderFacingTopic } from "@/lib/editorial-review";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
@@ -124,7 +125,7 @@ export default async function TopicPage({
   if (topic_id === "_untranslated" && locale !== "en") {
     return <TranslationInProgressContent copy={getMessages(locale as SiteLocale).Pending} />;
   }
-  if (!/^D\d{2}\.T\d{3}$/.test(topic_id)) notFound();
+  if (!isCatalogTopicId(topic_id)) notFound();
 
   const topic = topicIndex.get(topic_id);
   if (!topic) notFound();

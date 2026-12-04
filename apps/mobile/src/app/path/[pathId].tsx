@@ -3,13 +3,13 @@ import { StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import TopicRow from "../../components/TopicRow";
-import { readingPaths, topicsForPath } from "../../data/catalog";
+import { isCatalogPathId, readingPaths, topicsForPath } from "../../data/catalog";
 import { colors, spacing } from "../../lib/theme";
 
 export default function ReadingPathScreen() {
   const { pathId } = useLocalSearchParams<{ pathId: string }>();
   const id = Array.isArray(pathId) ? pathId[0] : pathId;
-  const path = readingPaths.find((item) => item.id === id);
+  const path = isCatalogPathId(id) ? readingPaths.find((item) => item.id === id) : undefined;
 
   if (!path) {
     return <Page><Text style={styles.title}>Reading path not found</Text></Page>;

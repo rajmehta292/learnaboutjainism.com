@@ -74,12 +74,12 @@ test("readers can save at most three allowlisted paths and receive the saved lis
   const db = new ReaderPreferencesDatabase();
   const context = contextFor(db, {
     method: "PUT",
-    body: { pathIds: ["soul-and-karma", "first-questions", "stories-and-history"] },
+    body: { pathIds: ["soul-and-karma", "first-questions", "texts-teachers-and-community"] },
   });
   const response = await onRequestPut(context);
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { pathIds: ["soul-and-karma", "first-questions", "stories-and-history"] });
-  assert.deepEqual(JSON.parse(db.pathIdsJson), ["soul-and-karma", "first-questions", "stories-and-history"]);
+  assert.deepEqual(await response.json(), { pathIds: ["soul-and-karma", "first-questions", "texts-teachers-and-community"] });
+  assert.deepEqual(JSON.parse(db.pathIdsJson), ["soul-and-karma", "first-questions", "texts-teachers-and-community"]);
   assert.equal(db.writes, 1);
 });
 
@@ -105,6 +105,21 @@ test("duplicate valid choices are saved once", async () => {
   }));
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { pathIds: ["first-questions"] });
+});
+
+test("legacy path preference IDs are returned and saved as the canonical reading path ID", async () => {
+  const db = new ReaderPreferencesDatabase(["texts-and-communities"]);
+  const readResponse = await onRequestGet(contextFor(db));
+  assert.equal(readResponse.status, 200);
+  assert.deepEqual(await readResponse.json(), { pathIds: ["texts-teachers-and-community"] });
+
+  const writeResponse = await onRequestPut(contextFor(db, {
+    method: "PUT",
+    body: { pathIds: ["texts-and-communities"] },
+  }));
+  assert.equal(writeResponse.status, 200);
+  assert.deepEqual(await writeResponse.json(), { pathIds: ["texts-teachers-and-community"] });
+  assert.deepEqual(JSON.parse(db.pathIdsJson), ["texts-teachers-and-community"]);
 });
 
 test("a saved list is scoped to the signed-in account, not a body-supplied user ID", async () => {

@@ -4,8 +4,21 @@ import { useRouter } from "next/navigation";
 import { useSiteLocale } from "@/i18n/LocaleProvider";
 import type { SiteCopy } from "@/i18n/messages";
 import type { SiteLocale } from "@/i18n/routing";
+import { hasTopicIdShape } from "@/lib/content-id-schema.mjs";
 
 const localeCodes = new Set<SiteLocale>(["en", "hi", "gu"]);
+
+function isTopicPath(path: string) {
+  const match = /^\/ontology\/([^/]+)\/?$/.exec(path);
+  return Boolean(match && hasTopicIdShape(match[1]));
+}
+
+function isSafeSourcePath(path: string | null) {
+  if (!path) return false;
+  const topicMatch = /^\/ontology\/([^/]+)\/?$/.exec(path);
+  if (topicMatch && hasTopicIdShape(topicMatch[2])) return true;
+  return /^\/aradhana\/[a-z0-9-]+\/?$/.test(path);
+}
 
 export default function LanguageSwitcher({ copy }: { copy: SiteCopy["Navigation"] }) {
   const locale = useSiteLocale();
@@ -18,9 +31,7 @@ export default function LanguageSwitcher({ copy }: { copy: SiteCopy["Navigation"
     const currentSearch = new URLSearchParams(window.location.search);
     const isPendingPage = currentPath.endsWith("/translation-in-progress");
     const source = currentSearch.get("source");
-    const safeSource = source && /^\/(ontology\/D\d{2}\.T\d{3}|aradhana\/[a-z0-9-]+)\/?$/.test(source)
-      ? source
-      : null;
+    const safeSource = isSafeSourcePath(source) ? source : null;
 
     if (isPendingPage && safeSource && nextLocale === "en") {
       router.push(`/en${safeSource}`);
@@ -28,7 +39,7 @@ export default function LanguageSwitcher({ copy }: { copy: SiteCopy["Navigation"
     }
 
     const withoutLocale = currentPath.replace(/^\/(en|hi|gu)(?=\/|$)/, "") || "/";
-    const isTopicArticle = /^\/ontology\/D\d{2}\.T\d{3}\/?$/.test(withoutLocale);
+    const isTopicArticle = isTopicPath(withoutLocale);
 
     if (isTopicArticle && nextLocale !== "en") {
       const query = new URLSearchParams({ source: withoutLocale });

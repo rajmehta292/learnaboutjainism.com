@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { hasTopicIdShape } from "../src/lib/content-id-schema.mjs";
 
 const root = process.cwd();
 const ontologyPath = path.join(root, "src", "data", "ontology.json");
@@ -123,7 +124,7 @@ const topics = ontology.domains.flatMap((domain) =>
 );
 const topicIds = new Set();
 for (const topic of topics) {
-  if (!/^D\d{2}\.T\d{3}$/.test(topic.topic_id)) {
+  if (!hasTopicIdShape(topic.topic_id)) {
     errors.push(`Invalid topic id: ${topic.topic_id}`);
   }
   if (topicIds.has(topic.topic_id)) errors.push(`Duplicate topic id: ${topic.topic_id}`);
@@ -217,7 +218,7 @@ for (const topic of topics) {
 
 const onDiskIds = new Set(
   fs.readdirSync(topicsDirectory)
-    .filter((file) => /^D\d{2}\.T\d{3}\.json$/.test(file))
+    .filter((file) => file.endsWith(".json") && hasTopicIdShape(file.slice(0, -5)))
     .map((file) => file.slice(0, -5)),
 );
 for (const fileId of onDiskIds) {

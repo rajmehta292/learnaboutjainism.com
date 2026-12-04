@@ -1,5 +1,5 @@
 import Storage from "expo-sqlite/kv-store";
-import { topicById } from "../data/catalog";
+import { isCatalogTopicId, topicById } from "../data/catalog";
 import {
   fetchJsonWithTimeout,
   parsePublishedContentResponse,
@@ -65,6 +65,7 @@ export async function getCachedTopic(topicId: string): Promise<TopicArticle | nu
 }
 
 export async function fetchTopic(topicId: string, options: TopicFetchOptions = {}): Promise<TopicArticle> {
+  if (!isCatalogTopicId(topicId)) throw new Error("This topic is not in the library index.");
   const metadata = topicById.get(topicId);
   if (!metadata) throw new Error("This topic is not in the library index.");
 

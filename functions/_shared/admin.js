@@ -1,5 +1,6 @@
 import { verifyEditor } from "./access.js";
 import { currentUser } from "./reader-auth.js";
+import { isCatalogTopicId } from "./topic-catalog.mjs";
 
 const MAX_BODY_BYTES = 240_000;
 
@@ -11,8 +12,8 @@ export function json(data, status = 200) {
 }
 
 export function topicIdFrom(context) {
-  const topicId = String(context.params?.topic_id || "");
-  return /^D\d{2}\.T\d{3}$/.test(topicId) ? topicId : "";
+  const topicId = context.params?.topic_id;
+  return isCatalogTopicId(topicId) ? topicId : "";
 }
 
 export async function editorContext(context) {

@@ -1,5 +1,6 @@
 import ontologyData from "../../../../src/data/ontology.json";
 import learningPathData from "../../../../src/data/learningPaths.json";
+import { hasPathIdShape, hasTopicIdShape } from "../../../../src/lib/content-id-schema.mjs";
 
 type SourceTopic = { topic_id: string; title: string };
 type SourceDomain = { domain_id: string; domain: string; topics: SourceTopic[] };
@@ -41,6 +42,15 @@ export const studyDomains: StudyDomain[] = sourceDomains.map((domain) => ({
 export const topicList = studyDomains.flatMap((domain) => domain.topics);
 export const topicById = new Map(topicList.map((topic) => [topic.id, topic]));
 export const readingPaths = (learningPathData as { paths: ReadingPath[] }).paths;
+const readingPathIds = new Set(readingPaths.map((path) => path.id));
+
+export function isCatalogTopicId(value: unknown): value is string {
+  return hasTopicIdShape(value) && topicById.has(value);
+}
+
+export function isCatalogPathId(value: unknown): value is string {
+  return hasPathIdShape(value) && readingPathIds.has(value);
+}
 
 export function topicsForPath(path: ReadingPath) {
   return path.topic_ids
