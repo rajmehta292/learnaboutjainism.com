@@ -1,5 +1,5 @@
 import { verifyEditor } from "./access.js";
-import { currentUser } from "./reader-auth.js";
+import { currentUser, readJsonBody } from "./reader-auth.js";
 import { isCatalogTopicId } from "./topic-catalog.mjs";
 
 const MAX_BODY_BYTES = 240_000;
@@ -44,15 +44,8 @@ export async function editorContext(context) {
   return { db, actor: claims.email.toLowerCase(), authMethod: "Cloudflare Access" };
 }
 
-export async function readBody(request) {
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) return { error: "This page is larger than the editor can save." };
-  try {
-    const value = JSON.parse(text);
-    return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "The request body must be an object." };
-  } catch {
-    return { error: "The request body must contain valid JSON." };
-  }
+export function readBody(request) {
+  return readJsonBody(request, MAX_BODY_BYTES, "This page is larger than the editor can save.");
 }
 
 export async function getTask(db, topicId, create = false) {
