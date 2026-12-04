@@ -37,6 +37,9 @@ jobs:
       - name: Check generated mobile catalog
         run: npm run mobile:catalog:check
 
+      - name: Check reflection source-map integrity
+        run: npm run mobile:reflection:sources:check
+
       - name: Run mobile unit tests
         run: npm run mobile:test:unit
 

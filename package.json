@@ -22,6 +22,7 @@
     "mobile:test:unit": "npm run test:unit --workspace=mobile",
     "mobile:catalog:generate": "node apps/mobile/scripts/generate-catalog.mjs",
     "mobile:catalog:check": "node apps/mobile/scripts/generate-catalog.mjs --check",
+    "mobile:reflection:sources:check": "node apps/mobile/scripts/check-reflection-sources.mjs",
     "mobile:export": "npm run export --workspace=mobile",
     "mobile:export:measure": "npm run export:measure --workspace=mobile",
     "mobile:export:size:check": "npm run export:size:check --workspace=mobile",
