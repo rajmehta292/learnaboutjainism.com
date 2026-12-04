@@ -43,7 +43,7 @@ export default function StudyScreen() {
   const { firstPath, morePaths } = splitStudyPaths(readingPaths);
   const firstTopics = firstPath ? topicsForPath(firstPath).slice(0, 3) : [];
   const reflection = reflectionForToday(
-    selectedThemes.length ? selectedThemes : ["ahimsa" as ReflectionThemeId],
+    selectedThemes.length ? selectedThemes : reflectionThemes.map((theme) => theme.id),
   );
 
   useFocusEffect(useCallback(() => {

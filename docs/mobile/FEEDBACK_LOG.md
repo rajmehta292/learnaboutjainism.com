@@ -64,6 +64,60 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 **Still verify:** Check build 10 at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. Build 10 is available to the internal iPhone tester; iPad testing requires the external TestFlight route because it uses a different Apple Account.
 
+## December 4, 2026 — six new reports on build 10
+
+A fresh, read-only App Store Connect pull found six additional screenshot-feedback reports for build 10 and no crash reports. I reviewed the submitted screenshots privately. Two reports concern the same repeated arrow layout; the other four identify separate behavior or copy issues. The screenshots also show that selected-theme supporting text is difficult to read. No names, emails, Apple report identifiers, device identifiers, or raw images are stored here.
+
+### 7. Keep the topic arrow beside every topic title
+
+**Request and evidence:** Two build 10 reports show a topic's trailing arrow on a new line in the expanded Library and the “Read in this order” path. This remained broken despite the prior shared-row flex styling.
+
+**Response in source:** The topic action is now an absolutely anchored 44-point trailing slot. The title column has reserved space to wrap independently. Search results, saved items, Study links, expanded Library subjects, and path rows all use this shared component. A pure layout contract now verifies the reserved width and fixed trailing placement.
+
+**Verification boundary:** Mobile unit, lint/type, Expo export, and website build checks pass. Native rendering has not yet been checked on a new TestFlight build; the source fix is not yet claimed as device-verified.
+
+### 8. Close a Library subject after moving to the next subject
+
+**Request:** Scrolling through and past an expanded subject should close it automatically; the visible “Close this subject” control is unwanted.
+
+**Response in source:** The visible close row has been removed. When the next subject reaches the top of the viewport, the expanded list closes and the scroll position is adjusted by the removed content height. Tapping the open subject header and Android Back remain available. A small model tests the scroll threshold and offset compensation.
+
+**Verification boundary:** Automatic closure and position preservation still need an iPhone check at standard and larger text; Android Back and TalkBack also need Android-device verification.
+
+### 9. Let a reader choose among prompts
+
+**Request:** The Reflect screen should offer a choice of several prompts.
+
+**Response in source:** A “Choose another prompt” control cycles through existing source-linked contemporary reflections within the selected themes. Clearing every theme includes the full five-prompt pool. The current selection is passed to the Journal by its fixed prompt ID. No new doctrinal claims or unsourced ritual directions were added.
+
+**Verification boundary:** The selection is currently a screen-level choice, not an account-synced or permanently saved preference. Jain-reader review of all prompt wording/translations remains open.
+
+### 10. Keep theme selection from shifting the page
+
+**Request and evidence:** Selecting a theme moved the page unexpectedly. In source, unsaved theme choices changed the prompt card rendered above the theme controls; the optional practice summary also appeared above them.
+
+**Response in source:** Theme controls now precede their theme-filtered prompt preview, so a selection changes content below the controls rather than replacing content above them. The separate practice summary was removed; the choice and optional name stay within the reminder controls. Study and Reflect now use the same “no theme selected means all five themes” behavior.
+
+**Verification boundary:** The structure and state behavior pass code checks; on-device scroll anchoring still needs verification at standard and large text.
+
+### 11. Make the selected theme readable
+
+**Request and evidence:** The submitted selected-theme card has supporting text with low contrast against the selected accent background.
+
+**Response in source:** Both title and description now use the semantic selected foreground. A regression check verifies normal-text contrast is at least 4.5:1 for the current light and dark palettes. Measured ratios are 6.25:1 light and 8.84:1 dark.
+
+**Verification boundary:** Unit contrast is not a substitute for checking actual system appearance, high-contrast settings, or the signed build.
+
+### 12. Explain the practical role of the practice area
+
+**Request:** The theme/practice area felt unclear and too vague; readers want help organizing a practice they actually follow.
+
+**Response in source:** The page now distinguishes the reflection theme choices from a single user-chosen local practice reminder. The reminder asks for an optional name and uses the person's selected days/time; it says plainly that the app does not prescribe a ritual or duration. The practice name stays on device and is not used in notification text.
+
+**Scope limit:** This pass remains a reminder, not a ritual guide, timer, practice tracker, or multi-routine planner. Additional planning needs Jain-reader research and an explicit data/scheduling design before implementation.
+
+**Current status:** All six report themes have a source-level response. The current TestFlight binary remains build 10 and does not contain these changes. A new signed build must be uploaded and tested before any report is marked device-verified or closed for release.
+
 ## How new feedback is handled
 
 1. Read the report and attached screenshot in App Store Connect or the relevant feedback channel.

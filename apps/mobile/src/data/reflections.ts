@@ -1,3 +1,5 @@
+import { reflectionChoicesForThemes } from "../lib/reflection-choice-model.mjs";
+
 export type ReflectionThemeId = "ahimsa" | "anekantavada" | "aparigraha" | "compassion" | "careful-speech";
 
 export type DailyReflection = {
@@ -80,9 +82,12 @@ export const dailyReflections: DailyReflection[] = [
   },
 ];
 
+export function reflectionsForThemes(themes: ReflectionThemeId[] = reflectionThemes.map((theme) => theme.id)) {
+  return reflectionChoicesForThemes(dailyReflections, themes);
+}
+
 export function reflectionForToday(themes: ReflectionThemeId[] = reflectionThemes.map((theme) => theme.id)) {
-  const available = dailyReflections.filter((reflection) => themes.includes(reflection.theme));
-  const pool = available.length ? available : dailyReflections;
+  const pool = reflectionsForThemes(themes);
   const now = new Date();
   const dayKey = now.getFullYear() * 10_000 + (now.getMonth() + 1) * 100 + now.getDate();
   return pool[dayKey % pool.length];

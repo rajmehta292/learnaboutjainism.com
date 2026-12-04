@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
-import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
+import { reflectionForToday, reflectionThemes, reflectionsForThemes } from "../../data/reflections";
 import {
   applyReflectionReminderSettings,
   emptyReminderSettings,
@@ -12,6 +12,7 @@ import {
   type ReflectionReminderSettings,
 } from "../../lib/reflection-reminders";
 import { loadStudyHomePreferences, saveStudyHomePreferences } from "../../lib/study-home-preferences";
+import { nextReflectionChoiceId } from "../../lib/reflection-choice-model.mjs";
 import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
 
 const weekdays = [
@@ -54,6 +55,7 @@ export default function ReflectScreen() {
   const homePreferenceSaveInFlight = useRef(false);
   const saveInFlight = useRef(false);
   const [message, setMessage] = useState("");
+  const [chosenReflectionId, setChosenReflectionId] = useState<string | null>(null);
   const canEdit = ready && !loadError && !saving;
 
   useEffect(() => {
@@ -75,9 +77,15 @@ export default function ReflectScreen() {
     return () => { active = false; };
   }, [loadAttempt]);
 
-  const selectedThemes = draft.themes.length ? draft.themes : ["ahimsa" as ReflectionThemeId];
-  const reflection = reflectionForToday(selectedThemes);
-  const showReflection = ready && !loadError && (!draft.enabled || draft.themes.length > 0);
+  const selectedThemes = draft.themes.length ? draft.themes : reflectionThemes.map((theme) => theme.id);
+  const promptChoices = reflectionsForThemes(selectedThemes);
+  const defaultReflection = reflectionForToday(selectedThemes);
+  const reflection = promptChoices.find((choice) => choice.id === chosenReflectionId) ?? defaultReflection;
+  const showReflection = ready && !loadError;
+
+  function chooseAnotherReflection() {
+    setChosenReflectionId((current) => nextReflectionChoiceId(current ?? reflection.id, promptChoices));
+  }
 
   function changeTime(deltaMinutes: number) {
     const total = (draft.hour * 60 + draft.minute + deltaMinutes + 1440) % 1440;
@@ -161,15 +169,47 @@ export default function ReflectScreen() {
 
   return (
     <Page>
-      <Eyebrow>A quiet pause</Eyebrow>
+      <Eyebrow>Reflection and reminders</Eyebrow>
       <Text style={styles.title}>Reflect</Text>
-      <Text style={styles.intro}>A short prompt can make room for care and attention in an ordinary day. Take what is useful and leave what is not.</Text>
+      <Text style={styles.intro}>Choose a reflection, write privately, or set a local reminder for a practice you already follow. These are separate choices; a reminder is scheduled only after you turn it on and save.</Text>
+
+      <Text style={styles.subhead}>Themes for the daily prompt</Text>
+      <Text style={styles.helper}>Choose one or more themes for the prompt shown on Study. Clear every choice to draw from all five themes.</Text>
+      <View style={styles.themeList}>
+        {reflectionThemes.map((theme) => {
+          const selected = draft.themes.includes(theme.id);
+          return (
+            <Pressable
+              key={theme.id}
+              accessibilityRole="checkbox"
+              accessibilityLabel={`${theme.label}: ${theme.description}`}
+              accessibilityState={{ checked: selected }}
+              disabled={!canEdit}
+              onPress={() => { setDraft((value) => ({ ...value, themes: toggle(value.themes, theme.id) })); setMessage(""); }}
+              style={[styles.themeChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
+            >
+              <View style={styles.themeCopy}>
+                <Text style={[styles.themeTitle, selected && styles.choiceTextSelected]}>{theme.label}</Text>
+                <Text style={[styles.themeDescription, selected && styles.choiceTextSelected]}>{theme.description}</Text>
+              </View>
+              <Text style={[styles.checkmark, selected && styles.choiceTextSelected]}>{selected ? "✓" : "○"}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
       {showReflection ? <View style={styles.reflectionCard}>
-        <Text style={styles.cardEyebrow}>A prompt for today · {reflectionThemes.find((theme) => theme.id === reflection.theme)?.label}</Text>
+        <Text style={styles.cardEyebrow}>Reflection · {reflectionThemes.find((theme) => theme.id === reflection.theme)?.label}</Text>
         <Text style={styles.reflectionTitle}>{reflection.title}</Text>
         <Text style={styles.prompt}>{reflection.prompt}</Text>
         <Text style={styles.context}>{reflection.context}</Text>
+        {promptChoices.length > 1 ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Show another reflection prompt" accessibilityHint="Cycles through the source-linked prompts in the selected themes." onPress={chooseAnotherReflection} style={styles.sourceLink}>
+            <Text style={styles.sourceLinkText}>Choose another prompt ({promptChoices.length} available)</Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.promptChoiceHint}>Choose another theme above to see more prompt options.</Text>
+        )}
         <Pressable
           accessibilityRole="link"
           accessibilityLabel={`Open source: ${reflection.sourceTitle}`}
@@ -183,25 +223,17 @@ export default function ReflectScreen() {
             <Text style={styles.topicLinkText}>{reflection.topicLabel}  ›</Text>
           </Pressable>
         </Link>
+        <Link href={{ pathname: "/journal", params: { reflectionId: reflection.id } }} asChild>
+          <Pressable accessibilityRole="button" style={styles.journalLink}>
+            <Text style={styles.journalLinkTitle}>Write about this reflection</Text>
+            <Text style={styles.journalLinkArrow}>›</Text>
+          </Pressable>
+        </Link>
       </View> : null}
 
-      {draft.samayikaReminder ? (
-        <View style={styles.practiceCard}>
-          <Text style={styles.settingTitle}>{draft.practiceLabel || "Sāmāyika / Samayik"}</Text>
-          <Text style={styles.noticeText}>Make room for the practice you choose to follow. Its form and duration vary across Jain traditions; use guidance from your own teacher or community.</Text>
-        </View>
-      ) : null}
-
-      <Link href={{ pathname: "/journal", params: { reflectionId: reflection.id } }} asChild>
-        <Pressable accessibilityRole="button" style={styles.journalLink}>
-          <Text style={styles.journalLinkTitle}>Write about this reflection</Text>
-          <Text style={styles.journalLinkArrow}>›</Text>
-        </Pressable>
-      </Link>
-
       <View style={styles.notice}>
-        <Text style={styles.noticeTitle}>An invitation, not a rule</Text>
-        <Text style={styles.noticeText}>Jain teachings and daily practices are expressed in many ways. These prompts are starting points for reflection, not instructions or a measure of anyone&apos;s practice.</Text>
+        <Text style={styles.noticeTitle}>A starting point, not an instruction</Text>
+        <Text style={styles.noticeText}>Each question is a contemporary reflection linked to a reading. It is not a scriptural quotation, a vow, or a measure of anyone&apos;s practice.</Text>
       </View>
 
       <Text style={styles.sectionTitle}>Choose where today&apos;s prompt appears</Text>
@@ -219,7 +251,7 @@ export default function ReflectScreen() {
             trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>
-        <Text style={styles.privacyNote}>Saved themes shape the prompt shown there. You can save reflection choices with reminders off; no notification permission or read-tracking is needed.</Text>
+        <Text style={styles.privacyNote}>Saved themes shape the prompt shown on Study. This is a separate display choice and never schedules a notification or tracks whether you read it.</Text>
       </View>
 
       <Text style={styles.sectionTitle}>Choose your reminders</Text>
@@ -299,60 +331,36 @@ export default function ReflectScreen() {
         })}
       </View>
 
-      <Text style={styles.subhead}>Reflection themes</Text>
-      <View style={styles.themeList}>
-        {reflectionThemes.map((theme) => {
-          const selected = draft.themes.includes(theme.id);
-          return (
-            <Pressable
-              key={theme.id}
-              accessibilityRole="checkbox"
-              accessibilityLabel={`${theme.label}: ${theme.description}`}
-              accessibilityState={{ checked: selected }}
-              disabled={!canEdit}
-              onPress={() => { setDraft((value) => ({ ...value, themes: toggle(value.themes, theme.id) })); setMessage(""); }}
-              style={[styles.themeChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
-            >
-              <View style={styles.themeCopy}>
-                <Text style={[styles.themeTitle, selected && styles.choiceTextSelected]}>{theme.label}</Text>
-                <Text style={styles.themeDescription}>{theme.description}</Text>
-              </View>
-              <Text style={[styles.checkmark, selected && styles.choiceTextSelected]}>{selected ? "✓" : "○"}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <Text style={styles.subhead}>A practice you choose to follow</Text>
+      <Text style={styles.subhead}>Practice reminder</Text>
       <View style={styles.settingCard}>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityLabel="Sāmāyika or Samayik practice reminder"
-          accessibilityHint="Adds a general reminder for the form of practice you choose to follow."
+          accessibilityLabel="Remind me about a practice I choose"
+          accessibilityHint="Adds a general local reminder for your own practice, such as Sāmāyika or Samayik."
           accessibilityState={{ checked: draft.samayikaReminder }}
           disabled={!canEdit}
           onPress={() => { setDraft((value) => ({ ...value, samayikaReminder: !value.samayikaReminder })); setMessage(""); }}
           style={[styles.switchRow, !canEdit && styles.disabled]}
         >
           <View style={styles.switchCopy}>
-            <Text style={styles.settingTitle}>Sāmāyika / Samayik</Text>
-            <Text style={styles.settingDescription}>Add a general reminder for the form of practice you follow.</Text>
+            <Text style={styles.settingTitle}>A practice I choose</Text>
+            <Text style={styles.settingDescription}>Set one reminder for your own practice, such as Sāmāyika / Samayik. Choose its name, days, and time below.</Text>
           </View>
           <Text style={styles.checkmark}>{draft.samayikaReminder ? "✓" : "○"}</Text>
         </Pressable>
         {draft.samayikaReminder ? (
           <>
-            <Text style={styles.fieldLabel}>What do you call your practice? (optional)</Text>
+            <Text style={styles.fieldLabel}>Name this reminder (optional)</Text>
             <TextInput
               accessibilityLabel="Optional name for the practice reminder"
               value={draft.practiceLabel}
               onChangeText={(practiceLabel) => { setDraft((value) => ({ ...value, practiceLabel })); setMessage(""); }}
               maxLength={60}
-              placeholder="For example, Sāmāyika"
+              placeholder="For example, Sāmāyika / Samayik"
               editable={canEdit}
               style={styles.practiceInput}
             />
-            <Text style={styles.privacyNote}>This label stays on your device and is never shown in the notification. The app does not set a duration or ritual form.</Text>
+            <Text style={styles.privacyNote}>Choose the practice and guidance that fit your tradition. This app does not prescribe a ritual or duration. The name stays on this device and is never shown in the notification.</Text>
           </>
         ) : null}
       </View>
@@ -372,7 +380,6 @@ function createStyles(palette: AppPalette) {
     title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 34, lineHeight: 42, marginBottom: 8 },
     intro: { color: palette.textSecondary, fontSize: 16, lineHeight: 24 },
     reflectionCard: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section },
-    practiceCard: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 14, padding: 16, marginTop: spacing.section },
     journalLink: { minHeight: 52, alignItems: "center", flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: palette.divider, marginTop: spacing.section, paddingHorizontal: 4 },
     journalLinkTitle: { color: palette.accent, fontSize: 15, fontWeight: "700" },
     journalLinkArrow: { color: palette.accentWarm, fontSize: 24 },
@@ -382,6 +389,7 @@ function createStyles(palette: AppPalette) {
     context: { color: palette.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 12 },
     sourceLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingVertical: 10, marginTop: 3 },
     sourceLinkText: { color: palette.accent, fontSize: 12, fontWeight: "700", lineHeight: 18 },
+    promptChoiceHint: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 8 },
     topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
     topicLinkText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     notice: { backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16, marginTop: 14 },

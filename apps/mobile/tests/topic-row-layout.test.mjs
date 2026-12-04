@@ -5,6 +5,8 @@ import { TOPIC_ROW_LAYOUT, topicRowAccessibilityLabel } from "../src/components/
 test("topic row reserves a non-wrapping trailing icon target while text may wrap", () => {
   assert.equal(TOPIC_ROW_LAYOUT.row.flexDirection, "row");
   assert.equal(TOPIC_ROW_LAYOUT.row.flexWrap, "nowrap");
+  assert.equal(TOPIC_ROW_LAYOUT.row.position, "relative");
+  assert.ok(TOPIC_ROW_LAYOUT.row.paddingRight >= TOPIC_ROW_LAYOUT.accessory.width + TOPIC_ROW_LAYOUT.accessory.right);
   assert.equal(TOPIC_ROW_LAYOUT.copy.flexGrow, 1);
   assert.equal(TOPIC_ROW_LAYOUT.copy.flexShrink, 1);
   assert.equal(TOPIC_ROW_LAYOUT.copy.minWidth, 0);
@@ -12,7 +14,10 @@ test("topic row reserves a non-wrapping trailing icon target while text may wrap
   assert.equal(TOPIC_ROW_LAYOUT.leading.minHeight, 44);
   assert.equal(TOPIC_ROW_LAYOUT.leading.flexShrink, 0);
   assert.equal(TOPIC_ROW_LAYOUT.accessory.width, 44);
-  assert.equal(TOPIC_ROW_LAYOUT.accessory.height, 44);
+  assert.equal(TOPIC_ROW_LAYOUT.accessory.position, "absolute");
+  assert.equal(TOPIC_ROW_LAYOUT.accessory.right, 8);
+  assert.equal(TOPIC_ROW_LAYOUT.accessory.top, 0);
+  assert.equal(TOPIC_ROW_LAYOUT.accessory.bottom, 0);
   assert.equal(TOPIC_ROW_LAYOUT.accessory.flexShrink, 0);
 });
 

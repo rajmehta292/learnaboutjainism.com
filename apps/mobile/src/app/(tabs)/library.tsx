@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import { AccessibilityInfo, BackHandler, LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AccessibilityInfo, BackHandler, LayoutAnimation, Platform, Pressable, StyleSheet, Text, TextInput, UIManager, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from "react-native";
 import { SymbolView } from "expo-symbols";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import { subjectPreviewAccessibilityLabel, subjectPreviewMeta } from "../../components/subject-preview.mjs";
 import { MAX_TOPIC_SEARCH_LENGTH, searchTopicCatalog } from "../../components/topic-search.mjs";
+import { hasScrolledPastNextSubject, preserveVisibleContentOffset } from "../../components/library-collapse-model.mjs";
 import TopicRow from "../../components/TopicRow";
 import { studyDomains, topicList } from "../../data/catalog";
 import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
@@ -29,7 +30,23 @@ export default function LibraryScreen() {
   const [expandedDomainId, setExpandedDomainId] = useState<string | null>(null);
   // Avoid animating before the system preference has been read, and fail closed if reading it fails.
   const [reduceMotion, setReduceMotion] = useState(true);
+  const scrollViewRef = useRef<ScrollViewInstance | null>(null);
+  const contentFrameTopY = useRef(0);
+  const subjectsTopY = useRef(0);
+  const subjectLayouts = useRef(new Map<string, { y: number; height: number }>());
+  const subjectHeaderHeights = useRef(new Map<string, number>());
+  const pendingScrollOffset = useRef<number | null>(null);
   const searchResults = useMemo(() => searchTopicCatalog(topicList, query), [query]);
+
+  useEffect(() => {
+    if (expandedDomainId !== null || pendingScrollOffset.current === null) return;
+    const targetOffset = pendingScrollOffset.current;
+    const frame = requestAnimationFrame(() => {
+      scrollViewRef.current?.scrollTo({ y: targetOffset, animated: false });
+      pendingScrollOffset.current = null;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [expandedDomainId]);
 
   useEffect(() => {
     let active = true;
@@ -46,8 +63,45 @@ export default function LibraryScreen() {
   }, []);
 
   function toggleDomain(domainId: string) {
+    pendingScrollOffset.current = null;
     if (!reduceMotion) animateListChange();
     setExpandedDomainId((current) => current === domainId ? null : domainId);
+  }
+
+  function handleContentFrameLayout(event: LayoutChangeEvent) {
+    contentFrameTopY.current = event.nativeEvent.layout.y;
+  }
+
+  function handleSubjectsLayout(event: LayoutChangeEvent) {
+    subjectsTopY.current = event.nativeEvent.layout.y;
+  }
+
+  function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    const offset = event.nativeEvent.contentOffset.y;
+    if (!expandedDomainId || pendingScrollOffset.current !== null) return;
+
+    const expandedIndex = studyDomains.findIndex((domain) => domain.id === expandedDomainId);
+    const nextDomain = studyDomains[expandedIndex + 1];
+    const nextLayout = nextDomain ? subjectLayouts.current.get(nextDomain.id) : undefined;
+    const expandedLayout = subjectLayouts.current.get(expandedDomainId);
+    const headerHeight = subjectHeaderHeights.current.get(expandedDomainId);
+    if (!nextDomain || !nextLayout || !expandedLayout || headerHeight === undefined) return;
+
+    const nextSubjectTopY = contentFrameTopY.current + subjectsTopY.current + nextLayout.y;
+    if (!hasScrolledPastNextSubject(offset, nextSubjectTopY)) return;
+
+    const expandedContentHeight = Math.max(0, expandedLayout.height - headerHeight);
+    pendingScrollOffset.current = preserveVisibleContentOffset(offset, expandedContentHeight);
+    setExpandedDomainId(null);
+  }
+
+  function handleSubjectLayout(domainId: string, event: LayoutChangeEvent) {
+    const { y, height } = event.nativeEvent.layout;
+    subjectLayouts.current.set(domainId, { y, height });
+  }
+
+  function handleSubjectHeaderLayout(domainId: string, event: LayoutChangeEvent) {
+    subjectHeaderHeights.current.set(domainId, event.nativeEvent.layout.height);
   }
 
   useEffect(() => {
@@ -62,12 +116,17 @@ export default function LibraryScreen() {
   }, [expandedDomainId, reduceMotion]);
 
   function updateQuery(value: string) {
+    pendingScrollOffset.current = null;
     setQuery(value);
     setExpandedDomainId(null);
   }
 
   return (
-    <Page>
+    <Page
+      scrollViewRef={scrollViewRef}
+      onScroll={handleScroll}
+      onContentFrameLayout={handleContentFrameLayout}
+    >
       <Eyebrow>The library</Eyebrow>
       <Text style={styles.title}>Browse topics</Text>
       <Text style={styles.intro}>Search by a Jain term, a question, or a subject area.</Text>
@@ -122,17 +181,18 @@ export default function LibraryScreen() {
           )}
         </View>
       ) : (
-        <View style={styles.subjects}>
+        <View style={styles.subjects} onLayout={handleSubjectsLayout}>
           {studyDomains.map((domain) => {
             const expanded = expandedDomainId === domain.id;
             return (
-              <View key={domain.id} style={styles.subjectGroup}>
+              <View key={domain.id} style={styles.subjectGroup} onLayout={(event) => handleSubjectLayout(domain.id, event)}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={subjectPreviewAccessibilityLabel(domain.title, domain.topics.length, domain.topics[0]?.title)}
-                  accessibilityHint={expanded ? "Hides the topics in this subject area." : "Shows the topics in this subject area."}
+                  accessibilityHint={expanded ? "Hides these topics. The list also closes when you scroll to the next subject area." : "Shows the topics in this subject area."}
                   accessibilityState={{ expanded }}
                   onPress={() => toggleDomain(domain.id)}
+                  onLayout={(event) => handleSubjectHeaderLayout(domain.id, event)}
                   style={({ pressed }) => [styles.subject, pressed && styles.subjectPressed]}
                 >
                   <View style={styles.subjectCopy}>
@@ -149,24 +209,7 @@ export default function LibraryScreen() {
                 </Pressable>
                 {expanded ? (
                   <View style={styles.domainTopics}>
-                    <View style={styles.topicRows}>
-                      {domain.topics.map((topic) => <TopicRow key={topic.id} topic={topic} showDomain={false} />)}
-                    </View>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Close ${domain.title}`}
-                      onPress={() => toggleDomain(domain.id)}
-                      style={styles.closeSubject}
-                    >
-                      <Text style={styles.closeSubjectText}>Close this subject</Text>
-                      <SymbolView
-                        name={{ ios: "chevron.up", android: "expand_less", web: "expand_less" }}
-                        size={17}
-                        tintColor={palette.accent}
-                        accessibilityElementsHidden
-                        importantForAccessibility="no"
-                      />
-                    </Pressable>
+                    {domain.topics.map((topic) => <TopicRow key={topic.id} topic={topic} showDomain={false} />)}
                   </View>
                 ) : null}
               </View>
@@ -190,14 +233,11 @@ function createStyles(palette: AppPalette) {
     empty: { color: palette.textSecondary, fontSize: 15, lineHeight: 23, paddingVertical: 16 },
     subjects: { marginTop: spacing.card },
     subjectGroup: { overflow: "hidden", borderBottomWidth: 1, borderBottomColor: palette.divider },
-    subject: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingVertical: 12, minHeight: 72 },
+    subject: { flexDirection: "row", flexWrap: "nowrap", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 8, paddingVertical: 12, minHeight: 72 },
     subjectPressed: { backgroundColor: palette.surfaceMuted },
     subjectCopy: { flex: 1, paddingRight: 16 },
     subjectTitle: { color: palette.textPrimary, fontSize: 16, fontWeight: "600" },
     subjectMeta: { color: palette.textSecondary, fontSize: 12, marginTop: 5 },
     domainTopics: { paddingLeft: 12, paddingBottom: 8 },
-    topicRows: { overflow: "hidden" },
-    closeSubject: { minHeight: 44, alignItems: "center", flexDirection: "row", justifyContent: "flex-end", gap: 7, paddingHorizontal: 8 },
-    closeSubjectText: { color: palette.accent, fontSize: 12, fontWeight: "700" },
   });
 }
