@@ -17,6 +17,7 @@ import Page from "../components/Page";
 import { MIN_TOUCH_TARGET_SIZE } from "../components/touch-target.mjs";
 import { dailyReflections, reflectionForToday } from "../data/reflections";
 import { appendReflectionPrompt, selectJournalReflection } from "../lib/journal-reflection-model.mjs";
+import { loadNextJournalPage, nextJournalCursor } from "../lib/journal-page-model.mjs";
 import {
   createJournalEntry,
   deleteAllJournalEntries,
@@ -54,6 +55,7 @@ export default function JournalScreen() {
   const styles = useThemedStyles(createStyles);
   const { reflectionId } = useLocalSearchParams<{ reflectionId?: string }>();
   const bodyInputRef = useRef<TextInputInstance>(null);
+  const loadingMoreRef = useRef(false);
   const linkedReflection = typeof reflectionId === "string"
     ? dailyReflections.find((reflection) => reflection.id === reflectionId) ?? null
     : null;
@@ -79,7 +81,7 @@ export default function JournalScreen() {
     setLoading(true);
     setMessage("");
     try {
-      const page = await listJournalEntries(0);
+      const page = await listJournalEntries();
       setEntries(page);
       setHasMore(page.length === JOURNAL_PAGE_SIZE);
       setInitialLoadFailed(false);
@@ -95,7 +97,7 @@ export default function JournalScreen() {
 
   useEffect(() => {
     let active = true;
-    void listJournalEntries(0).then((page) => {
+    void listJournalEntries().then((page) => {
       if (!active) return;
       setEntries(page);
       setHasMore(page.length === JOURNAL_PAGE_SIZE);
@@ -234,15 +236,19 @@ export default function JournalScreen() {
   }
 
   async function loadOlderEntries() {
-    if (loadingMore || saving || exporting) return;
+    if (loadingMoreRef.current || loadingMore || saving || exporting) return;
+    const cursor = nextJournalCursor(entries);
+    if (!cursor) return;
+    loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
-      const page = await listJournalEntries(entries.length);
-      setEntries((current) => [...current, ...page]);
-      setHasMore(page.length === JOURNAL_PAGE_SIZE);
+      const result = await loadNextJournalPage(entries, cursor, listJournalEntries, JOURNAL_PAGE_SIZE);
+      setEntries(result.entries);
+      setHasMore(result.hasMore);
     } catch {
       setMessage("Older entries could not be loaded. Your current list is still available.");
     } finally {
+      loadingMoreRef.current = false;
       setLoadingMore(false);
     }
   }

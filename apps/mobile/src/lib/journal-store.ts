@@ -6,6 +6,7 @@ import {
   formatJournalExportIntro,
   streamJournalExport,
 } from "./journal-export-model.mjs";
+import { buildJournalPageQuery, JOURNAL_PAGE_SIZE } from "./journal-page-model.mjs";
 
 export type JournalCategory = "reflection" | "samayika" | "study" | "other";
 
@@ -20,7 +21,7 @@ export type JournalEntry = {
 
 export type JournalEntryDraft = Pick<JournalEntry, "title" | "body" | "category">;
 
-export const JOURNAL_PAGE_SIZE = 50;
+export { JOURNAL_PAGE_SIZE };
 export const JOURNAL_BODY_LIMIT = 20_000;
 export const JOURNAL_TITLE_LIMIT = 100;
 
@@ -104,9 +105,9 @@ function mapEntry(row: {
   };
 }
 
-export async function listJournalEntries(offset = 0): Promise<JournalEntry[]> {
+export async function listJournalEntries(cursor?: { updatedAt: number; id: number } | null): Promise<JournalEntry[]> {
   const database = await openJournalDatabase();
-  const safeOffset = Math.max(0, Math.floor(offset));
+  const query = buildJournalPageQuery(cursor);
   const rows = await database.getAllAsync<{
     id: number;
     title: string;
@@ -114,11 +115,7 @@ export async function listJournalEntries(offset = 0): Promise<JournalEntry[]> {
     category: string;
     created_at: number;
     updated_at: number;
-  }>(
-    "SELECT id, title, body, category, created_at, updated_at FROM journal_entries ORDER BY updated_at DESC, id DESC LIMIT ? OFFSET ?",
-    JOURNAL_PAGE_SIZE,
-    safeOffset,
-  );
+  }>(query.sql, ...query.params);
   return rows.map(mapEntry);
 }
 
