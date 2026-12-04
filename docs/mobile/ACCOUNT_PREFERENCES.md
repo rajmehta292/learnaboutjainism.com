@@ -13,7 +13,7 @@ These choices mean “I want to learn about this.” They do not prove a person'
 - The website account page displays and edits the choices.
 - The Pages Function at `functions/api/account/preferences.js` requires a signed-in reader for every operation.
 - The D1 database stores one JSON list of allowed path IDs for each account. The table has a foreign key to the reader account, and deleting the account deletes the preference row.
-- The mobile app does not read or sync these choices. Mobile reminders and journal entries remain on that device.
+- The mobile app does not read or sync these website path choices. Mobile reminder settings, the optional Study-screen reflection display choice, and journal entries remain on that device.
 - The privacy page explains these account choices. It must be deployed with the account feature.
 
 The server checks that write requests come from the same website origin, accepts JSON only, limits the request size, validates every ID against a fixed allowlist, and allows no more than three choices. It uses bound SQL parameters rather than combining user text into SQL. If the preferences service is unavailable, the rest of the account page remains available and preference editing is disabled so a failed read cannot accidentally erase saved choices.

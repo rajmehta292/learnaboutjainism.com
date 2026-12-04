@@ -6,6 +6,7 @@ This guide describes optional local reminders in two release stages. Signed iOS 
 
 - Read one short reflection prompt in the app and open its related learning topic.
 - Choose one or more themes: ahimsa, anekantavada, aparigraha, compassion, and careful speech.
+- In the current source, optionally show the selected-theme prompt near the top of Study when opening the app. This is a quiet in-page card, not a modal.
 - Choose the days and local clock time for an optional reminder.
 - Turn reminders off later from the same screen.
 - Open the app from a reminder and land on the Reflect screen.
@@ -26,7 +27,7 @@ Apple and Android each control final delivery. Focus modes, battery controls, op
 
 ## What is stored and transmitted
 
-The implementation uses operating-system **local notifications**, with settings saved using Expo SQLite's key-value store. The schedule, selected themes, optional practice label, and notification IDs remain on the device. The notification text is deliberately generic: “A quiet moment for a practice you chose is here when you are ready.” The theme, practice label, full prompt, and journal text are not copied to the lock screen or notification payload.
+The implementation uses operating-system **local notifications**, with settings saved using Expo SQLite's key-value store. The schedule, selected themes, optional practice label, notification IDs, and separate Study-home display choice remain on the device. The notification text is deliberately generic: “A quiet moment for a practice you chose is here when you are ready.” The theme, practice label, full prompt, and journal text are not copied to the lock screen or notification payload. If a person enables the Study-home card, the selected-theme prompt is shown only inside the app; the app does not record whether it was read or completed.
 
 This feature does not use a server scheduler, Expo push token, APNs key, Firebase Cloud Messaging key, remote push permission, location, account, analytics event, or network request. The Expo config explicitly disables the remote-notification entitlement. The app's separate article-reading feature still requests public article content over HTTPS. In build 9, tapping a reflection's fixed source link hands it to the device browser; the URL contains no reminder settings or journal text. The Reflect-to-Journal link passes only a fixed reflection ID through in-app navigation; it does not place personal writing in the route, and the prompt is copied into an entry only after a separate tap. Revisit the privacy page and App Store answers for the **whole app and its service providers**, not just reminders.
 
@@ -35,6 +36,7 @@ On Android the Expo notification package contributes notification and reboot-res
 ## Scheduling behavior
 
 - The chosen time is interpreted in the device's current local time zone.
+- The Study-home card is a separate, off-by-default display choice. It uses the selected reflection themes and updates when the app returns to the foreground on a new day; it does not schedule or request a notification.
 - All seven days selected: one repeating daily notification is scheduled.
 - Fewer than seven days selected: one repeating weekly notification is scheduled for each chosen weekday.
 - A schedule change first creates the replacement schedule, stores its IDs, and then cancels the previous IDs. This avoids a gap if the replacement cannot be created.
@@ -80,6 +82,7 @@ Test the current candidate on the owner's physical iPhone before external review
 | Web preview | Reminder switch and save button are unavailable; no browser notification permission is requested. |
 | Privacy inspection | Notification title/body and payload contain no theme or personal reflection. |
 | Practice-only choice in current source | With no reflection themes selected, choose the optional practice reminder and days; the reminder remains enabled after closing and reopening Reflect. The label never appears in the notification. |
+| Study-home prompt choice in current source | Enable the separate display choice, save changed themes as reflection choices (notifications can remain off), reopen Study, and confirm the matching prompt appears; disable it and confirm the card is removed. Reading it must not request permission or create completion/streak data. |
 | Recovery reconciliation in current source | Create or replace reminders, then reopen Reflect; only the IDs saved for the active choice remain scheduled. Unknown app-owned reminder IDs are removed, while a reminder owned by another feature is left alone. |
 
 ## Code map
@@ -87,6 +90,9 @@ Test the current candidate on the owner's physical iPhone before external review
 - `apps/mobile/src/data/reflections.ts`: theme labels, prompts, topic links, and day selection.
 - `apps/mobile/src/lib/reflection-reminders.ts`: local storage, permission timing, scheduling, replacement, and cancellation.
 - `apps/mobile/src/lib/reflection-reminder-model.mjs`: validated settings, daily/weekly schedule planning, and app-owned orphan detection; unit checks live in `apps/mobile/tests/reflection-reminder-model.test.mjs`.
+- `apps/mobile/src/lib/study-home-preferences.ts` and `study-home-preference-model.mjs`: the separate device-local opt-in for showing today's prompt on Study.
+- `apps/mobile/tests/study-home-preference-model.test.mjs`: default-off and malformed-setting regression checks.
+- `apps/mobile/src/app/(tabs)/index.tsx`: optional daily prompt card on Study.
 - `apps/mobile/src/app/(tabs)/reflect.tsx`: user settings and explanation.
 - `apps/mobile/src/app/_layout.tsx`: notification tap routing.
 - `apps/mobile/app.json`: native config plugin; remote notifications explicitly disabled.
@@ -95,14 +101,14 @@ Test the current candidate on the owner's physical iPhone before external review
 
 - Settings are per-install, not synchronized between the user's website and app accounts.
 - A reinstall may clear local reminder settings; operating-system backup and restore behavior varies.
-- A theme selection currently influences the on-screen daily prompt, while the notification stays generic. It does not announce a theme-specific prompt.
+- The Study-home card is optional and on-device. Scheduled notifications remain generic and do not reveal selected themes or the person's practice on the lock screen.
 - The first version offers only English prompt content; do not imply Hindi or Gujarati app-localization parity.
 - iOS build 9 permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. Device and Jain-reader checks remain open.
 - A local journal and reflection handoff are also in iOS build 9; see [Journal storage and privacy](JOURNAL_PRIVACY.md) for its separate limits and device checks.
 - Notification listeners, DST/time-zone behavior, reboot, and Android channel behavior still need physical-device checks.
-- Unit checks cover settings normalization, daily/weekly plan creation, and orphan detection. Run them with `npm run mobile:test:unit`; they do not replace integration or physical-device tests.
+- Unit checks cover reminder and home-display preference normalization, daily/weekly plan creation, and orphan detection. Run them with `npm run mobile:test:unit`; they do not replace integration or physical-device tests.
 - Schedule-creation failures, persistent storage failures, DST/time-zone behavior, reboot, and Android channel behavior still need failure-injection or physical-device checks before broad rollout.
 
 ## Release decision
 
-Do not describe the feature as publicly released. Build 9 includes theme-based reminders and the optional user-labeled practice reminder, but is currently internal-only and still needs device and Jain-reader review. Before broadening availability, update store screenshots, permission disclosures, privacy labels, Google Play Data safety, and release notes to match the verified binary. Recheck Apple's export-compliance answer if a future build adds SQLCipher or any other non-exempt cryptography; current source uses ordinary SQLite and no custom cryptography.
+Do not describe the feature as publicly released. Build 9 includes theme-based reminders and the optional user-labeled practice reminder, but is currently internal-only and still needs device and Jain-reader review. The optional Study-home card is a later source change and is not in that signed build; create a new binary before asking testers to review it. Before broadening availability, update store screenshots, permission disclosures, privacy labels, Google Play Data safety, and release notes to match the verified binary. Recheck Apple's export-compliance answer if a future build adds SQLCipher or any other non-exempt cryptography; current source uses ordinary SQLite and no custom cryptography.
