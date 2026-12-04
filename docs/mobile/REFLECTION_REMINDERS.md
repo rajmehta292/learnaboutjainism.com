@@ -6,6 +6,14 @@ For an implementation-ready explanation of why the app currently supports one us
 
 ## What a person can do
 
+### Three separate choices on Reflect
+
+The screen now presents these choices in order so a new reader can see how they differ:
+
+1. **Choose prompt themes.** This filters the contemporary questions available in Reflect. Save the reflection choices at the bottom to keep the selection. It does not choose a Jain practice or enable a phone reminder.
+2. **Show a prompt on Study.** This adds or removes an in-app card and saves as soon as the switch changes. The prompt remains available in Reflect. It uses the themes already saved and does not send a notification or record whether it was read.
+3. **Phone reminders (optional).** These are device notifications, separate from either in-app prompt choice. Choose what the reminder is for and set its shared days/time. Reminders start off; permission is checked or requested only after the reader turns them on and saves. Opening Reflect does not ask for permission.
+
 - Read one short reflection prompt in the app and open its related learning topic.
 - Choose one or more themes: ahimsa, anekantavada, aparigraha, compassion, and careful speech.
 - In current source, choose separately whether a local notification should open a contemporary daily reflection prompt. Theme choices filter prompts; they do not enable a notification or define a Jain practice.

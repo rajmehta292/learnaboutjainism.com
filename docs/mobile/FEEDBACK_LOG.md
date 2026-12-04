@@ -122,6 +122,8 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 **Later source clarification:** The next improvement pass makes the daily prompt reminder an explicit choice, separate from prompt themes and the single optional personal-practice reminder. Both types share one schedule, and notifications remain generic. This source change is not part of build 11 and does not expand into multi-routine planning without Jain-reader review.
 
+**Later setup clarification:** The current source now presents the screen in three steps: choose prompt themes, optionally show a card on Study, and separately enable phone reminders. It says that changing the Study switch saves that display choice immediately, while the reminder permission check happens only after reminders are enabled and the reader saves. This clearer screen wording is later source, not part of build 11; install a newer signed candidate before claiming the change was tested in TestFlight.
+
 **Current status:** All six build 10 report themes have source-level responses and are included in iOS build 11. Apple reports the upload `COMPLETE`, build `VALID`, and assignment to internal Family. No report is marked device-verified until the owner installs and checks build 11.
 
 ## How new feedback is handled

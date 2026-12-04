@@ -184,10 +184,10 @@ export default function ReflectScreen() {
     <Page>
       <Eyebrow>Reflection and reminders</Eyebrow>
       <Text accessibilityRole="header" style={styles.title}>Reflect</Text>
-      <Text style={styles.intro}>Choose a reflection, write privately, or set a local reminder for a practice you already follow. These are separate choices; a reminder is scheduled only after you turn it on and save.</Text>
+      <Text style={styles.intro}>Reflect has three separate choices: which questions you see, whether one appears on Study, and whether your phone reminds you. Reminders start off. Nothing is scheduled until you turn them on and save.</Text>
 
-      <Text accessibilityRole="header" style={styles.subhead}>Themes for reflection prompts</Text>
-      <Text style={styles.helper}>Choose which contemporary questions appear in Reflect and on Study. Clear every choice to use all five themes. Themes do not turn on a reminder or choose a religious practice.</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>1. Choose prompt themes</Text>
+      <Text style={styles.helper}>Themes filter the contemporary questions shown here. Save your choices below if you want to keep them. Themes never choose a religious practice or schedule a reminder.</Text>
       <View style={styles.themeList}>
         {reflectionThemes.map((theme) => {
           const selected = draft.themes.includes(theme.id);
@@ -249,7 +249,7 @@ export default function ReflectScreen() {
         <Text style={styles.noticeText}>Each question is a contemporary reflection linked to a reading. It is not a scriptural quotation, a vow, or a measure of anyone&apos;s practice.</Text>
       </View>
 
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Choose where today&apos;s prompt appears</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>2. Show a prompt on Study</Text>
       {!homePreferenceReady && !homePreferenceError ? <Text accessibilityRole="status" style={styles.helper}>Checking your saved display choice…</Text> : null}
       {homePreferenceError ? (
         <View style={styles.recoveryCard}>
@@ -262,8 +262,8 @@ export default function ReflectScreen() {
       <View style={styles.settingCard}>
         <View style={styles.switchRow}>
           <View style={styles.switchCopy}>
-            <Text style={styles.settingTitle}>Show it on the Study screen</Text>
-            <Text style={styles.settingDescription}>See the prompt near the top when you open Study.</Text>
+            <Text style={styles.settingTitle}>Show a prompt on the Study screen</Text>
+            <Text style={styles.settingDescription}>The prompt stays available here in Reflect. This adds a card to Study and saves as soon as you switch it on.</Text>
           </View>
           <Switch
             accessibilityLabel="Show today's reflection on the Study screen"
@@ -273,11 +273,11 @@ export default function ReflectScreen() {
             trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>
-        <Text style={styles.privacyNote}>Saved themes shape the prompt shown on Study. This is a separate display choice and never schedules a notification or tracks whether you read it.</Text>
+        <Text style={styles.privacyNote}>The Study card uses your saved themes. Saving themes below changes which questions it can show. This choice never schedules a phone reminder or tracks whether you read it.</Text>
       </View>
 
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Choose your reminders</Text>
-      <Text style={styles.helper}>Choose a daily reflection prompt, one reminder for a practice you already follow, or both. They share the days and time selected here.</Text>
+      <Text accessibilityRole="header" style={styles.sectionTitle}>3. Phone reminders (optional)</Text>
+      <Text style={styles.helper}>These are separate from the questions on Reflect and the Study card. Choose what to be reminded about, then set days and time. Both types share the days and time selected here. The app checks or requests notification permission only when you switch reminders on and save; opening this screen does not ask.</Text>
 
       {loadError ? (
         <View style={styles.recoveryCard}>
@@ -307,11 +307,11 @@ export default function ReflectScreen() {
       <View style={styles.settingCard}>
         <View style={styles.switchRow}>
           <View style={styles.switchCopy}>
-            <Text style={styles.settingTitle}>Local reminders</Text>
+            <Text style={styles.settingTitle}>Send phone reminders</Text>
             <Text style={styles.settingDescription}>One general notification at the days and time you choose.</Text>
           </View>
           <Switch
-            accessibilityLabel="Turn local reminders on or off"
+            accessibilityLabel="Turn phone reminders on or off"
             value={draft.enabled}
             onValueChange={(enabled) => { setDraft((value) => ({ ...value, enabled })); setMessage(""); }}
             disabled={!canEditReminder}
@@ -353,7 +353,7 @@ export default function ReflectScreen() {
         })}
       </View>
 
-      <Text accessibilityRole="header" style={styles.subhead}>Reminder types</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>What should a reminder be for?</Text>
       <View style={styles.settingCard}>
         <Pressable
           accessibilityRole="checkbox"
