@@ -248,6 +248,23 @@ The adjustment is a source-level density refinement. It does not claim pixel-acc
 
 The 80-row cap is a bounded presentation choice, not a claim that only 80 topics match.
 
+### UI08 — responsive content column for iPad and wide windows (December 3, 2026)
+
+| Pass | Review question | Result |
+| --- | --- | --- |
+| 1. Coverage | Which screens use the shared shell? | Study, Library, Topic, reading path, Journal, Reflect, Saved, About, and not-found pages all inherit the new column. |
+| 2. Phone behavior | Does the column keep the existing phone gutters? | Yes. The ScrollView still owns the existing 22-point page padding; the inner frame fills that available width. |
+| 3. Wide behavior | Does reading width stop growing on large iPads or resizable windows? | The shared frame is capped at 760 React Native layout points and centered. |
+| 4. Responsiveness | Is layout based on model names or fixed orientation? | No. Width is 100% of the available scroll content until the maximum, so rotation/window changes relayout naturally. |
+| 5. Insets | Are safe-area edges still handled by the existing wrapper? | Yes. `SafeAreaView` remains the outer container with top/left/right edges. |
+| 6. Scrolling | Does the page remain vertically scrollable with keyboard tap behavior? | The existing `ScrollView` and `keyboardShouldPersistTaps="handled"` remain unchanged. |
+| 7. Footer | Did the shared footer move outside the readable column? | No. Children and optional footer remain in the same content frame. |
+| 8. Contract | Does the frame have a simple regression contract? | A unit test checks full available width, centered alignment, and the 760-point upper bound. |
+| 9. Regression gate | What passed for the current source? | Mobile tests 50/50, mobile lint/typecheck/catalog check, Expo iOS/Android/web export, root lint/typecheck, account tests 57/57, and website build pass. |
+| 10. Device evidence | Was the 2018 iPad or a simulator used to confirm text width? | No. A native layout screenshot and large-text review remain open; this source change is not in build 9. |
+
+The frame constrains all shared pages uniformly. Topic typography itself was not changed in this cycle.
+
 Keep device checks marked outstanding until someone tests the exact candidate on real hardware. The migration schema has been checked locally and the live production schema was read without changing it.
 
 Snapshot recorded at 12:02 UTC on December 3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, `npm run site:audit`, `npx expo install --check`, `npx expo-doctor`, and `npm audit` passed. The static audit checked 10,309 exported files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The three localized home exports contain their Coming Soon section. English, Hindi, and Gujarati had matching message-key paths (335 paths); the six reading-path IDs matched across all three locales. At that snapshot, CSV checks found 18 unique backlog tasks and 14 release-tracker records. The preferences migration passed a local SQLite schema, JSON constraint, insert/read, and account-delete cascade check. A read-only production D1 schema check found no `reader_preferences` table, so this migration is not live and the account preference feature must not be described as available. At 11:59 UTC, Apple still showed iOS build 8 `VALID` and internal-only; the read-only EAS refresh confirmed the latest iOS build is 8 and Android build is 5, both from earlier commits than the current branch. The root override pins only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; `npm audit` reports zero vulnerabilities and local iOS fingerprint generation passes. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. Production currently has the mobile section, but not the latest source body copy; this was checked on all three routes at 11:44 UTC. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).

@@ -1,6 +1,7 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import { ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { PAGE_CONTENT_FRAME } from "./page-layout.mjs";
 import { colors, spacing } from "../lib/theme";
 
 export default function Page({
@@ -11,8 +12,10 @@ export default function Page({
   return (
     <SafeAreaView style={styles.safe} edges={["top", "left", "right"]}>
       <ScrollView contentContainerStyle={[styles.content, contentStyle]} keyboardShouldPersistTaps="handled">
-        {children}
-        {footer ? <View style={styles.footer}>{footer}</View> : null}
+        <View style={PAGE_CONTENT_FRAME}>
+          {children}
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
