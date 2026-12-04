@@ -4,7 +4,7 @@ import { SymbolView } from "expo-symbols";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import { subjectPreviewAccessibilityLabel, subjectPreviewMeta } from "../../components/subject-preview.mjs";
-import { MAX_TOPIC_SEARCH_LENGTH, searchTopicCatalog } from "../../components/topic-search.mjs";
+import { createTopicSearchIndex, MAX_TOPIC_SEARCH_LENGTH, searchTopicIndex } from "../../components/topic-search.mjs";
 import { hasScrolledPastNextSubject, preserveVisibleContentOffset } from "../../components/library-collapse-model.mjs";
 import TopicRow from "../../components/TopicRow";
 import { studyDomains, topicList } from "../../data/catalog";
@@ -30,13 +30,15 @@ export default function LibraryScreen() {
   const [expandedDomainId, setExpandedDomainId] = useState<string | null>(null);
   // Avoid animating before the system preference has been read, and fail closed if reading it fails.
   const [reduceMotion, setReduceMotion] = useState(true);
+  const hasSearchQuery = Boolean(query.trim());
+  const topicSearchIndex = useMemo(() => hasSearchQuery ? createTopicSearchIndex(topicList) : [], [hasSearchQuery]);
   const scrollViewRef = useRef<ScrollViewInstance | null>(null);
   const contentFrameTopY = useRef(0);
   const subjectsTopY = useRef(0);
   const subjectLayouts = useRef(new Map<string, { y: number; height: number }>());
   const subjectHeaderHeights = useRef(new Map<string, number>());
   const pendingScrollOffset = useRef<number | null>(null);
-  const searchResults = useMemo(() => searchTopicCatalog(topicList, query), [query]);
+  const searchResults = useMemo(() => searchTopicIndex(topicSearchIndex, query), [query, topicSearchIndex]);
 
   useEffect(() => {
     if (expandedDomainId !== null || pendingScrollOffset.current === null) return;

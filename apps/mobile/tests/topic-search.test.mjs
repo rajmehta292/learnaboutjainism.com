@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  createTopicSearchIndex,
   MAX_TOPIC_SEARCH_LENGTH,
   MAX_VISIBLE_TOPIC_SEARCH_RESULTS,
   searchTopicCatalog,
+  searchTopicIndex,
 } from "../src/components/topic-search.mjs";
 
 function createTopics(count) {
@@ -51,4 +53,29 @@ test("search query length is bounded even when called outside the text field", (
   const query = `${"a".repeat(MAX_TOPIC_SEARCH_LENGTH)}ignored`;
   const topics = [{ id: "one", title: "a".repeat(MAX_TOPIC_SEARCH_LENGTH), domainTitle: "Basics" }];
   assert.equal(searchTopicCatalog(topics, query).matchCount, 1);
+});
+
+test("a precomputed index preserves catalog results for different queries", () => {
+  const topics = [
+    { id: "one", title: "Ācārāṅga Sūtra", domainTitle: "Texts" },
+    { id: "two", title: "Careful speech", domainTitle: "Ethics and vows" },
+    { id: "three", title: "Karma", domainTitle: "Jain concepts" },
+  ];
+  const index = createTopicSearchIndex(topics);
+
+  for (const query of ["sutra", "ETHICS", "jain", "missing", " "]) {
+    assert.deepEqual(searchTopicIndex(index, query), searchTopicCatalog(topics, query), query);
+  }
+});
+
+test("an index preserves exact counts and catalog ordering beyond the visible result cap", () => {
+  const topics = createTopics(MAX_VISIBLE_TOPIC_SEARCH_RESULTS + 25);
+  const index = createTopicSearchIndex(topics);
+  const result = searchTopicIndex(index, "topic");
+
+  assert.equal(index.length, topics.length);
+  assert.equal(result.matchCount, topics.length);
+  assert.equal(result.visibleTopics.length, MAX_VISIBLE_TOPIC_SEARCH_RESULTS);
+  assert.equal(result.visibleTopics[0], topics[0]);
+  assert.equal(result.visibleTopics.at(-1), topics[MAX_VISIBLE_TOPIC_SEARCH_RESULTS - 1]);
 });
