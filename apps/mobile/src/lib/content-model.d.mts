@@ -15,6 +15,11 @@ export function parsePublishedContentResponse(value: unknown): {
 } | null;
 export function isTopicArticle(value: unknown, expectedId: string): value is TopicArticle;
 export function sanitizeCachedTopicArticle(value: unknown, expectedId: string): TopicArticle | null;
+export function persistTopicCacheSafely(
+  key: string,
+  article: TopicArticle,
+  persist: (key: string, value: string) => Promise<void>,
+): Promise<boolean>;
 export function fetchJsonWithTimeout(
   url: string,
   options: {

@@ -1,12 +1,15 @@
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
+import { formatSourceDetails } from "../../components/source-display.mjs";
 import { topicById } from "../../data/catalog";
 import { fetchTopic, getCachedTopic, type TopicArticle } from "../../lib/content";
 import { useReadingState } from "../../lib/reading-state";
 import { useAppPalette, useThemedStyles, spacing, type AppPalette } from "../../lib/theme";
+
+type TopicAvailability = "loading" | "checking" | "ready" | "saved-copy" | "cache-unavailable" | "error";
 
 export default function TopicScreen() {
   const palette = useAppPalette();
@@ -17,8 +20,9 @@ export default function TopicScreen() {
   const metadata = topicById.get(id ?? "");
   const { saved, completed, ready, canWrite, pending, storageError, retryLoad, toggleSaved, markCompleted, clearCompleted } = useReadingState();
   const [article, setArticle] = useState<TopicArticle | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [offline, setOffline] = useState(false);
+  const articleRef = useRef<TopicArticle | null>(null);
+  const [loadState, setLoadState] = useState<{ topicId: string | undefined; status: TopicAvailability }>({ topicId: id, status: "loading" });
+  const availability = loadState.topicId === id ? loadState.status : "loading";
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
@@ -27,27 +31,35 @@ export default function TopicScreen() {
     const controller = new AbortController();
     async function load() {
       const cached = id ? await getCachedTopic(id) : null;
-      if (active && cached) {
+      if (!active) return;
+      if (cached) {
+        articleRef.current = cached;
         setArticle(cached);
-        setOffline(true);
-        setLoading(false);
+        setLoadState({ topicId: id, status: "checking" });
       }
       if (!id) {
         setError("This topic could not be found.");
-        setLoading(false);
+        setLoadState({ topicId: id, status: "error" });
         return;
       }
       try {
-        const fresh = await fetchTopic(id, { signal: controller.signal });
+        const result = await fetchTopic(id, { signal: controller.signal });
         if (active) {
-          setArticle(fresh);
-          setOffline(false);
+          articleRef.current = result.article;
+          setArticle(result.article);
+          setLoadState({ topicId: id, status: result.savedOffline ? "ready" : "cache-unavailable" });
           setError("");
         }
       } catch {
-        if (active && !controller.signal.aborted && !cached) setError("We could not load this article. Check your connection and try again.");
-      } finally {
-        if (active) setLoading(false);
+        if (active && !controller.signal.aborted) {
+          if (articleRef.current?.id === id) {
+            setError("We couldn’t refresh the article. The version already on this screen is still available.");
+            setLoadState({ topicId: id, status: "saved-copy" });
+          } else {
+            setError("We could not load this article. Check your connection and try again.");
+            setLoadState({ topicId: id, status: "error" });
+          }
+        }
       }
     }
     void load();
@@ -61,18 +73,29 @@ export default function TopicScreen() {
     return <Page><Text style={styles.title}>Topic not found</Text><Text style={styles.body}>This topic is not in the library index.</Text></Page>;
   }
 
-  const title = article?.title || metadata.title;
+  const currentArticle = article?.id === id ? article : null;
+  const title = currentArticle?.title || metadata.title;
   const isSaved = saved.includes(metadata.id);
   const isCompleted = completed.includes(metadata.id);
-  const paragraphs = (article?.content.overview ?? "")
+  const paragraphs = (currentArticle?.content.overview ?? "")
     .split(/\n\s*\n/)
     .map((paragraph) => paragraph.replace(/\*\*(.*?)\*\*/g, "$1").replace(/\*(.*?)\*/g, "$1").trim())
     .filter(Boolean);
-  const reviewRecord = article?.editorialStatus === "reviewed" ? article.content.editorial_review : undefined;
+  const reviewRecord = currentArticle?.editorialStatus === "reviewed" ? currentArticle.content.editorial_review : undefined;
   const reviewedSources = reviewRecord?.sources ?? [];
+  const reviewerDetails = [
+    reviewRecord?.reviewed_by ? `Reviewer: ${reviewRecord.reviewed_by}` : undefined,
+    reviewRecord?.reviewer_qualification ? `Review background: ${reviewRecord.reviewer_qualification}` : undefined,
+    reviewRecord?.reviewed_on ? `Reviewed on: ${reviewRecord.reviewed_on}` : undefined,
+  ].filter(Boolean);
   const returnToPreviousScreen = () => {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/library");
+  };
+  const retryArticle = () => {
+    setError("");
+    setLoadState({ topicId: id, status: articleRef.current?.id === id ? "checking" : "loading" });
+    setRetryCount((current) => current + 1);
   };
 
   return (
@@ -80,9 +103,9 @@ export default function TopicScreen() {
       <Pressable accessibilityRole="button" onPress={returnToPreviousScreen} style={styles.back}>
         <Text style={styles.backText}>{router.canGoBack() ? "‹  Back" : "‹  Topic library"}</Text>
       </Pressable>
-      <Eyebrow>{article?.domain || metadata.domainTitle}</Eyebrow>
+      <Eyebrow>{currentArticle?.domain || metadata.domainTitle}</Eyebrow>
       <Text style={styles.title}>{title}</Text>
-      {article && article.editorialStatus !== "reviewed" ? (
+      {currentArticle && currentArticle.editorialStatus !== "reviewed" ? (
         <View style={styles.draftNotice}>
           <Text style={styles.draftTitle}>A starting point</Text>
           <Text style={styles.draftBody}>This introduction has not yet completed the library’s source review. Jain communities may explain some topics differently. References appear after we confirm the text, edition, and exact passage.</Text>
@@ -109,19 +132,35 @@ export default function TopicScreen() {
         </View>
       ) : null}
 
-      {offline ? <Text style={styles.offline}>Showing the saved copy on this device. We’ll refresh it when you’re online.</Text> : null}
-      {loading && !article ? <View style={styles.loading}><ActivityIndicator color={palette.accent} /><Text style={styles.loadingText}>Loading the article…</Text></View> : null}
-      {error && !article ? (
+      {availability === "checking" && currentArticle ? (
+        <View style={styles.statusCard}>
+          <ActivityIndicator color={palette.accent} />
+          <Text accessibilityLiveRegion="polite" style={styles.statusText}>Checking for an update. You can keep reading the version already on this screen.</Text>
+        </View>
+      ) : null}
+      {availability === "saved-copy" && currentArticle ? (
+        <View style={styles.statusCard}>
+          <View style={styles.statusCopy}>
+            <Text accessibilityLiveRegion="polite" style={styles.statusText}>{error}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Try loading this article again" onPress={retryArticle} style={styles.retryButton}>
+              <Text style={styles.retryText}>Try again</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+      {availability === "cache-unavailable" && currentArticle ? (
+        <View style={styles.statusCard}>
+          <Text accessibilityLiveRegion="polite" style={styles.statusText}>This article loaded, but its offline copy could not be updated. The next offline visit may show an older copy or none at all.</Text>
+        </View>
+      ) : null}
+      {availability === "loading" ? <View style={styles.loading}><ActivityIndicator color={palette.accent} /><Text style={styles.loadingText}>Loading the article…</Text></View> : null}
+      {availability === "error" && !currentArticle ? (
         <View style={styles.errorBox}>
           <Text style={styles.error}>{error}</Text>
           <Pressable
             accessibilityRole="button"
-            disabled={loading}
-            onPress={() => {
-              setError("");
-              setLoading(true);
-              setRetryCount((current) => current + 1);
-            }}
+            accessibilityLabel="Try loading this article again"
+            onPress={retryArticle}
             style={styles.retryButton}
           >
             <Text style={styles.retryText}>Try again</Text>
@@ -130,35 +169,38 @@ export default function TopicScreen() {
       ) : null}
 
       {paragraphs.length ? paragraphs.map((paragraph, index) => <Text key={index} style={styles.body}>{paragraph}</Text>) : null}
-      {!loading && article && paragraphs.length === 0 ? <Text style={styles.body}>More on this topic will be added here.</Text> : null}
+      {availability !== "loading" && availability !== "checking" && currentArticle && paragraphs.length === 0 ? <Text style={styles.body}>More on this topic will be added here.</Text> : null}
 
       {reviewedSources.length ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Sources and further reading</Text>
           <Text style={styles.reviewByline}>
-            Reviewed by {reviewRecord?.reviewed_by} · {reviewRecord?.reviewer_qualification} · Review date: {reviewRecord?.reviewed_on}
+            {reviewerDetails.join(" · ")}
           </Text>
-          {reviewedSources.map((source, index) => (
-            <View key={`${source.title ?? "source"}-${index}`} style={styles.source}>
-              {source.url?.startsWith("https://") ? (
-                <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(source.url!); }}>
-                  <Text style={styles.sourceTitle}>{source.title || "Untitled source"}</Text>
-                </Pressable>
-              ) : <Text style={styles.sourceTitle}>{source.title || "Untitled source"}</Text>}
-              {source.author ? <Text style={styles.sourceMeta}>{source.author}</Text> : null}
-              {source.transliteration ? <Text style={styles.sourceMeta}>{source.transliteration}</Text> : null}
-              {source.translation ? <Text style={styles.sourceMeta}>{source.translation}</Text> : null}
-              {source.notes ? <Text style={styles.sourceMeta}>{source.notes}</Text> : null}
-              <Text style={styles.sourceMeta}>{[source.source_type, source.tradition, source.edition, source.translator, source.locator].filter(Boolean).join(" · ")}</Text>
-            </View>
-          ))}
+          {reviewedSources.map((source, index) => {
+            const details = formatSourceDetails(source);
+            return (
+              <View key={`${source.title ?? "source"}-${index}`} style={styles.source}>
+                {source.url?.startsWith("https://") ? (
+                  <Pressable accessibilityRole="link" accessibilityHint="Opens this source in your browser." onPress={() => { void Linking.openURL(source.url!); }} style={styles.sourceLink}>
+                    <Text style={styles.sourceTitle}>{source.title || "Untitled source"}</Text>
+                  </Pressable>
+                ) : <Text style={styles.sourceTitle}>{source.title || "Untitled source"}</Text>}
+                {source.author ? <Text style={styles.sourceMeta}>Author: {source.author}</Text> : null}
+                {source.transliteration ? <Text style={styles.sourceMeta}>Transliteration: {source.transliteration}</Text> : null}
+                {source.translation ? <Text style={styles.sourceMeta}>Translation: {source.translation}</Text> : null}
+                {source.notes ? <Text style={styles.sourceMeta}>Notes: {source.notes}</Text> : null}
+                {details ? <Text style={styles.sourceMeta}>{details}</Text> : null}
+              </View>
+            );
+          })}
         </View>
       ) : null}
 
-      {article?.editorialStatus === "reviewed" && article.content.misconceptions?.length ? (
+      {currentArticle?.editorialStatus === "reviewed" && currentArticle.content.misconceptions?.length ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Common questions</Text>
-          {article.content.misconceptions.map((item, index) => (
+          {currentArticle.content.misconceptions.map((item, index) => (
             <View key={index} style={styles.question}>
               <Text style={styles.questionTitle}>{item.myth}</Text>
               <Text style={styles.sourceMeta}>{item.reality}</Text>
@@ -186,7 +228,9 @@ function createStyles(palette: AppPalette) {
     actionText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     completeButton: { backgroundColor: palette.accent },
     completeText: { color: palette.accentText },
-    offline: { color: palette.textSecondary, backgroundColor: palette.surfaceMuted, borderRadius: 9, padding: 10, fontSize: 12, lineHeight: 18 },
+    statusCard: { backgroundColor: palette.surfaceMuted, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 14, flexDirection: "row", alignItems: "center", gap: 10 },
+    statusCopy: { flex: 1, alignItems: "flex-start" },
+    statusText: { flex: 1, color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
     loading: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 22 },
     loadingText: { color: palette.textSecondary, fontSize: 14 },
     error: { color: palette.destructive, fontSize: 14, lineHeight: 21, paddingVertical: 14 },
@@ -199,6 +243,7 @@ function createStyles(palette: AppPalette) {
     section: { borderTopWidth: 1, borderTopColor: palette.divider, marginTop: spacing.section, paddingTop: 17 },
     sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginBottom: 10 },
     source: { borderBottomWidth: 1, borderBottomColor: palette.divider, paddingVertical: 13 },
+    sourceLink: { minHeight: 44, justifyContent: "center" },
     sourceTitle: { color: palette.accent, fontSize: 15, fontWeight: "700", lineHeight: 21 },
     sourceMeta: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 6 },
     reviewByline: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginBottom: 8 },

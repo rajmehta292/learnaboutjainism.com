@@ -104,6 +104,15 @@ export function sanitizeCachedTopicArticle(value, expectedId) {
   };
 }
 
+export async function persistTopicCacheSafely(key, article, persist) {
+  try {
+    await persist(key, JSON.stringify(article));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchJsonWithTimeout(url, {
   timeoutMs,
   signal,

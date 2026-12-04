@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   fetchJsonWithTimeout,
   isTopicArticle,
+  persistTopicCacheSafely,
   parsePublishedContentResponse,
   parseStaticTopicResponse,
   RequestTimeoutError,
@@ -85,6 +86,21 @@ test("older cached article records are reduced to reader-facing fields", () => {
     content,
     editorialStatus: "draft",
   });
+});
+
+test("a cache write failure does not discard an article that loaded successfully", async () => {
+  const article = { id: topicId, title: "A topic", domain: "Foundations", content, editorialStatus: "draft" };
+  let written;
+  const key = `learn-about-jainism:topic:${topicId}`;
+  const saved = await persistTopicCacheSafely(key, article, async (writtenKey, value) => { written = { key: writtenKey, value }; });
+  assert.equal(saved, true);
+  assert.deepEqual(written, {
+    key,
+    value: JSON.stringify(article),
+  });
+
+  const unavailable = await persistTopicCacheSafely(key, article, async () => { throw new Error("Device storage unavailable"); });
+  assert.equal(unavailable, false, "online article content can still be shown when offline caching fails");
 });
 
 test("request timeout aborts a stalled native fetch and rejects with a typed error", async () => {

@@ -2,6 +2,7 @@ import Storage from "expo-sqlite/kv-store";
 import { isCatalogTopicId, topicById } from "../data/catalog";
 import {
   fetchJsonWithTimeout,
+  persistTopicCacheSafely,
   parsePublishedContentResponse,
   parseStaticTopicResponse,
   sanitizeCachedTopicArticle,
@@ -44,6 +45,11 @@ export type TopicArticle = {
   editorialStatus: "draft" | "reviewed";
 };
 
+export type TopicFetchResult = {
+  article: TopicArticle;
+  savedOffline: boolean;
+};
+
 const STATIC_TOPIC_TIMEOUT_MS = 10_000;
 const PUBLISHED_CONTENT_TIMEOUT_MS = 4_000;
 
@@ -64,7 +70,7 @@ export async function getCachedTopic(topicId: string): Promise<TopicArticle | nu
   }
 }
 
-export async function fetchTopic(topicId: string, options: TopicFetchOptions = {}): Promise<TopicArticle> {
+export async function fetchTopic(topicId: string, options: TopicFetchOptions = {}): Promise<TopicFetchResult> {
   if (!isCatalogTopicId(topicId)) throw new Error("This topic is not in the library index.");
   const metadata = topicById.get(topicId);
   if (!metadata) throw new Error("This topic is not in the library index.");
@@ -103,6 +109,10 @@ export async function fetchTopic(topicId: string, options: TopicFetchOptions = {
     editorialStatus,
   };
 
-  await Storage.setItem(cacheKey(topicId), JSON.stringify(article));
-  return article;
+  const savedOffline = await persistTopicCacheSafely(
+    cacheKey(topicId),
+    article,
+    (key: string, value: string) => Storage.setItem(key, value),
+  );
+  return { article, savedOffline };
 }
