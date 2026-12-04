@@ -180,6 +180,23 @@ This pass hardens the reminder lifecycle against partial scheduling, interrupted
 
 ## Current code checks
 
+### UI04 — mobile catalog reader-facing boundary (December 3, 2026)
+
+| Pass | Review question | Result |
+| --- | --- | --- |
+| 1. Canonical ownership | Did the repair modify website source content? | No. The website ontology and learning-path files remain canonical and untouched. |
+| 2. Projection safety | Can any `purpose` value enter the generated catalog? | No. The projection never reads or copies this field, including when it contains long editor instructions. |
+| 3. Schema compatibility | Does the checked-in contract match the runtime guard? | Yes. Both use schema version 1; generation/check agree on 50 domains, 1,401 topics, and six paths. |
+| 4. Stable identity | Did topic or path IDs/order change? | No. The existing generated-data equality test passes against canonical inputs. |
+| 5. UI consumers | Is any screen reading a removed domain-purpose value? | No consumer referenced it; there was no visible layout change in this repair. |
+| 6. Network scope | Did this add a fetch or service dependency? | No. Catalog generation is local and deterministic. |
+| 7. Payload boundary | Does the mobile artifact carry the editorial strings? | No. A regression test searches serialized projection output for distinctive fixture text. |
+| 8. Documentation | Does the beginner guide explain the field boundary? | Yes. It calls `purpose` an authoring aid and describes how reviewed reader summaries must be added separately. |
+| 9. Regression coverage | Do the focused and workspace checks pass? | Mobile suite 40/40, catalog freshness, mobile/root lint, mobile/root TypeScript, account suite 57/57, and Next build pass; Expo exports iOS/Android/web. |
+| 10. Evidence limits | Was this checked in a native device or updated beta? | No. Build 9 predates UI01–UI04; device screenshots, accessibility checks, and signed-build validation remain outstanding. |
+
+The build is source-clean by automated checks; this cycle does not claim production or device readiness.
+
 Keep device checks marked outstanding until someone tests the exact candidate on real hardware. The migration schema has been checked locally and the live production schema was read without changing it.
 
 Snapshot recorded at 12:02 UTC on December 3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, `npm run site:audit`, `npx expo install --check`, `npx expo-doctor`, and `npm audit` passed. The static audit checked 10,309 exported files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The three localized home exports contain their Coming Soon section. English, Hindi, and Gujarati had matching message-key paths (335 paths); the six reading-path IDs matched across all three locales. At that snapshot, CSV checks found 18 unique backlog tasks and 14 release-tracker records. The preferences migration passed a local SQLite schema, JSON constraint, insert/read, and account-delete cascade check. A read-only production D1 schema check found no `reader_preferences` table, so this migration is not live and the account preference feature must not be described as available. At 11:59 UTC, Apple still showed iOS build 8 `VALID` and internal-only; the read-only EAS refresh confirmed the latest iOS build is 8 and Android build is 5, both from earlier commits than the current branch. The root override pins only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; `npm audit` reports zero vulnerabilities and local iOS fingerprint generation passes. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. Production currently has the mobile section, but not the latest source body copy; this was checked on all three routes at 11:44 UTC. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).

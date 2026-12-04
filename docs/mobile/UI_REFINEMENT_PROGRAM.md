@@ -68,14 +68,14 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01–UI03 are complete; UI04 is next.
+**Progress:** UI01–UI04 are complete; UI05 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
 | UI01 | E | Stabilize topic row title/icon layout and row rhythm; test wrapped titles. |
 | UI02 | B | Add validated domain descriptions to the generated mobile catalog without changing canonical source. |
 | UI03 | D | Redesign reading-path topic sequence as open, numbered rows with clear separators. |
-| UI04 | C | Restore the mobile catalog's reader-facing allowlist and prevent editorial purpose text from leaking into the app. |
+| UI04 | C | Restore the mobile catalog's reader-facing allowlist and prevent editorial purpose text from leaking into the app. **Complete.** |
 | UI05 | A | Add a compact, clearly labeled subject preview derived from visible topic titles/counts; do not invent doctrinal copy. |
 | UI06 | E | Improve Library spacing, expansion state, and visual scan order. |
 | UI07 | D | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. |
