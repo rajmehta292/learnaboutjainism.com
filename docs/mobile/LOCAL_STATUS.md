@@ -1,6 +1,6 @@
 # Local mobile project status
 
-Generated locally: 2026-12-03T19:37:05.304Z
+Generated locally: 2026-12-04T02:49:30.061Z
 
 This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Optional --website fetches the public localized home and privacy pages and compares visible copy with this branch. These checks use GET requests only; website checks do not access Cloudflare credentials, deployment settings, or databases. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit.
 
@@ -15,7 +15,8 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 
 ## Permissions and data features
 
-- Android permissions declared by the app: android.permission.INTERNET
+- Android permissions explicitly added in app config: android.permission.INTERNET
+- Android package permissions blocked by app config: android.permission.READ_EXTERNAL_STORAGE, android.permission.WRITE_EXTERNAL_STORAGE
 - expo-notifications config plugin: present
 - Expo remote-notification entitlement: disabled
 - Local reminder implementation in source: present; verify the exact build includes it
@@ -29,12 +30,12 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 9 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T19:37:05.304Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
+- Apple reports iOS 1.0.0 build 9 upload state COMPLETE and TestFlight build state VALID at 2026-12-04T02:49:30.061Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
 
 ## Live Expo/EAS read-only check
 
-- Latest ios build: 1.0.0 (9), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T18:51:02.915Z; mobile source, assets, dependencies, and build configuration match the build commit; later repository changes are outside the app binary [7230b8e86f8f]. Latest android build: 1.0.0 (6), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T15:10:07.758Z; mobile source, assets, dependencies, and build configuration match the build commit; later repository changes are outside the app binary [d8766b6679ce].
+- Latest ios build: 1.0.0 (9), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T18:51:02.915Z; mobile source, assets, dependencies, or build configuration differ from the build commit [7230b8e86f8f]. Latest android build: 1.0.0 (6), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T21:10:02.932Z; mobile source, assets, dependencies, or build configuration differ from the build commit [d8766b6679ce].
 - This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.
 
 ## Live public website read-only check
@@ -45,7 +46,7 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 ## Source-control snapshot
 
 - Branch: codex/mobile-product-phase
-- Changed or untracked paths: 11
+- Changed or untracked paths: 0
 - Last date present in the release tracker: 2026-12-03
 - Credential-like files tracked in Git: 0
 
