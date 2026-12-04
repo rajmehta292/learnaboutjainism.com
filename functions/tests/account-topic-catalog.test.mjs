@@ -138,13 +138,31 @@ test("the account dashboard omits rows for topic IDs no longer in the canonical 
   const db = {
     prepare(sql) {
       return {
-        bind() {
+        bind(...values) {
           return {
+            sql,
+            values,
             first: async () => user,
-            all: async () => ({ results: rowsByQuery.get([...rowsByQuery.keys()].find((table) => sql.includes(table))) ?? [] }),
           };
         },
       };
+    },
+    async batch(statements) {
+      return statements.map((statement) => {
+        const table = [...rowsByQuery.keys()].find((name) => statement.sql.includes(name));
+        const rows = rowsByQuery.get(table) ?? [];
+        const canonicalRows = rows.filter((row) => isCatalogTopicId(row.topicId));
+        if (statement.sql.includes("COUNT(*)")) {
+          const countRows = statement.sql.includes("completed = 1")
+            ? canonicalRows.filter((row) => row.completed === 1)
+            : canonicalRows;
+          return { results: [{ total: countRows.length }] };
+        }
+        const pageRows = statement.sql.includes("completed = 1")
+          ? rows.filter((row) => row.completed === 1)
+          : rows;
+        return { results: pageRows };
+      });
     },
   };
   const request = new Request(`${ORIGIN}/api/account/dashboard`, {

@@ -49,6 +49,7 @@ if ([...legacyPathAliases].some(([alias, canonical]) =>
 
 export const CATALOG_TOPIC_COUNT = topicIds.size;
 export const CATALOG_PATH_COUNT = pathIds.size;
+export const CATALOG_TOPIC_IDS = Object.freeze([...topicIds]);
 
 export function isCatalogTopicId(value) {
   return hasTopicIdShape(value) && topicIds.has(value);
