@@ -76,6 +76,28 @@ Completed work is excluded below. Scores were reassessed after notification reco
 | 4 | Establish design tokens for spacing, row shape, separators, and typography | B | 4 | 3 | 3 | 4.0 | UI19; consolidate only repeated patterns |
 | 5 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 | UI20; check iPhone SE-class width and iPad first |
 
+## Recommended roadmap: UI16–UI30
+
+These are proposed follow-on cycles, not completed work. The order begins with tests that need a new signed build and real devices. Do not mark those checks complete from source inspection or an Expo JavaScript export. Each cycle should keep its scope small, preserve the app's local-first and Jain-informed boundaries, and add evidence before making performance or release claims.
+
+| Cycle | Pillar | Focus and exit evidence |
+| ---: | :---: | --- |
+| UI16 | C | Install one new candidate on the owner's iPhone, the 2018 iPad if its OS is supported, and an Android phone. Record device/OS/build and check VoiceOver, TalkBack, Reduce Motion, dark appearance, large text, safe areas, navigation, and screenshots. Do not use tester email addresses in Git. |
+| UI17 | E | Use UI16 findings to fix Dynamic Type and Android font-scale layout across tabs, forms, settings, and long topic text; verify at the largest practical system sizes. |
+| UI18 | A | Review phone/tablet window widths, keyboard insets, orientation/resizing, and focus order for Library, Reflect, and Journal; fix only observed layout defects. |
+| UI19 | D | Benchmark Library search and the largest subject expansion on a lower-end target phone. Keep the current bounded rendering unless measurements justify changing it; record time and memory evidence before selecting virtualization. |
+| UI20 | B | Consolidate only repeated spacing, type, row, and control values into tokens; add tests that preserve the currently verified palettes and minimum targets. |
+| UI21 | C | Test notification opt-in/denial, system-settings revocation, failed scheduling, cancellation recovery, reboot, channel changes, time zones, and daylight-saving transitions on iOS and Android. Keep copy honest about approximate delivery and avoid exact-alarm access. |
+| UI22 | C | Review upgrade, backup/restore, reinstall, and malformed-storage behavior for reading progress, reminders, and journal. Document which local records can be recovered and avoid destructive automatic repair. |
+| UI23 | D | Exercise offline article reads, stale copies, request timeout, retry, and reconnect on devices with controlled network conditions; preserve valid readable content through refresh failures. |
+| UI24 | C | Re-audit mobile data flows, operating-system permissions, notification payloads, backup/export behavior, and App Store/Play disclosures against the exact candidate and current provider configuration. |
+| UI25 | A | Conduct structured review of reflection prompts and source presentation with Jain readers from more than one community; log disagreements and revise copy without flattening tradition-specific practice. |
+| UI26 | E | Decide whether to localize the mobile app beyond English. Add Hindi or Gujarati only with human-reviewed translations and parity checks for labels, accessibility names, empty/error states, and source terminology. |
+| UI27 | E | Recheck contrast, disabled states, touch targets, focus/announcement order, and native platform conventions after UI17–UI26 changes; record VoiceOver/TalkBack outcomes. |
+| UI28 | D | Measure cold start, memory, catalog size, article response, and journal export on representative devices. Set budgets only from measured baselines; avoid speculative dependencies or caching layers. |
+| UI29 | B | Build repeatable visual evidence for key screen states and appearance/size variants; choose a stable native screenshot workflow before introducing snapshot tooling. Keep device/build metadata with each evidence set. |
+| UI30 | C | Run a release-candidate audit across product behavior, content/source review, accessibility, privacy labels, permissions, backup/export, offline recovery, store assets, and support instructions. Submit only after owner review of the exact signed build. |
+
 ## 15-cycle workspace-specific sequence
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
@@ -107,4 +129,4 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 - Do not change religious guidance or imply a universal Jain practice. Optional language and reader choice remain explicit.
 - Do not claim device verification based on TypeScript, web export, screenshots from an older build, or source inspection.
 - Do not submit an EAS build or store version as part of this UI program. Report exactly which source is newer than build 9 and what owner/device proof remains.
-- UI01–UI15 complete the current 15-cycle source refinement program; the remaining UI16–UI20 roadmap is evidence-led and requires a fresh signed build plus access to representative devices.
+- UI01–UI15 complete the current 15-cycle source refinement program; the recommended UI16–UI30 roadmap is evidence-led and calls for a fresh signed build, representative devices, and human Jain-reader review where indicated.
