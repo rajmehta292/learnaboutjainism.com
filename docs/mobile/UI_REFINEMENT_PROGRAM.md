@@ -68,7 +68,7 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01 and UI02 are complete; UI03 is next.
+**Progress:** UI01–UI03 are complete; UI04 is next.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
