@@ -37,7 +37,7 @@ function toggle<T extends string | number>(list: T[], value: T) {
 
 function openReflectionSource(url: string) {
   void Linking.openURL(url).catch(() => {
-    Alert.alert("Could not open this reading", "Check your connection and try again.");
+    Alert.alert("Could not open this source", "Check your connection or try the source link again later.");
   });
 }
 
@@ -52,6 +52,9 @@ export default function ReflectScreen() {
   const [saving, setSaving] = useState(false);
   const [showDailyReflectionOnStudy, setShowDailyReflectionOnStudy] = useState(false);
   const [savingHomePreference, setSavingHomePreference] = useState(false);
+  const [homePreferenceReady, setHomePreferenceReady] = useState(false);
+  const [homePreferenceError, setHomePreferenceError] = useState(false);
+  const [homePreferenceAttempt, setHomePreferenceAttempt] = useState(0);
   const homePreferenceSaveInFlight = useRef(false);
   const saveInFlight = useRef(false);
   const [message, setMessage] = useState("");
@@ -71,11 +74,22 @@ export default function ReflectScreen() {
         setReady(true);
       }
     });
-    void loadStudyHomePreferences().then((home) => {
-      if (active) setShowDailyReflectionOnStudy(home.showDailyReflection);
-    });
     return () => { active = false; };
   }, [loadAttempt]);
+
+  useEffect(() => {
+    let active = true;
+    void loadStudyHomePreferences().then((home) => {
+      if (!active) return;
+      setShowDailyReflectionOnStudy(home.showDailyReflection);
+      setHomePreferenceReady(true);
+    }).catch(() => {
+      if (!active) return;
+      setHomePreferenceError(true);
+      setHomePreferenceReady(true);
+    });
+    return () => { active = false; };
+  }, [homePreferenceAttempt]);
 
   const selectedThemes = draft.themes.length ? draft.themes : reflectionThemes.map((theme) => theme.id);
   const promptChoices = reflectionsForThemes(selectedThemes);
@@ -167,6 +181,12 @@ export default function ReflectScreen() {
     }
   }
 
+  function reloadStudyHomePreference() {
+    setHomePreferenceReady(false);
+    setHomePreferenceError(false);
+    setHomePreferenceAttempt((attempt) => attempt + 1);
+  }
+
   return (
     <Page>
       <Eyebrow>Reflection and reminders</Eyebrow>
@@ -237,6 +257,15 @@ export default function ReflectScreen() {
       </View>
 
       <Text style={styles.sectionTitle}>Choose where today&apos;s prompt appears</Text>
+      {!homePreferenceReady && !homePreferenceError ? <Text accessibilityRole="status" style={styles.helper}>Checking your saved display choice…</Text> : null}
+      {homePreferenceError ? (
+        <View style={styles.recoveryCard}>
+          <Text accessibilityRole="status" style={styles.noticeText}>Your saved Study-screen choice could not be read. It has not been changed. Reload it before making a change.</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Reload the saved Study-screen choice" onPress={reloadStudyHomePreference} style={styles.recoveryButton}>
+            <Text style={styles.recoveryButtonText}>Reload display choice</Text>
+          </Pressable>
+        </View>
+      ) : null}
       <View style={styles.settingCard}>
         <View style={styles.switchRow}>
           <View style={styles.switchCopy}>
@@ -247,7 +276,7 @@ export default function ReflectScreen() {
             accessibilityLabel="Show today's reflection on the Study screen"
             value={showDailyReflectionOnStudy}
             onValueChange={(value) => { void updateStudyHomePreference(value); }}
-            disabled={!ready || saving || savingHomePreference}
+            disabled={!homePreferenceReady || homePreferenceError || savingHomePreference}
             trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>

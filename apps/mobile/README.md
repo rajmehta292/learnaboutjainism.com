@@ -7,6 +7,7 @@ If you are new to the project, read these guides in order:
 1. [Project map](../../docs/START_HERE.md)
 2. [Mobile project center](../../docs/mobile/README.md) — current Apple status, beta feedback, roadmap, and release notes
 3. [Store release guide](../../docs/MOBILE_STORE_RELEASE.md) — step-by-step publishing and testing
+4. [Reader state guide](../../docs/mobile/READER_STATES.md) — what loading, empty, offline, and recovery messages mean
 
 ## Try the app
 
@@ -19,7 +20,7 @@ npm run mobile:start
 
 Expo starts a preview and shows a QR code. Install Expo Go on a phone and scan the code while both devices are on the same network. A phone build is needed to fully check native behavior, such as safe areas and offline storage. This app's browser preview is not a substitute for a phone build because the app uses native SQLite.
 
-A combined Expo export that also tries the browser target currently stops because Expo SQLite cannot resolve its browser-only WebAssembly file. Separate iOS and Android exports pass. The app's supported targets are iPhone/iPad and Android; browser readers should use the website.
+The combined Expo export currently completes for iOS, Android, and the optional browser preview. Some native notification behavior is not available in a browser, and this app is intended for iPhone/iPad and Android; browser readers should use the website.
 
 The repository's Node version is recorded in `.nvmrc`. If commands fail, check `node --version` first.
 
@@ -29,20 +30,20 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Library:** search and browse subject areas; topics can open directly from a subject.
 - **My study:** revisit saved topics and completed reading.
 - **Reflect:** read an optional daily prompt, choose reflection themes and local reminders, add a reminder for the practice you follow, or open the journal with the same prompt.
-- **Journal:** write, edit, export, or delete entries stored on this device. Build 10 streams exports through a temporary file before opening the operating system share sheet.
+- **Journal:** write, edit, export, or delete entries stored on this device. Build 11 streams exports through a temporary file before opening the operating system share sheet.
 - **About:** read about the library and open its privacy and feedback pages.
 
 Topic pages keep a valid article readable when the local offline-cache write fails, and they distinguish an in-progress refresh from a refresh that could not reach the library. Reviewed-source fields are labeled instead of compressed into unlabeled metadata. Source links have a 44-point minimum touch height; larger accessibility text and native rendering still need device review.
 
-In the current app, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay on the device. iOS build 10 (1.0.0) includes the journal, optional local reflection and user-labeled practice reminders, the explicit reflection-to-journal handoff, and the UI refinements through UI15. Apple marked it `VALID` and assigned it to the internal Family TestFlight group on December 3, 2026. It was built from source commit `e0fa40bb3f35e6695563a2145aee7d34108e0727`. The owner still needs to check the exact build on an iPhone before it is offered to external testers. Android build 6 is older than the current app source and has not been uploaded to Google Play. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
+In the current app, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay on the device. iOS build 11 (1.0.0) includes the journal, optional local reflection and user-labeled practice reminders, the explicit reflection-to-journal handoff, the UI refinements through UI15, and six corrective responses to the latest build 10 feedback. Apple marked it `VALID` and assigned it to the internal Family TestFlight group on December 4, 2026. It was built from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8`. The owner still needs to check the exact build on an iPhone before it is offered to external testers. The source branch has additional Program 3 changes that are not in build 11. Android build 6 is older than the current app source and has not been uploaded to Google Play. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
 
-Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. Build 10's explicit **Export** action streams entries in bounded batches to a temporary plain-text file, opens the operating system's share sheet, and attempts to remove the temporary file when sharing returns. The destination may retain a separate copy.
+Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. Build 11's explicit **Export** action streams entries in bounded batches to a temporary plain-text file, opens the operating system's share sheet, and attempts to remove the temporary file when sharing returns. The destination may retain a separate copy.
 
 The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
 
 If saved topics or reading progress cannot be read safely, the app does not treat the data as an empty list or write over it. It pauses changes, offers a reload action and a link to About for help, and resumes editing only after a successful read. If a save result is uncertain, reload first so the screen reflects what the device actually stored.
 
-The current app applies a fail-closed rule to saved reminder choices: an unreadable or incomplete record does not become an empty schedule, does not trigger cleanup of scheduled reminders, and cannot be edited until it reloads successfully. Reflect offers both reload and About help. These changes are in iOS build 10; Android build 6 predates them. Verify storage-failure recovery, reminder delivery, Reduce Motion, and screen-reader behavior on supported devices before wider release.
+The current app applies a fail-closed rule to saved reminder choices: an unreadable or incomplete record does not become an empty schedule, does not trigger cleanup of scheduled reminders, and cannot be edited until it reloads successfully. Reflect offers both reload and About help. These changes are in iOS build 11; Android build 6 predates them. Verify storage-failure recovery, reminder delivery, Reduce Motion, and screen-reader behavior on supported devices before wider release.
 
 ## Where things live
 
@@ -57,6 +58,8 @@ The current app applies a fail-closed rule to saved reminder choices: an unreada
 - `src/lib/reflection-reminders.ts` and `src/app/(tabs)/reflect.tsx` — optional reflection and practice reminders
 - `src/lib/theme.ts` — app colors and spacing
 - [App colors and appearance](../../docs/mobile/THEMING.md) — how the source follows the phone's light/dark setting, contrast checks, and remaining device review
+- [Reader state guide](../../docs/mobile/READER_STATES.md) — plain-language loading, empty, offline, and recovery states
+- [Mobile performance notes](../../docs/mobile/PERFORMANCE.md) — reproducible Library search comparison and its limits
 - `assets` — app icon, splash screen, and store artwork
 - `app.json` — app name, bundle IDs, icons, and platform settings
 - `eas.json` — Expo cloud build profiles
@@ -98,4 +101,4 @@ The npm audit identified a moderate `minimatch` advisory in Expo's build-time `@
 
 ## Planned features
 
-Build 10 includes optional local reminders and an on-device journal. A sourced practice guide or timer and account-based personalization remain future work; those features need source research, privacy review, and feedback from Jain readers before release. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).
+Build 11 includes optional local reminders and an on-device journal. A sourced practice guide or timer and account-based personalization remain future work; those features need source research, privacy review, and feedback from Jain readers before release. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).

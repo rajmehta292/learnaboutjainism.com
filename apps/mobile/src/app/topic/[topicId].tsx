@@ -70,7 +70,13 @@ export default function TopicScreen() {
   }, [id, retryCount]);
 
   if (!metadata) {
-    return <Page><Text style={styles.title}>Topic not found</Text><Text style={styles.body}>This topic is not in the library index.</Text></Page>;
+    return (
+      <Page>
+        <Text style={styles.title}>Topic not found</Text>
+        <Text style={styles.body}>This link does not match a topic in the library.</Text>
+        <Link href="/(tabs)/library" style={styles.aboutLink}>Browse topics</Link>
+      </Page>
+    );
   }
 
   const currentArticle = article?.id === id ? article : null;

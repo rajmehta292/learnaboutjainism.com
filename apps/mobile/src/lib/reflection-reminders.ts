@@ -56,12 +56,8 @@ export async function loadReflectionReminderSettings(): Promise<ReflectionRemind
 }
 
 export async function loadReflectionThemeChoices(): Promise<ReflectionThemeId[]> {
-  try {
-    const raw = await Storage.getItem(STORAGE_KEY);
-    return parseReminderSettings(raw, reflectionThemes.map((theme) => theme.id)).themes;
-  } catch {
-    return [];
-  }
+  const raw = await Storage.getItem(STORAGE_KEY);
+  return parseReminderSettings(raw, reflectionThemes.map((theme) => theme.id)).themes;
 }
 
 export async function requestReflectionNotificationPermission(): Promise<"granted" | "denied" | "unavailable"> {

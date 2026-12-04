@@ -13,7 +13,13 @@ export default function ReadingPathScreen() {
   const path = isCatalogPathId(id) ? readingPaths.find((item) => item.id === id) : undefined;
 
   if (!path) {
-    return <Page><Text style={styles.title}>Reading path not found</Text></Page>;
+    return (
+      <Page>
+        <Text style={styles.title}>Reading path not found</Text>
+        <Text style={styles.description}>This link does not match a reading path in the library.</Text>
+        <Link href="/(tabs)" style={styles.recoveryLink}>Return to Study</Link>
+      </Page>
+    );
   }
 
   return (
@@ -45,6 +51,7 @@ export default function ReadingPathScreen() {
 function createStyles(palette: AppPalette) {
   return StyleSheet.create({
     back: { color: palette.accent, fontSize: 14, fontWeight: "700", marginBottom: spacing.section },
+    recoveryLink: { color: palette.accent, fontWeight: "700", marginTop: spacing.section, minHeight: 44, textAlignVertical: "center" },
     title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 31, lineHeight: 39, marginBottom: 11 },
     description: { color: palette.textSecondary, fontSize: 16, lineHeight: 24 },
     questions: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.divider, borderRadius: 14, padding: 16, marginTop: spacing.section },

@@ -1,5 +1,5 @@
 import { Link, useFocusEffect, type Href } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
@@ -39,6 +39,8 @@ export default function StudyScreen() {
   const [showDailyReflection, setShowDailyReflection] = useState(false);
   const [selectedThemes, setSelectedThemes] = useState<ReflectionThemeId[]>([]);
   const [preferencesReady, setPreferencesReady] = useState(false);
+  const [preferencesError, setPreferencesError] = useState(false);
+  const screenIsFocused = useRef(false);
   const [, setTodayKey] = useState(() => new Date().toDateString());
   const { firstPath, morePaths } = splitStudyPaths(readingPaths);
   const firstTopics = firstPath ? topicsForPath(firstPath).slice(0, 3) : [];
@@ -46,25 +48,34 @@ export default function StudyScreen() {
     selectedThemes.length ? selectedThemes : reflectionThemes.map((theme) => theme.id),
   );
 
-  useFocusEffect(useCallback(() => {
-    let active = true;
-    void (async () => {
-      try {
-        const home = await loadStudyHomePreferences();
-        const themes = home.showDailyReflection ? await loadReflectionThemeChoices() : [];
-        if (!active) return;
-        setShowDailyReflection(home.showDailyReflection);
-        setSelectedThemes(themes);
-        setPreferencesReady(true);
-      } catch {
-        if (active) setPreferencesReady(true);
-      }
-    })();
+  const refreshPreferences = useCallback(async (isActive: () => boolean = () => true) => {
+    try {
+      const home = await loadStudyHomePreferences();
+      const themes = home.showDailyReflection ? await loadReflectionThemeChoices() : [];
+      if (!isActive()) return;
+      setShowDailyReflection(home.showDailyReflection);
+      setSelectedThemes(themes);
+      setPreferencesError(false);
+    } catch {
+      if (isActive()) setPreferencesError(true);
+    } finally {
+      if (isActive()) setPreferencesReady(true);
+    }
+  }, []);
 
+  useFocusEffect(useCallback(() => {
+    screenIsFocused.current = true;
+    void refreshPreferences(() => screenIsFocused.current);
     return () => {
-      active = false;
+      screenIsFocused.current = false;
     };
-  }, []));
+  }, [refreshPreferences]));
+
+  function retryPreferences() {
+    setPreferencesReady(false);
+    setPreferencesError(false);
+    void refreshPreferences(() => screenIsFocused.current);
+  }
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
@@ -89,7 +100,7 @@ export default function StudyScreen() {
         </Link>
       </View>
 
-      {preferencesReady && showDailyReflection ? (
+      {preferencesReady && !preferencesError && showDailyReflection ? (
         <View style={styles.dailyReflection}>
           <Text style={styles.dailyEyebrow}>A thought for today · {reflectionThemes.find((theme) => theme.id === reflection.theme)?.label}</Text>
           <Text style={styles.dailyTitle}>{reflection.title}</Text>
@@ -100,6 +111,20 @@ export default function StudyScreen() {
             </Pressable>
           </Link>
           <Text style={styles.dailyNote}>An invitation to consider, not an instruction.</Text>
+        </View>
+      ) : null}
+
+      {preferencesReady && preferencesError ? (
+        <View style={styles.preferenceNotice}>
+          <Text accessibilityRole="status" style={styles.preferenceNoticeText}>Today&apos;s reflection choice could not be read from this device. Nothing was changed.</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Try loading the Study-screen reflection again" onPress={retryPreferences} style={styles.preferenceAction}>
+            <Text style={styles.preferenceActionText}>Try again</Text>
+          </Pressable>
+          <Link href="/(tabs)/reflect" asChild>
+            <Pressable accessibilityRole="link" style={styles.preferenceAction}>
+              <Text style={styles.preferenceActionText}>Open Reflect to review the choices</Text>
+            </Pressable>
+          </Link>
         </View>
       ) : null}
 
@@ -153,6 +178,10 @@ function createStyles(palette: AppPalette) {
     dailyAction: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, marginTop: 5 },
     dailyActionText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     dailyNote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18 },
+    preferenceNotice: { marginTop: spacing.section, backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16 },
+    preferenceNoticeText: { color: palette.textPrimary, fontSize: 14, lineHeight: 21 },
+    preferenceAction: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingVertical: 8, paddingRight: 8 },
+    preferenceActionText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 36, lineHeight: 43, marginTop: 5, marginBottom: 12 },
     lead: { color: palette.textSecondary, fontSize: 16, lineHeight: 24, marginBottom: 12 },
     primaryButton: { alignSelf: "flex-start", minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },

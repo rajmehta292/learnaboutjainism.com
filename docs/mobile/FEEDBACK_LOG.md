@@ -60,9 +60,9 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 **Screenshot evidence:** In the expanded Jainism basics list, the topic chevrons sit below the topic titles, consuming extra vertical space and making the rows hard to scan. The reading-path screenshot shows a single border enclosing the sequence, with step numbers positioned separately from topic rows.
 
-**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject now shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These refinements are included in signed iOS build 10, which Apple marked `VALID` and assigned to internal Family. No device check has been reported yet.
+**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These refinements were included in build 10. Two further arrow reports on build 10 proved that the old flexible row still failed in native rendering, so build 11 moves the arrow into a fixed trailing slot and reserves title space. Adding editorial subject descriptions needs verified source content.
 
-**Still verify:** Check build 10 at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. Build 10 is available to the internal iPhone tester; iPad testing requires the external TestFlight route because it uses a different Apple Account.
+**Still verify:** Check build 11 at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. Build 11 is available to the existing internal iPhone tester; iPad testing requires the external TestFlight route because it uses a different Apple Account.
 
 ## December 4, 2026 — six new reports on build 10
 
@@ -116,7 +116,7 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 **Scope limit:** This pass remains a reminder, not a ritual guide, timer, practice tracker, or multi-routine planner. Additional planning needs Jain-reader research and an explicit data/scheduling design before implementation.
 
-**Current status:** All six report themes have a source-level response. The current TestFlight binary remains build 10 and does not contain these changes. A new signed build must be uploaded and tested before any report is marked device-verified or closed for release.
+**Current status:** All six build 10 report themes have source-level responses and are included in iOS build 11. Apple reports the upload `COMPLETE`, build `VALID`, and assignment to internal Family. No report is marked device-verified until the owner installs and checks build 11.
 
 ## How new feedback is handled
 
@@ -129,8 +129,10 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 The website feedback endpoint is separate from TestFlight screenshot feedback. Review both sources at each release; see [the release feedback inbox process](INFORMATION_REFRESH.md).
 
-## Suggested TestFlight instructions for build 10
+## Current corrective TestFlight build: iOS 1.0.0 (11)
 
-Build 10 is Apple `VALID` and assigned to internal Family. It has not been device-checked, assigned to external Family and Friends, or submitted for beta review. After the owner completes the iPhone checks, use the current, build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). Keeping the submission text there avoids sending testers instructions for an older build.
+EAS build `18c1b137-a764-4db4-a90e-b632ca1f4056` finished from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8`. Apple reports upload `COMPLETE`, build `VALID`, and assignment to internal Family. Build 11 includes the six fixes described above. It has not been checked on a device, assigned to external Family and Friends, or submitted for beta review. It predates Program 3 Cycles 1–2, which are source improvements beyond this beta artifact.
+
+Use the build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). These instructions are documented for the owner to enter before an external beta review; this local upload did not save them in App Store Connect.
 
 The text describes only features that are in the current app. Add any new test instruction only after the corresponding feature exists in that build.
