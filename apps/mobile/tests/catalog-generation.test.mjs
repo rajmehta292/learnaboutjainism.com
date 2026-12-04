@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   buildFromCanonicalSources,
   buildMobileCatalog,
+  MOBILE_DOMAIN_PURPOSE_MAX_LENGTH,
   serializeMobileCatalog,
 } from "../scripts/generate-catalog.mjs";
 
@@ -16,7 +17,7 @@ function createFixture() {
       domains: [{
         domain_id: "D01",
         domain: "Basics",
-        purpose: "Editorial context that should not ship in the app catalog.",
+        purpose: "A short overview that orients a reader to this subject.",
         topics: [
           { topic_id: "D01.T001", title: "First topic", draft_notes: "Do not include me." },
           { topic_id: "D01.T002", title: "Second topic" },
@@ -45,6 +46,7 @@ test("mobile catalog projection keeps only the app's reader-facing fields", () =
   assert.deepEqual(result.domains[0], {
     domain_id: "D01",
     domain: "Basics",
+    purpose: "A short overview that orients a reader to this subject.",
     topics: [
       { topic_id: "D01.T001", title: "First topic" },
       { topic_id: "D01.T002", title: "Second topic" },
@@ -77,6 +79,16 @@ test("catalog generation rejects a path that refers to a missing topic", () => {
   assert.throws(() => buildMobileCatalog(fixture.ontology, fixture.learningPaths), /references unknown topic/);
 });
 
+test("catalog generation requires a bounded subject purpose", () => {
+  const blankPurpose = createFixture();
+  blankPurpose.ontology.domains[0].purpose = "   ";
+  assert.throws(() => buildMobileCatalog(blankPurpose.ontology, blankPurpose.learningPaths), /purpose must not be blank/);
+
+  const oversizedPurpose = createFixture();
+  oversizedPurpose.ontology.domains[0].purpose = "x".repeat(MOBILE_DOMAIN_PURPOSE_MAX_LENGTH + 1);
+  assert.throws(() => buildMobileCatalog(oversizedPurpose.ontology, oversizedPurpose.learningPaths), /purpose exceeds 240 characters/);
+});
+
 test("checked-in mobile catalog exactly matches canonical website data", async () => {
   const expected = await buildFromCanonicalSources();
   const actualText = await readFile(outputUrl, "utf8");
@@ -85,6 +97,8 @@ test("checked-in mobile catalog exactly matches canonical website data", async (
   assert.deepEqual(actual, expected);
   assert.equal(actualText, serializeMobileCatalog(expected));
   assert.equal(actual.domains.length, 50);
+  assert.equal(actual.schema_version, 2);
+  assert.equal(actual.domains[0].purpose, "Introduce core Jain teachings, key terms, and differences among Jain communities.");
   assert.equal(actual.domains.reduce((sum, domain) => sum + domain.topics.length, 0), 1401);
   assert.equal(actual.paths.length, 6);
 });

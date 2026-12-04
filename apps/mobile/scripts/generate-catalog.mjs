@@ -11,7 +11,8 @@ const outputPath = path.join(mobileRoot, "src", "data", "generated", "catalog.js
 const ontologyPath = path.join(repositoryRoot, "src", "data", "ontology.json");
 const readingPathsPath = path.join(repositoryRoot, "src", "data", "learningPaths.json");
 
-export const MOBILE_CATALOG_SCHEMA_VERSION = 1;
+export const MOBILE_CATALOG_SCHEMA_VERSION = 2;
+export const MOBILE_DOMAIN_PURPOSE_MAX_LENGTH = 240;
 
 function requireRecord(value, label) {
   assert.ok(value && typeof value === "object" && !Array.isArray(value), `${label} must be an object`);
@@ -38,6 +39,8 @@ export function buildMobileCatalog(ontology, learningPathData) {
     assert.equal(domainIds.has(domainId), false, `Duplicate domain ID: ${domainId}`);
     domainIds.add(domainId);
     const title = requireText(domain.domain, `Domain ${domainId} title`);
+    const purpose = requireText(domain.purpose, `Domain ${domainId} purpose`);
+    assert.ok(purpose.length <= MOBILE_DOMAIN_PURPOSE_MAX_LENGTH, `Domain ${domainId} purpose exceeds ${MOBILE_DOMAIN_PURPOSE_MAX_LENGTH} characters`);
     assert.ok(Array.isArray(domain.topics) && domain.topics.length > 0, `Domain ${domainId} must contain topics`);
 
     const topics = domain.topics.map((topic, topicIndex) => {
@@ -50,7 +53,7 @@ export function buildMobileCatalog(ontology, learningPathData) {
       return { topic_id: topicId, title: requireText(topic.title, `Topic ${topicId} title`) };
     });
 
-    return { domain_id: domainId, domain: title, topics };
+    return { domain_id: domainId, domain: title, purpose, topics };
   });
 
   const pathIds = new Set();

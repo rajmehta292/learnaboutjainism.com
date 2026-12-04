@@ -1,7 +1,7 @@
 import mobileCatalogData from "./generated/catalog.json";
 
 type SourceTopic = { topic_id: string; title: string };
-type SourceDomain = { domain_id: string; domain: string; topics: SourceTopic[] };
+type SourceDomain = { domain_id: string; domain: string; purpose: string; topics: SourceTopic[] };
 
 export type TopicSummary = {
   id: string;
@@ -13,6 +13,7 @@ export type TopicSummary = {
 export type StudyDomain = {
   id: string;
   title: string;
+  purpose: string;
   topics: TopicSummary[];
 };
 
@@ -24,7 +25,7 @@ export type ReadingPath = {
   topic_ids: string[];
 };
 
-if (mobileCatalogData.schema_version !== 1) {
+if (mobileCatalogData.schema_version !== 2) {
   throw new Error("The generated mobile catalog has an unsupported schema version.");
 }
 
@@ -33,6 +34,7 @@ const sourceDomains: SourceDomain[] = mobileCatalogData.domains;
 export const studyDomains: StudyDomain[] = sourceDomains.map((domain) => ({
   id: domain.domain_id,
   title: domain.domain,
+  purpose: domain.purpose,
   topics: domain.topics.map((topic) => ({
     id: topic.topic_id,
     title: topic.title,

@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "source_versions": {
     "ontology": "1.0",
     "reading_paths": "2.0.0"
@@ -8,6 +8,7 @@
     {
       "domain_id": "D01",
       "domain": "Jainism basics",
+      "purpose": "Introduce core Jain teachings, key terms, and differences among Jain communities.",
       "topics": [
         {
           "topic_id": "D01.T001",
@@ -54,6 +55,7 @@
     {
       "domain_id": "D02",
       "domain": "Ultimate aims and liberation",
+      "purpose": "Provide a complete, source-aware learning domain for ultimate aims and liberation, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D02.T001",
@@ -144,6 +146,7 @@
     {
       "domain_id": "D03",
       "domain": "Ontology and the six substances",
+      "purpose": "Provide a complete, source-aware learning domain for ontology and the six substances, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D03.T001",
@@ -238,6 +241,7 @@
     {
       "domain_id": "D04",
       "domain": "Soul and consciousness",
+      "purpose": "Provide a complete, source-aware learning domain for soul and consciousness, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D04.T001",
@@ -316,6 +320,7 @@
     {
       "domain_id": "D05",
       "domain": "Seven and nine tattvas",
+      "purpose": "Provide a complete, source-aware learning domain for seven and nine tattvas, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D05.T001",
@@ -394,6 +399,7 @@
     {
       "domain_id": "D06",
       "domain": "Karma doctrine",
+      "purpose": "Provide a source-linked technical account of karmic matter, bondage, fruition, transformation, and removal.",
       "topics": [
         {
           "topic_id": "D06.T001",
@@ -524,6 +530,7 @@
     {
       "domain_id": "D07",
       "domain": "Passions emotions and inner obstacles",
+      "purpose": "Provide a complete, source-aware learning domain for passions emotions and inner obstacles, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D07.T001",
@@ -642,6 +649,7 @@
     {
       "domain_id": "D08",
       "domain": "Knowledge perception and epistemology",
+      "purpose": "Provide a complete, source-aware learning domain for knowledge perception and epistemology, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D08.T001",
@@ -768,6 +776,7 @@
     {
       "domain_id": "D09",
       "domain": "Anekantavada nayavada and syadvada",
+      "purpose": "Provide a complete, source-aware learning domain for anekantavada nayavada and syadvada, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D09.T001",
@@ -862,6 +871,7 @@
     {
       "domain_id": "D10",
       "domain": "Logic debate and philosophy of language",
+      "purpose": "Provide a complete, source-aware learning domain for logic debate and philosophy of language, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D10.T001",
@@ -968,6 +978,7 @@
     {
       "domain_id": "D11",
       "domain": "Gunasthanas and spiritual development",
+      "purpose": "Provide a complete, source-aware learning domain for gunasthanas and spiritual development, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D11.T002",
@@ -1046,6 +1057,7 @@
     {
       "domain_id": "D12",
       "domain": "Marganasthanas and soul classifications",
+      "purpose": "Provide a complete, source-aware learning domain for marganasthanas and soul classifications, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D12.T001",
@@ -1144,6 +1156,7 @@
     {
       "domain_id": "D13",
       "domain": "Ethics and five vows",
+      "purpose": "Provide a complete, source-aware learning domain for ethics and five vows, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D13.T001",
@@ -1262,6 +1275,7 @@
     {
       "domain_id": "D14",
       "domain": "Lay conduct and household life",
+      "purpose": "Provide a complete, source-aware learning domain for lay conduct and household life, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D14.T001",
@@ -1372,6 +1386,7 @@
     {
       "domain_id": "D15",
       "domain": "Monastic life and discipline",
+      "purpose": "Provide a complete, source-aware learning domain for monastic life and discipline, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D15.T001",
@@ -1506,6 +1521,7 @@
     {
       "domain_id": "D16",
       "domain": "Carefulness restraint and conduct systems",
+      "purpose": "Provide a complete, source-aware learning domain for carefulness restraint and conduct systems, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D16.T001",
@@ -1592,6 +1608,7 @@
     {
       "domain_id": "D17",
       "domain": "Daily practices and avashyakas",
+      "purpose": "Provide a complete, source-aware learning domain for daily practices and avashyakas, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D17.T001",
@@ -1706,6 +1723,7 @@
     {
       "domain_id": "D18",
       "domain": "Meditation contemplation and Jain yoga",
+      "purpose": "Provide a complete, source-aware learning domain for meditation contemplation and jain yoga, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D18.T001",
@@ -1836,6 +1854,7 @@
     {
       "domain_id": "D19",
       "domain": "Tapa fasting and austerity",
+      "purpose": "Provide a complete, source-aware learning domain for tapa fasting and austerity, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D19.T001",
@@ -1982,6 +2001,7 @@
     {
       "domain_id": "D20",
       "domain": "Death dying grief and sallekhana",
+      "purpose": "Provide a complete, source-aware learning domain for death dying grief and sallekhana, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D20.T001",
@@ -2088,6 +2108,7 @@
     {
       "domain_id": "D21",
       "domain": "Devotion worship and ritual",
+      "purpose": "Provide a complete, source-aware learning domain for devotion worship and ritual, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D21.T001",
@@ -2190,6 +2211,7 @@
     {
       "domain_id": "D22",
       "domain": "Mantras stotras and sacred sound",
+      "purpose": "Provide a complete, source-aware learning domain for mantras stotras and sacred sound, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D22.T001",
@@ -2292,6 +2314,7 @@
     {
       "domain_id": "D23",
       "domain": "Twenty-four Tirthankaras",
+      "purpose": "Provide a complete, source-aware learning domain for twenty-four tirthankaras, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D23.T001",
@@ -2426,6 +2449,7 @@
     {
       "domain_id": "D24",
       "domain": "Mahavira and early Jain community",
+      "purpose": "Provide a complete, source-aware learning domain for mahavira and early jain community, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D24.T002",
@@ -2536,6 +2560,7 @@
     {
       "domain_id": "D25",
       "domain": "Earlier Tirthankaras and major figures",
+      "purpose": "Provide a complete, source-aware learning domain for earlier tirthankaras and major figures, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D25.T001",
@@ -2614,6 +2639,7 @@
     {
       "domain_id": "D26",
       "domain": "Universal history and illustrious persons",
+      "purpose": "Provide a complete, source-aware learning domain for universal history and illustrious persons, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D26.T001",
@@ -2724,6 +2750,7 @@
     {
       "domain_id": "D27",
       "domain": "Deities and protective figures",
+      "purpose": "Provide a complete, source-aware learning domain for deities and protective figures, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D27.T001",
@@ -2838,6 +2865,7 @@
     {
       "domain_id": "D28",
       "domain": "Svetambara canonical traditions",
+      "purpose": "Provide a complete, source-aware learning domain for svetambara canonical traditions, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D28.T001",
@@ -3012,6 +3040,7 @@
     {
       "domain_id": "D29",
       "domain": "Digambara siddhanta and four anuyogas",
+      "purpose": "Provide a complete, source-aware learning domain for digambara siddhanta and four anuyogas, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D29.T001",
@@ -3130,6 +3159,7 @@
     {
       "domain_id": "D30",
       "domain": "Commentaries scholastic layers and interpretation",
+      "purpose": "Provide a complete, source-aware learning domain for commentaries scholastic layers and interpretation, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D30.T001",
@@ -3236,6 +3266,7 @@
     {
       "domain_id": "D31",
       "domain": "Post-canonical literature",
+      "purpose": "Provide a complete, source-aware learning domain for post-canonical literature, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D31.T002",
@@ -3326,6 +3357,7 @@
     {
       "domain_id": "D32",
       "domain": "Languages scripts grammar and philology",
+      "purpose": "Provide a complete, source-aware learning domain for languages scripts grammar and philology, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D32.T001",
@@ -3464,6 +3496,7 @@
     {
       "domain_id": "D33",
       "domain": "Manuscripts editions and textual criticism",
+      "purpose": "Provide a complete, source-aware learning domain for manuscripts editions and textual criticism, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D33.T003",
@@ -3610,6 +3643,7 @@
     {
       "domain_id": "D34",
       "domain": "History and chronology",
+      "purpose": "Provide a complete, source-aware learning domain for history and chronology, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D34.T001",
@@ -3752,6 +3786,7 @@
     {
       "domain_id": "D35",
       "domain": "Sects subsects orders and lineages",
+      "purpose": "Provide a complete, source-aware learning domain for sects subsects orders and lineages, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D35.T002",
@@ -3866,6 +3901,7 @@
     {
       "domain_id": "D36",
       "domain": "Acharyas teachers and scholars",
+      "purpose": "Provide a complete, source-aware learning domain for acharyas teachers and scholars, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D36.T001",
@@ -4012,6 +4048,7 @@
     {
       "domain_id": "D37",
       "domain": "Cosmology and sacred geography",
+      "purpose": "Provide a complete, source-aware learning domain for cosmology and sacred geography, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D37.T001",
@@ -4158,6 +4195,7 @@
     {
       "domain_id": "D38",
       "domain": "Living beings bodies and traditional life sciences",
+      "purpose": "Provide a complete, source-aware learning domain for living beings bodies and traditional life sciences, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D38.T001",
@@ -4292,6 +4330,7 @@
     {
       "domain_id": "D39",
       "domain": "Food animals and environment",
+      "purpose": "Provide a complete, source-aware learning domain for food animals and environment, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D39.T001",
@@ -4438,6 +4477,7 @@
     {
       "domain_id": "D40",
       "domain": "Festivals calendar and communal observance",
+      "purpose": "Provide a complete, source-aware learning domain for festivals calendar and communal observance, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D40.T001",
@@ -4572,6 +4612,7 @@
     {
       "domain_id": "D41",
       "domain": "Temples pilgrimage architecture and art",
+      "purpose": "Provide a complete, source-aware learning domain for temples pilgrimage architecture and art, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D41.T001",
@@ -4754,6 +4795,7 @@
     {
       "domain_id": "D42",
       "domain": "Symbols and visual literacy",
+      "purpose": "Provide a complete, source-aware learning domain for symbols and visual literacy, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D42.T001",
@@ -4872,6 +4914,7 @@
     {
       "domain_id": "D43",
       "domain": "Society gender family and community",
+      "purpose": "Provide a complete, source-aware learning domain for society gender family and community, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D43.T001",
@@ -5014,6 +5057,7 @@
     {
       "domain_id": "D44",
       "domain": "Economics business charity and public ethics",
+      "purpose": "Provide a complete, source-aware learning domain for economics business charity and public ethics, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D44.T001",
@@ -5152,6 +5196,7 @@
     {
       "domain_id": "D45",
       "domain": "Modern life technology and applied ethics",
+      "purpose": "Provide a complete, source-aware learning domain for modern life technology and applied ethics, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D45.T001",
@@ -5302,6 +5347,7 @@
     {
       "domain_id": "D46",
       "domain": "Interfaith and comparative study",
+      "purpose": "Provide a complete, source-aware learning domain for interfaith and comparative study, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D46.T001",
@@ -5416,6 +5462,7 @@
     {
       "domain_id": "D47",
       "domain": "Contributions to knowledge and culture",
+      "purpose": "Provide a complete, source-aware learning domain for contributions to knowledge and culture, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D47.T001",
@@ -5558,6 +5605,7 @@
     {
       "domain_id": "D48",
       "domain": "Children youth families and teachers",
+      "purpose": "Provide a complete, source-aware learning domain for children youth families and teachers, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D48.T001",
@@ -5668,6 +5716,7 @@
     {
       "domain_id": "D49",
       "domain": "Diaspora and global Jainism",
+      "purpose": "Provide a complete, source-aware learning domain for diaspora and global jainism, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D49.T001",
@@ -5774,6 +5823,7 @@
     {
       "domain_id": "D50",
       "domain": "Research methods and source criticism",
+      "purpose": "Provide a complete, source-aware learning domain for research methods and source criticism, with tradition notes, primary sources, and review requirements.",
       "topics": [
         {
           "topic_id": "D50.T001",
