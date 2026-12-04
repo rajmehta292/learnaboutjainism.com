@@ -28,6 +28,12 @@ jobs:
       - name: Run account API tests
         run: npm run website:test:account
 
+      - name: Check TestFlight candidate documentation
+        run: npm run mobile:candidate:check
+
+      - name: Test candidate documentation checks
+        run: npm run mobile:candidate:test
+
       - name: Check generated mobile catalog
         run: npm run mobile:catalog:check
 

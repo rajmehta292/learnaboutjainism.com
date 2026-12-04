@@ -2,7 +2,7 @@
 
 ## Read-only status refresh — December 4, 2026
 
-The latest App Store Connect read returned the same 12 screenshot-feedback reports across builds 4, 5, 9, and 10, no crash reports, and no reports for build 11. The six build 10 themes are implemented in build 11, which is processed and assigned to the internal Family group. This confirms the feedback is addressed in the candidate's source and uploaded binary; it does not confirm that the owner has visually checked the fixes on an iPhone. Program 3 Cycle 4 accessibility changes are newer source and are not included in build 11.
+The latest App Store Connect read returned the same 12 screenshot-feedback reports across builds 4, 5, 9, and 10, no crash reports, and no reports for build 11. The six build 10 themes are implemented in build 11, which is processed and assigned to the internal Family group. This confirms the feedback is addressed in the candidate's source and uploaded binary; it does not confirm that the owner has visually checked the fixes on an iPhone. Later Program 3 source improvements are not included in build 11.
 
 ## December 2, 2026 — build 4
 
@@ -135,7 +135,7 @@ The website feedback endpoint is separate from TestFlight screenshot feedback. R
 
 ## Current corrective TestFlight build: iOS 1.0.0 (11)
 
-EAS build `18c1b137-a764-4db4-a90e-b632ca1f4056` finished from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8`. Apple reports upload `COMPLETE`, build `VALID`, and assignment to internal Family. Build 11 includes the six fixes described above. It has not been checked on a device, assigned to external Family and Friends, or submitted for beta review. It predates Program 3 Cycles 1–2, which are source improvements beyond this beta artifact.
+EAS build `18c1b137-a764-4db4-a90e-b632ca1f4056` finished from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8`. Apple reports upload `COMPLETE`, build `VALID`, and assignment to internal Family. Build 11 includes the six fixes described above. It has not been checked on a device, assigned to external Family and Friends, or submitted for beta review. Later Program 3 source improvements are beyond this beta artifact.
 
 Use the build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). These instructions are documented for the owner to enter before an external beta review; this local upload did not save them in App Store Connect.
 

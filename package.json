@@ -28,6 +28,8 @@
     "mobile:status": "node scripts/refresh-mobile-status.mjs",
     "mobile:feedback": "node scripts/read-testflight-feedback.mjs",
     "mobile:beta:check": "node scripts/distribute-ios-beta.mjs",
+    "mobile:candidate:check": "node scripts/mobile-candidate-docs.mjs",
+    "mobile:candidate:test": "node --test scripts/tests/mobile-candidate-docs.test.mjs",
     "mobile:build:ios": "npm run build:ios --workspace=mobile",
     "mobile:build:android": "npm run build:android --workspace=mobile",
     "mobile:submit:ios": "npm run submit:ios --workspace=mobile",

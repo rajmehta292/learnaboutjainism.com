@@ -8,7 +8,7 @@ Checked December 3, 2026 (Pacific time) / December 4, 2026 07:58 UTC:
 
 - The current iOS feedback candidate is **Learn About Jainism 1.0.0 (11)**. EAS signed it from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8` (build ID `18c1b137-a764-4db4-a90e-b632ca1f4056`). The signed app was uploaded directly from this Windows computer with the Apple API key stored locally, outside the repository and Expo.
 - Apple finished processing it and marked upload **COMPLETE** and the build **VALID**. It is assigned to the existing internal **Family** group, so the current internal tester can install it now.
-- It is **not** assigned to the external **Family and Friends** group and has **not** been submitted for TestFlight beta review. Build 11 contains the six fixes for the latest build 10 reports; Program 3 Cycles 1–2 are later source changes and are not in this binary.
+- It is **not** assigned to the external **Family and Friends** group and has **not** been submitted for TestFlight beta review. Build 11 contains the six fixes for the latest build 10 reports; later Program 3 source changes are not in this binary.
 - The latest status check reports no version 1.0.0 beta review currently in progress. The public App Store version remains a separate release step.
 - The app supports iPad, with a minimum OS target of iOS/iPadOS 16.4. The 2018 iPad should be checked in **Settings → General → About → iPadOS Version**. No 13-inch iPad purchase is required to continue.
 
