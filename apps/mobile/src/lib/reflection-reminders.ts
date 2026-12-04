@@ -7,6 +7,7 @@ import {
   createEmptyReminderSettings,
   findUntrackedReminderIds,
   normalizeReminderSettings,
+  parseReminderSettings,
   REFLECTION_REMINDER_MARKER,
   type ReminderSettingsModel,
 } from "./reflection-reminder-model.mjs";
@@ -35,15 +36,8 @@ async function cancelIds(ids: string[]) {
 }
 
 export async function loadReflectionReminderSettings(): Promise<ReflectionReminderSettings> {
-  let settings = createEmptyReminderSettings();
-  try {
-    const raw = await Storage.getItem(STORAGE_KEY);
-    settings = raw
-      ? normalizeReminderSettings(JSON.parse(raw) as unknown, reflectionThemes.map((theme) => theme.id))
-      : createEmptyReminderSettings();
-  } catch {
-    settings = createEmptyReminderSettings();
-  }
+  const raw = await Storage.getItem(STORAGE_KEY);
+  let settings = parseReminderSettings(raw, reflectionThemes.map((theme) => theme.id));
 
   if (Platform.OS !== "web") {
     const trackedIds = settings.enabled ? settings.scheduledNotificationIds : [];
@@ -64,9 +58,7 @@ export async function loadReflectionReminderSettings(): Promise<ReflectionRemind
 export async function loadReflectionThemeChoices(): Promise<ReflectionThemeId[]> {
   try {
     const raw = await Storage.getItem(STORAGE_KEY);
-    return raw
-      ? normalizeReminderSettings(JSON.parse(raw) as unknown, reflectionThemes.map((theme) => theme.id)).themes
-      : [];
+    return parseReminderSettings(raw, reflectionThemes.map((theme) => theme.id)).themes;
   } catch {
     return [];
   }

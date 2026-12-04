@@ -46,29 +46,38 @@ export default function ReflectScreen() {
   const [settings, setSettings] = useState<ReflectionReminderSettings>(emptyReminderSettings);
   const [draft, setDraft] = useState<ReflectionReminderSettings>(emptyReminderSettings);
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [showDailyReflectionOnStudy, setShowDailyReflectionOnStudy] = useState(false);
   const [savingHomePreference, setSavingHomePreference] = useState(false);
   const homePreferenceSaveInFlight = useRef(false);
+  const saveInFlight = useRef(false);
   const [message, setMessage] = useState("");
+  const canEdit = ready && !loadError && !saving;
 
   useEffect(() => {
     let active = true;
-    void Promise.all([loadReflectionReminderSettings(), loadStudyHomePreferences()]).then(([value, home]) => {
+    void loadReflectionReminderSettings().then((value) => {
       if (!active) return;
       setSettings(value);
       setDraft(value);
-      setShowDailyReflectionOnStudy(home.showDailyReflection);
       setReady(true);
     }).catch(() => {
-      if (active) setReady(true);
+      if (active) {
+        setLoadError(true);
+        setReady(true);
+      }
+    });
+    void loadStudyHomePreferences().then((home) => {
+      if (active) setShowDailyReflectionOnStudy(home.showDailyReflection);
     });
     return () => { active = false; };
-  }, []);
+  }, [loadAttempt]);
 
   const selectedThemes = draft.themes.length ? draft.themes : ["ahimsa" as ReflectionThemeId];
   const reflection = reflectionForToday(selectedThemes);
-  const showReflection = !draft.enabled || draft.themes.length > 0;
+  const showReflection = ready && !loadError && (!draft.enabled || draft.themes.length > 0);
 
   function changeTime(deltaMinutes: number) {
     const total = (draft.hour * 60 + draft.minute + deltaMinutes + 1440) % 1440;
@@ -76,15 +85,23 @@ export default function ReflectScreen() {
   }
 
   async function save() {
-    if (!ready || saving) return;
+    if (!ready || loadError || saving || saveInFlight.current) return;
+    saveInFlight.current = true;
+    setSaving(true);
     setMessage("");
-    if (Platform.OS !== "web" && draft.enabled) {
-      if (draft.weekdays.length === 0 || (draft.themes.length === 0 && !draft.samayikaReminder)) {
-        setMessage("Choose at least one day and one kind of reminder first.");
-        return;
-      }
-      try {
-        const permission = await requestReflectionNotificationPermission();
+    try {
+      if (Platform.OS !== "web" && draft.enabled) {
+        if (draft.weekdays.length === 0 || (draft.themes.length === 0 && !draft.samayikaReminder)) {
+          setMessage("Choose at least one day and one kind of reminder first.");
+          return;
+        }
+        let permission: Awaited<ReturnType<typeof requestReflectionNotificationPermission>>;
+        try {
+          permission = await requestReflectionNotificationPermission();
+        } catch {
+          setMessage("We could not check notification permission. Your reminder schedule has not changed. Please try again.");
+          return;
+        }
         if (permission === "unavailable") {
           setMessage("Device reminders are available in the iPhone, iPad, and Android apps.");
           return;
@@ -95,19 +112,20 @@ export default function ReflectScreen() {
             "You can allow reminders in your device settings. Your chosen schedule has not been activated.",
             [
               { text: "Not now", style: "cancel" },
-              { text: "Open Settings", onPress: () => { void Linking.openSettings(); } },
+              {
+                text: "Open Settings",
+                onPress: () => {
+                  void Linking.openSettings().catch(() => {
+                    setMessage("Device settings could not be opened. Your reminder schedule has not changed.");
+                  });
+                },
+              },
             ],
           );
           return;
         }
-      } catch {
-        setMessage("We could not check notification permission. Please try again.");
-        return;
       }
-    }
 
-    setSaving(true);
-    try {
       const result = await applyReflectionReminderSettings(draft, settings);
       setSettings(result.settings);
       setDraft(result.settings);
@@ -117,6 +135,7 @@ export default function ReflectScreen() {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Your reminder choice could not be saved.");
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   }
@@ -206,6 +225,31 @@ export default function ReflectScreen() {
       <Text style={styles.sectionTitle}>Choose your reminders</Text>
       <Text style={styles.helper}>Nothing is scheduled unless you choose a time, at least one day and one kind of reminder, turn reminders on, and save.</Text>
 
+      {loadError ? (
+        <View style={styles.recoveryCard}>
+          <Text accessibilityRole="status" style={styles.noticeText}>Saved reminder choices could not be read. Your existing schedule has not been changed. Reload them before making changes.</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Reload saved reminder choices"
+            accessibilityHint="Tries to read your saved choices again. It does not change or cancel scheduled reminders."
+            disabled={!ready}
+            onPress={() => {
+              setReady(false);
+              setLoadError(false);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
+            style={({ pressed }) => [styles.recoveryButton, pressed && styles.savePressed, !ready && styles.disabled]}
+          >
+            <Text style={styles.recoveryButtonText}>Reload saved choices</Text>
+          </Pressable>
+          <Link href="/(tabs)/about" asChild>
+            <Pressable accessibilityRole="link" accessibilityLabel="Open About for help with reminders" style={styles.recoveryHelpLink}>
+              <Text style={styles.recoveryHelpText}>Open About for help</Text>
+            </Pressable>
+          </Link>
+        </View>
+      ) : !ready ? <Text accessibilityRole="status" style={styles.status}>Loading your saved reminder choices…</Text> : null}
+
       <View style={styles.settingCard}>
         <View style={styles.switchRow}>
           <View style={styles.switchCopy}>
@@ -216,7 +260,7 @@ export default function ReflectScreen() {
             accessibilityLabel="Turn daily reflection reminders on or off"
             value={draft.enabled}
             onValueChange={(enabled) => { setDraft((value) => ({ ...value, enabled })); setMessage(""); }}
-            disabled={!ready || saving || Platform.OS === "web"}
+            disabled={!canEdit || Platform.OS === "web"}
             trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>
@@ -225,11 +269,11 @@ export default function ReflectScreen() {
 
       <Text style={styles.subhead}>Time</Text>
       <View style={styles.timeCard}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" onPress={() => changeTime(-15)} style={styles.timeAdjust}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" disabled={!canEdit} onPress={() => changeTime(-15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
           <Text style={styles.timeAdjustText}>− 15 min</Text>
         </Pressable>
         <Text accessibilityLabel={`Reminder time ${formatTime(draft.hour, draft.minute)}`} style={styles.time}>{formatTime(draft.hour, draft.minute)}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes later" onPress={() => changeTime(15)} style={styles.timeAdjust}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes later" disabled={!canEdit} onPress={() => changeTime(15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
           <Text style={styles.timeAdjustText}>+ 15 min</Text>
         </Pressable>
       </View>
@@ -245,8 +289,9 @@ export default function ReflectScreen() {
               accessibilityRole="checkbox"
               accessibilityLabel={day.full}
               accessibilityState={{ checked: selected }}
+              disabled={!canEdit}
               onPress={() => { setDraft((value) => ({ ...value, weekdays: toggle(value.weekdays, day.id).sort((a, b) => a - b) })); setMessage(""); }}
-              style={[styles.dayChoice, selected && styles.choiceSelected]}
+              style={[styles.dayChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
             >
               <Text style={[styles.dayText, selected && styles.choiceTextSelected]}>{day.short}</Text>
             </Pressable>
@@ -264,8 +309,9 @@ export default function ReflectScreen() {
               accessibilityRole="checkbox"
               accessibilityLabel={`${theme.label}: ${theme.description}`}
               accessibilityState={{ checked: selected }}
+              disabled={!canEdit}
               onPress={() => { setDraft((value) => ({ ...value, themes: toggle(value.themes, theme.id) })); setMessage(""); }}
-              style={[styles.themeChoice, selected && styles.choiceSelected]}
+              style={[styles.themeChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
             >
               <View style={styles.themeCopy}>
                 <Text style={[styles.themeTitle, selected && styles.choiceTextSelected]}>{theme.label}</Text>
@@ -281,9 +327,12 @@ export default function ReflectScreen() {
       <View style={styles.settingCard}>
         <Pressable
           accessibilityRole="checkbox"
+          accessibilityLabel="Sāmāyika or Samayik practice reminder"
+          accessibilityHint="Adds a general reminder for the form of practice you choose to follow."
           accessibilityState={{ checked: draft.samayikaReminder }}
+          disabled={!canEdit}
           onPress={() => { setDraft((value) => ({ ...value, samayikaReminder: !value.samayikaReminder })); setMessage(""); }}
-          style={styles.switchRow}
+          style={[styles.switchRow, !canEdit && styles.disabled]}
         >
           <View style={styles.switchCopy}>
             <Text style={styles.settingTitle}>Sāmāyika / Samayik</Text>
@@ -300,6 +349,7 @@ export default function ReflectScreen() {
               onChangeText={(practiceLabel) => { setDraft((value) => ({ ...value, practiceLabel })); setMessage(""); }}
               maxLength={60}
               placeholder="For example, Sāmāyika"
+              editable={canEdit}
               style={styles.practiceInput}
             />
             <Text style={styles.privacyNote}>This label stays on your device and is never shown in the notification. The app does not set a duration or ritual form.</Text>
@@ -307,7 +357,7 @@ export default function ReflectScreen() {
         ) : null}
       </View>
 
-      <Pressable accessibilityRole="button" onPress={() => { void save(); }} disabled={!ready || saving || Platform.OS === "web"} style={({ pressed }) => [styles.saveButton, (pressed || saving) && styles.savePressed, (!ready || saving || Platform.OS === "web") && styles.disabled]}>
+      <Pressable accessibilityRole="button" accessibilityState={{ busy: saving, disabled: !canEdit || Platform.OS === "web" }} onPress={() => { void save(); }} disabled={!canEdit || Platform.OS === "web"} style={({ pressed }) => [styles.saveButton, (pressed || saving) && styles.savePressed, (!canEdit || Platform.OS === "web") && styles.disabled]}>
         <Text style={styles.saveButtonText}>{saving ? "Saving…" : draft.enabled ? "Save reminder choices" : "Save reflection choices"}</Text>
       </Pressable>
       {message ? <Text accessibilityRole="status" style={styles.status}>{message}</Text> : null}
@@ -330,11 +380,16 @@ function createStyles(palette: AppPalette) {
     reflectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
     prompt: { color: palette.textPrimary, fontSize: 17, lineHeight: 26, marginTop: 12 },
     context: { color: palette.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 12 },
-    sourceLink: { alignSelf: "flex-start", paddingVertical: 10, marginTop: 3 },
+    sourceLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", paddingVertical: 10, marginTop: 3 },
     sourceLinkText: { color: palette.accent, fontSize: 12, fontWeight: "700", lineHeight: 18 },
     topicLink: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center", marginTop: 8 },
     topicLinkText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     notice: { backgroundColor: palette.surfaceMuted, borderRadius: 14, padding: 16, marginTop: 14 },
+    recoveryCard: { backgroundColor: palette.surfaceMuted, borderColor: palette.divider, borderWidth: 1, borderRadius: 14, padding: 16, marginTop: 14 },
+    recoveryButton: { minHeight: 44, alignItems: "center", justifyContent: "center", alignSelf: "flex-start", backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, marginTop: 10, paddingHorizontal: 14 },
+    recoveryButtonText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
+    recoveryHelpLink: { minHeight: 44, alignSelf: "flex-start", justifyContent: "center", paddingHorizontal: 8, marginTop: 4 },
+    recoveryHelpText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
     noticeTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15, marginBottom: 6 },
     noticeText: { color: palette.textSecondary, fontSize: 13, lineHeight: 20 },
     sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 25, lineHeight: 32, marginTop: spacing.section },
@@ -349,7 +404,7 @@ function createStyles(palette: AppPalette) {
     practiceInput: { backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 10, color: palette.textPrimary, minHeight: 46, paddingHorizontal: 12, fontSize: 14 },
     subhead: { color: palette.textPrimary, fontSize: 16, fontWeight: "700", marginTop: 20, marginBottom: 9 },
     timeCard: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", backgroundColor: palette.surface, borderColor: palette.divider, borderWidth: 1, borderRadius: 12, minHeight: 60, paddingHorizontal: 10 },
-    timeAdjust: { borderRadius: 8, minHeight: 42, justifyContent: "center", paddingHorizontal: 9 },
+    timeAdjust: { borderRadius: 8, minHeight: 44, justifyContent: "center", paddingHorizontal: 9 },
     timeAdjustText: { color: palette.accent, fontSize: 13, fontWeight: "700" },
     time: { color: palette.textPrimary, fontSize: 22, fontWeight: "700", fontVariant: ["tabular-nums"] },
     footnote: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 7 },

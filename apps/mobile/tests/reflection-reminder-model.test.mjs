@@ -3,11 +3,55 @@ import test from "node:test";
 import {
   buildReminderSchedulePlan,
   findUntrackedReminderIds,
+  parseReminderSettings,
   normalizeReminderSettings,
   REFLECTION_REMINDER_MARKER,
 } from "../src/lib/reflection-reminder-model.mjs";
 
 const themes = ["ahimsa", "anekantavada", "aparigraha"];
+
+test("a missing reminder record is a fresh disabled choice", () => {
+  assert.equal(parseReminderSettings(null, themes).enabled, false);
+});
+
+test("unreadable reminder records fail closed instead of becoming empty choices", () => {
+  assert.throws(() => parseReminderSettings("{broken", themes), /valid JSON/);
+  assert.throws(() => parseReminderSettings("null", themes), /unsupported format/);
+  assert.throws(() => parseReminderSettings(JSON.stringify({ enabled: true }), themes), /unsupported format/);
+});
+
+test("an enabled but incomplete reminder record is not normalized into an off schedule", () => {
+  assert.throws(() => parseReminderSettings(JSON.stringify({
+    enabled: true,
+    hour: 8,
+    minute: 0,
+    weekdays: [],
+    themes: [],
+    samayikaReminder: false,
+    practiceLabel: "",
+    scheduledNotificationIds: ["existing-reminder"],
+    pendingCancellationIds: [],
+  }), themes), /incomplete/);
+});
+
+test("a complete persisted reminder record retains its choices", () => {
+  const settings = parseReminderSettings(JSON.stringify({
+    enabled: true,
+    hour: 7,
+    minute: 30,
+    weekdays: [1, 3],
+    themes: ["ahimsa"],
+    samayikaReminder: false,
+    practiceLabel: "",
+    scheduledNotificationIds: ["reminder-1"],
+    pendingCancellationIds: [],
+  }), themes);
+
+  assert.equal(settings.enabled, true);
+  assert.deepEqual(settings.weekdays, [1, 3]);
+  assert.deepEqual(settings.themes, ["ahimsa"]);
+  assert.deepEqual(settings.scheduledNotificationIds, ["reminder-1"]);
+});
 
 test("normalization validates choices and removes duplicate or malformed values", () => {
   const settings = normalizeReminderSettings({

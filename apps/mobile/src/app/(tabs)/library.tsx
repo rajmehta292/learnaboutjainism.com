@@ -27,13 +27,16 @@ export default function LibraryScreen() {
   const styles = useThemedStyles(createStyles);
   const [query, setQuery] = useState("");
   const [expandedDomainId, setExpandedDomainId] = useState<string | null>(null);
-  const [reduceMotion, setReduceMotion] = useState(false);
+  // Avoid animating before the system preference has been read, and fail closed if reading it fails.
+  const [reduceMotion, setReduceMotion] = useState(true);
   const searchResults = useMemo(() => searchTopicCatalog(topicList, query), [query]);
 
   useEffect(() => {
     let active = true;
     void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
       if (active) setReduceMotion(enabled);
+    }).catch(() => {
+      if (active) setReduceMotion(true);
     });
     const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduceMotion);
     return () => {

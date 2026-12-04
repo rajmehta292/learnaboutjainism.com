@@ -18,6 +18,7 @@ export type ReminderSchedulePlan =
 
 export declare const REFLECTION_REMINDER_MARKER: string;
 export declare function createEmptyReminderSettings(): ReminderSettingsModel;
+export declare function parseReminderSettings(raw: string | null | undefined, validThemeIds: readonly string[]): ReminderSettingsModel;
 export declare function normalizeReminderSettings(value: unknown, validThemeIds: readonly string[]): ReminderSettingsModel;
 export declare function buildReminderSchedulePlan(weekdays: readonly number[], hour: number, minute: number): ReminderSchedulePlan[];
 export declare function findUntrackedReminderIds(requests: readonly unknown[], trackedIds: readonly string[]): string[];

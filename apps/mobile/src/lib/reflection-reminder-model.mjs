@@ -14,6 +14,42 @@ export function createEmptyReminderSettings() {
   };
 }
 
+/**
+ * Read persisted reminder settings without treating unreadable data as a new install.
+ * Callers must not reconcile or cancel scheduled reminders after this throws.
+ */
+export function parseReminderSettings(raw, validThemeIds) {
+  if (raw === null || raw === undefined) return createEmptyReminderSettings();
+
+  let value;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    throw new Error("Saved reminder settings are not valid JSON.");
+  }
+
+  if (
+    !value
+    || typeof value !== "object"
+    || Array.isArray(value)
+    || typeof value.enabled !== "boolean"
+    || !Array.isArray(value.weekdays)
+    || !Array.isArray(value.themes)
+    || typeof value.samayikaReminder !== "boolean"
+    || !Array.isArray(value.scheduledNotificationIds)
+    || !Array.isArray(value.pendingCancellationIds)
+    || (value.practiceLabel !== undefined && typeof value.practiceLabel !== "string")
+  ) {
+    throw new Error("Saved reminder settings have an unsupported format.");
+  }
+
+  const settings = normalizeReminderSettings(value, validThemeIds);
+  if (value.enabled && !settings.enabled) {
+    throw new Error("Saved reminder choices are incomplete.");
+  }
+  return settings;
+}
+
 function uniqueStrings(value) {
   return Array.isArray(value)
     ? [...new Set(value.filter((item) => typeof item === "string" && item.length > 0))]
