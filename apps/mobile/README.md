@@ -29,12 +29,12 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Library:** search and browse subject areas; topics can open directly from a subject.
 - **My study:** revisit saved topics and completed reading.
 - **Reflect:** read an optional daily prompt, choose reflection themes and local reminders, add a reminder for the practice you follow, or open the journal with the same prompt.
-- **Journal:** write, edit, export, or delete entries stored on this device.
+- **Journal:** write, edit, export, or delete entries stored on this device. Current source streams exports through a temporary file; build 9 still has the earlier export flow.
 - **About:** read about the library and open its privacy and feedback pages.
 
 In the current app, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay on the device. iOS build 9 (1.0.0) includes the journal, optional local reflection and user-labeled practice reminders, and the explicit reflection-to-journal handoff. Apple marked it `VALID` and assigned it to the internal Family TestFlight group on December 3, 2026. It was built from source commit `7230b8e86f8f8f34e0f963b3a46d25218e0125dc`; later branch commits update website privacy copy, release documentation, and status reporting, not the mobile app. The owner still needs to check the exact build on an iPhone before it is offered to external testers. The Android build is being refreshed from the same app source. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
 
-Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. When a person explicitly taps **Export**, the operating system opens its share sheet with a plain-text copy for the destination they choose.
+Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. In the current source, an explicit **Export** action streams entries in bounded batches to a temporary plain-text file, opens the operating system's share sheet, and attempts to remove the temporary file when sharing returns. The destination may retain a separate copy. The signed iOS build 9 still has the earlier export flow; the updated flow needs a new native build.
 
 The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
 
@@ -68,7 +68,7 @@ Run these from the repository root:
 npm run mobile:start          # preview the app
 npm run mobile:lint           # check mobile code style
 npm run mobile:typecheck      # check TypeScript types
-npm run mobile:test:unit      # check pure reminder scheduling and recovery rules
+  npm run mobile:test:unit      # check local reading, reminder, and journal rules
 npm run mobile:assets         # regenerate the app icon and splash images
 npm run mobile:build:ios      # request a signed iOS cloud build
 npm run mobile:build:android  # request a signed Android cloud build
