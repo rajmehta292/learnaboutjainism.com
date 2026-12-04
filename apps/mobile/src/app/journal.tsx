@@ -4,13 +4,13 @@ import {
   AppState,
   Platform,
   Pressable,
-  Share,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import * as Sharing from "expo-sharing";
 import Eyebrow from "../components/Eyebrow";
 import Page from "../components/Page";
 import { dailyReflections, reflectionForToday } from "../data/reflections";
@@ -19,7 +19,7 @@ import {
   createJournalEntry,
   deleteAllJournalEntries,
   deleteJournalEntry,
-  exportJournalEntries,
+  createJournalExportFile,
   JOURNAL_BODY_LIMIT,
   JOURNAL_PAGE_SIZE,
   JOURNAL_TITLE_LIMIT,
@@ -60,23 +60,30 @@ export default function JournalScreen() {
   const [category, setCategory] = useState<JournalCategory>("reflection");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
+  const [initialLoadFailed, setInitialLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [message, setMessage] = useState("");
   const [foreground, setForeground] = useState(() =>
     Platform.OS === "web" || AppState.currentState === null || AppState.currentState === "active",
   );
 
-  const loadFirstPage = useCallback(async () => {
+  const loadFirstPage = useCallback(async (failureMessage = "The journal could not be opened. Your saved entries have not been changed. Try again.") => {
     setLoading(true);
+    setMessage("");
     try {
       const page = await listJournalEntries(0);
       setEntries(page);
       setHasMore(page.length === JOURNAL_PAGE_SIZE);
-      setMessage("");
+      setInitialLoadFailed(false);
+      return true;
     } catch {
-      setMessage("The journal could not be opened. Your saved entries have not been changed.");
+      setInitialLoadFailed(true);
+      setMessage(failureMessage);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -88,8 +95,12 @@ export default function JournalScreen() {
       if (!active) return;
       setEntries(page);
       setHasMore(page.length === JOURNAL_PAGE_SIZE);
+      setInitialLoadFailed(false);
     }).catch(() => {
-      if (active) setMessage("The journal could not be opened. Your saved entries have not been changed.");
+      if (active) {
+        setInitialLoadFailed(true);
+        setMessage("The journal could not be opened. Your saved entries have not been changed. Try again.");
+      }
     }).finally(() => {
       if (active) setLoading(false);
     });
@@ -140,6 +151,7 @@ export default function JournalScreen() {
   }
 
   async function saveEntry() {
+    if (saving || loadingMore || exporting) return;
     const trimmedBody = body.trim();
     if (!trimmedBody) {
       setMessage("Write a few words before saving this entry.");
@@ -165,8 +177,8 @@ export default function JournalScreen() {
         }
       }
       clearDraft();
-      await loadFirstPage();
-      setMessage(wasEditing ? "Your changes are saved on this device." : "Your entry is saved on this device.");
+      const refreshed = await loadFirstPage("Your entry was saved on this device, but the list could not be refreshed. Try again to see the latest entries.");
+      if (refreshed) setMessage(wasEditing ? "Your changes are saved on this device." : "Your entry is saved on this device.");
     } catch {
       setMessage("Your entry could not be saved. Please try again; its text is still in the editor.");
     } finally {
@@ -184,8 +196,10 @@ export default function JournalScreen() {
           try {
             await deleteJournalEntry(entry.id);
             if (editingId === entry.id) clearDraft();
-            await loadFirstPage();
-            setMessage("The entry was deleted from this device.");
+            setEntries((current) => current.filter((item) => item.id !== entry.id));
+            setHasMore(false);
+            const refreshed = await loadFirstPage("The entry was deleted from this device, but the list could not be refreshed. Try again.");
+            if (refreshed) setMessage("The entry was deleted from this device.");
           } catch {
             setMessage("The entry could not be deleted. Please try again.");
           }
@@ -216,7 +230,7 @@ export default function JournalScreen() {
   }
 
   async function loadOlderEntries() {
-    if (loadingMore) return;
+    if (loadingMore || saving || exporting) return;
     setLoadingMore(true);
     try {
       const page = await listJournalEntries(entries.length);
@@ -230,28 +244,37 @@ export default function JournalScreen() {
   }
 
   async function shareJournal() {
+    if (saving || loadingMore || exporting) return;
+    setExporting(true);
+    setExportProgress(0);
+    setMessage("");
+    let exportFile: Awaited<ReturnType<typeof createJournalExportFile>>["file"] | null = null;
     try {
-      const allEntries = await exportJournalEntries();
-      if (!allEntries.length) {
+      if (!await Sharing.isAvailableAsync()) {
+        setMessage("Sharing is not available on this device. Your journal entries are still saved here.");
+        return;
+      }
+      const result = await createJournalExportFile((count) => setExportProgress(count));
+      exportFile = result.file;
+      if (!result.count) {
         setMessage("There are no entries to export yet.");
         return;
       }
-      const exportedText = [
-        "Learn About Jainism — journal export",
-        `Created ${new Date().toLocaleString()}`,
-        "",
-        ...allEntries.flatMap((entry) => [
-          `${formatDate(entry.createdAt)} · ${categoryLabel(entry.category)}`,
-          ...(entry.title.trim() ? [entry.title.trim()] : []),
-          entry.body,
-          "",
-          "---",
-          "",
-        ]),
-      ].join("\n");
-      await Share.share({ message: exportedText, title: "Learn About Jainism journal" }, { dialogTitle: "Export your journal" });
+      await Sharing.shareAsync(result.file.uri, {
+        dialogTitle: "Export your journal",
+        mimeType: "text/plain",
+        UTI: "public.plain-text",
+      });
+      setMessage("The export was ready in the share sheet. A destination you choose may keep its own copy.");
     } catch {
-      setMessage("The journal could not be opened for sharing. Your saved entries are still on this device.");
+      setMessage("The journal export could not be prepared or shared. Your saved entries are still on this device; try again.");
+    } finally {
+      try {
+        exportFile?.delete();
+      } catch {
+        setMessage("The temporary export could not be cleared. Your saved journal entries are still on this device.");
+      }
+      setExporting(false);
     }
   }
 
@@ -282,7 +305,7 @@ export default function JournalScreen() {
 
           <View style={styles.privacyCard}>
             <Text style={styles.privacyTitle}>Saved on this device</Text>
-            <Text style={styles.privacyText}>The app does not send journal entries to the website or include them in reminders. Anyone who can unlock your device may be able to read them. Device backups may include app data. Export opens your device&apos;s share sheet, where another app or person may keep a copy. There is no separate app passcode.</Text>
+            <Text style={styles.privacyText}>Your entries stay in this app and are not sent to the website or included in reminders. Anyone who can unlock your device may be able to read them, and device backups may include app data. Export makes a temporary text file and opens your device&apos;s share sheet. When the sheet closes, the app attempts to remove its temporary copy and tells you if it could not. A destination you choose may keep a separate copy. There is no separate app passcode.</Text>
           </View>
 
           {linkedReflection ? (
@@ -296,7 +319,7 @@ export default function JournalScreen() {
           <View style={styles.editorHeading}>
             <Text style={styles.sectionTitle}>{editingId === null ? "New entry" : "Edit entry"}</Text>
             {editingId !== null ? (
-              <Pressable accessibilityRole="button" onPress={() => discardDraftThen(clearDraft)} style={styles.textButton}>
+              <Pressable accessibilityRole="button" onPress={() => discardDraftThen(clearDraft)} disabled={saving} style={[styles.textButton, saving && styles.disabled]}>
                 <Text style={styles.textButtonLabel}>Cancel edit</Text>
               </Pressable>
             ) : null}
@@ -307,6 +330,7 @@ export default function JournalScreen() {
             accessibilityLabel="Journal entry title, optional"
             value={title}
             onChangeText={setTitle}
+            editable={!saving}
             placeholder="Give this note a name"
             maxLength={JOURNAL_TITLE_LIMIT}
             returnKeyType="next"
@@ -318,6 +342,7 @@ export default function JournalScreen() {
             accessibilityLabel="Journal entry"
             value={body}
             onChangeText={setBody}
+            editable={!saving}
             placeholder="Write in your own words…"
             maxLength={JOURNAL_BODY_LIMIT}
             multiline
@@ -336,7 +361,8 @@ export default function JournalScreen() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected }}
                   onPress={() => setCategory(item.id)}
-                  style={[styles.categoryChoice, selected && styles.categoryChoiceSelected]}
+                  disabled={saving}
+                  style={[styles.categoryChoice, selected && styles.categoryChoiceSelected, saving && styles.disabled]}
                 >
                   <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{item.label}</Text>
                 </Pressable>
@@ -347,11 +373,11 @@ export default function JournalScreen() {
             <Text style={styles.helperText}>Sāmāyika is practiced in different ways. Use the form and guidance you follow in your own Jain tradition.</Text>
           ) : null}
 
-          <Pressable accessibilityRole="button" onPress={addTodayPrompt} style={styles.promptButton}>
+          <Pressable accessibilityRole="button" onPress={addTodayPrompt} disabled={saving} style={[styles.promptButton, saving && styles.disabled]}>
             <Text style={styles.promptButtonText}>{linkedReflection ? "Add this reflection to your entry" : "Add today’s reflection prompt"}</Text>
           </Pressable>
 
-          <Pressable accessibilityRole="button" onPress={() => { void saveEntry(); }} disabled={saving} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, saving && styles.disabled]}>
+          <Pressable accessibilityRole="button" onPress={() => { void saveEntry(); }} disabled={saving || loadingMore || exporting} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, (saving || loadingMore || exporting) && styles.disabled]}>
             <Text style={styles.saveButtonText}>{saving ? "Saving…" : editingId === null ? "Save entry" : "Save changes"}</Text>
           </Pressable>
           {message ? <Text accessibilityRole="status" style={styles.status}>{message}</Text> : null}
@@ -362,14 +388,19 @@ export default function JournalScreen() {
               <Text style={styles.helperText}>Saved in this app on this device.</Text>
             </View>
             {entries.length > 0 ? (
-              <Pressable accessibilityRole="button" onPress={() => { void shareJournal(); }} style={styles.textButton}>
-                <Text style={styles.textButtonLabel}>Export</Text>
+              <Pressable accessibilityRole="button" accessibilityState={{ busy: exporting, disabled: saving || loadingMore || exporting }} onPress={() => { void shareJournal(); }} disabled={saving || loadingMore || exporting} style={[styles.textButton, (saving || loadingMore || exporting) && styles.disabled]}>
+                <Text style={styles.textButtonLabel}>{exporting ? exportProgress ? `Preparing ${exportProgress} entries…` : "Preparing export…" : "Export"}</Text>
               </Pressable>
             ) : null}
           </View>
 
-          {loading ? <Text style={styles.emptyText}>Opening your journal…</Text> : null}
-          {!loading && entries.length === 0 ? <Text style={styles.emptyText}>Your saved entries will appear here.</Text> : null}
+          {loading ? <Text accessibilityRole="status" style={styles.emptyText}>Opening your journal…</Text> : null}
+          {!loading && initialLoadFailed ? (
+            <Pressable accessibilityRole="button" onPress={() => { void loadFirstPage(); }} style={styles.secondaryButton}>
+              <Text style={styles.secondaryButtonText}>Try again</Text>
+            </Pressable>
+          ) : null}
+          {!loading && !initialLoadFailed && entries.length === 0 ? <Text style={styles.emptyText}>Your saved entries will appear here.</Text> : null}
           <View style={styles.entryList}>
             {entries.map((entry) => {
               const excerpt = entry.body.length > 260 ? `${entry.body.slice(0, 260).trimEnd()}…` : entry.body;
@@ -379,10 +410,10 @@ export default function JournalScreen() {
                   {entry.title.trim() ? <Text style={styles.entryTitle}>{entry.title}</Text> : null}
                   <Text style={styles.entryBody}>{excerpt}</Text>
                   <View style={styles.entryActions}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Open entry ${entry.title || formatDate(entry.createdAt)}`} onPress={() => openEntry(entry)} style={styles.textButton}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Open entry ${entry.title || formatDate(entry.createdAt)}`} onPress={() => openEntry(entry)} disabled={saving || loadingMore || exporting} style={[styles.textButton, (saving || loadingMore || exporting) && styles.disabled]}>
                       <Text style={styles.textButtonLabel}>Open</Text>
                     </Pressable>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`Delete entry ${entry.title || formatDate(entry.createdAt)}`} onPress={() => confirmDeleteEntry(entry)} style={styles.textButton}>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Delete entry ${entry.title || formatDate(entry.createdAt)}`} onPress={() => confirmDeleteEntry(entry)} disabled={exporting || saving || loadingMore} style={[styles.textButton, (exporting || saving || loadingMore) && styles.disabled]}>
                       <Text style={styles.deleteButtonLabel}>Delete</Text>
                     </Pressable>
                   </View>
@@ -392,12 +423,12 @@ export default function JournalScreen() {
           </View>
 
           {hasMore ? (
-            <Pressable accessibilityRole="button" onPress={() => { void loadOlderEntries(); }} disabled={loadingMore} style={[styles.secondaryButton, loadingMore && styles.disabled]}>
+            <Pressable accessibilityRole="button" onPress={() => { void loadOlderEntries(); }} disabled={loadingMore || saving || exporting} style={[styles.secondaryButton, (loadingMore || saving || exporting) && styles.disabled]}>
               <Text style={styles.secondaryButtonText}>{loadingMore ? "Loading…" : "Load older entries"}</Text>
             </Pressable>
           ) : null}
           {entries.length > 0 ? (
-            <Pressable accessibilityRole="button" onPress={confirmDeleteAll} style={styles.clearButton}>
+            <Pressable accessibilityRole="button" onPress={confirmDeleteAll} disabled={saving || loadingMore || exporting} style={[styles.clearButton, (saving || loadingMore || exporting) && styles.disabled]}>
               <Text style={styles.deleteButtonLabel}>Delete all entries</Text>
             </Pressable>
           ) : null}

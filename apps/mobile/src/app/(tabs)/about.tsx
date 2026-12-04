@@ -44,7 +44,7 @@ export default function AboutScreen() {
       </View>
 
       <Text style={styles.localData}>
-        Your saved topics, reading history, journal, and opened articles stay on this device. Reminders are optional. See the privacy policy for details about online article requests and device backups.
+        Your saved topics, reading history, journal, and opened articles stay on this device. Export makes a temporary journal file for the share sheet; a place you choose may keep a copy. Reminders are optional. See the privacy policy for details about online article requests and device backups.
       </Text>
     </Page>
   );

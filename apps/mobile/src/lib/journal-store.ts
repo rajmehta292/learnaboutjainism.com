@@ -1,5 +1,11 @@
 import * as SQLite from "expo-sqlite";
+import { File, FileMode, Paths } from "expo-file-system";
 import { Platform } from "react-native";
+import {
+  formatJournalExportEntry,
+  formatJournalExportIntro,
+  streamJournalExport,
+} from "./journal-export-model.mjs";
 
 export type JournalCategory = "reflection" | "samayika" | "study" | "other";
 
@@ -20,6 +26,18 @@ export const JOURNAL_TITLE_LIMIT = 100;
 
 const DATABASE_NAME = "learn-about-jainism-journal.db";
 const SCHEMA_VERSION = 1;
+const JOURNAL_EXPORT_SELECT =
+  "SELECT id, title, body, category, created_at, updated_at FROM journal_entries ORDER BY created_at ASC, id ASC";
+const textEncoder = new TextEncoder();
+
+type JournalDatabaseRow = {
+  id: number;
+  title: string;
+  body: string;
+  category: string;
+  created_at: number;
+  updated_at: number;
+};
 
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
@@ -142,15 +160,47 @@ export async function deleteAllJournalEntries(): Promise<void> {
   await database.runAsync("DELETE FROM journal_entries");
 }
 
-export async function exportJournalEntries(): Promise<JournalEntry[]> {
+export async function createJournalExportFile(onProgress?: (count: number) => void): Promise<{ file: File; count: number }> {
+  if (Platform.OS === "web") {
+    throw new Error("The journal is available in the iPhone, iPad, and Android apps.");
+  }
+
   const database = await openJournalDatabase();
-  const rows = await database.getAllAsync<{
-    id: number;
-    title: string;
-    body: string;
-    category: string;
-    created_at: number;
-    updated_at: number;
-  }>("SELECT id, title, body, category, created_at, updated_at FROM journal_entries ORDER BY created_at ASC, id ASC");
-  return rows.map(mapEntry);
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const file = new File(Paths.cache, `learn-about-jainism-journal-${suffix}.txt`);
+  file.create({ intermediates: true });
+
+  let handle: ReturnType<File["open"]>;
+  try {
+    handle = file.open(FileMode.WriteOnly);
+  } catch (error) {
+    try { file.delete(); } catch { /* Cache cleanup is best-effort after an open failure. */ }
+    throw error;
+  }
+
+  try {
+    await handle.writeBytes(textEncoder.encode(formatJournalExportIntro(new Date().toLocaleString())));
+    const count = await streamJournalExport(
+      database.getEachAsync<JournalDatabaseRow>(JOURNAL_EXPORT_SELECT),
+      async (chunk) => handle.writeBytes(textEncoder.encode(chunk)),
+      (row) => formatJournalExportEntry(mapEntry(row), {
+        formatDate: (timestamp) => new Date(timestamp).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }),
+        categoryLabel: (value) => {
+          switch (value) {
+            case "reflection": return "Reflection";
+            case "samayika": return "Sāmāyika / Samayik";
+            case "study": return "Study";
+            default: return "Other";
+          }
+        },
+      }),
+      onProgress,
+    );
+    handle.close();
+    return { file, count };
+  } catch (error) {
+    try { handle.close(); } catch { /* The handle may already be closed. */ }
+    try { file.delete(); } catch { /* Cache cleanup is best-effort after an export failure. */ }
+    throw error;
+  }
 }
