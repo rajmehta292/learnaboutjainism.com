@@ -19,18 +19,19 @@ export default function SavedScreen() {
       {storageError ? (
         <View style={styles.errorCard}>
           <Text style={styles.errorText}>{storageError}</Text>
-          {!canWrite ? (
-            <Pressable accessibilityRole="button" onPress={retryLoad} style={styles.retryButton}>
-              <Text style={styles.retryText}>Try again</Text>
-            </Pressable>
-          ) : null}
+          <Pressable accessibilityRole="button" accessibilityLabel="Reload saved topics and reading progress" accessibilityHint="Reads the saved list again without deleting or replacing it." onPress={retryLoad} style={styles.retryButton}>
+            <Text style={styles.retryText}>Reload reading list</Text>
+          </Pressable>
+          <Link href="/(tabs)/about" asChild>
+            <Pressable accessibilityRole="link" style={styles.helpButton}><Text style={styles.retryText}>Open About for help</Text></Pressable>
+          </Link>
         </View>
       ) : null}
 
       <Text style={styles.sectionTitle}>Saved topics</Text>
       {!ready ? <Text style={styles.empty}>Loading your reading list…</Text> : savedTopics.length ? (
         <View style={styles.rows}>{savedTopics.map((topic) => <TopicRow key={topic.id} topic={topic} />)}</View>
-      ) : canWrite ? (
+      ) : canWrite && !storageError ? (
         <View style={styles.emptyCard}>
           <Text style={styles.emptyTitle}>Your list is ready when you are</Text>
           <Text style={styles.empty}>Open a topic and choose “Save topic” to keep it here.</Text>
@@ -57,7 +58,7 @@ export default function SavedScreen() {
             );
           })}
         </View>
-      ) : canWrite ? <Text style={styles.empty}>Mark a topic complete when you finish reading it.</Text> : null}
+      ) : canWrite && !storageError ? <Text style={styles.empty}>Mark a topic complete when you finish reading it.</Text> : null}
     </Page>
   );
 }
@@ -75,6 +76,7 @@ function createStyles(palette: AppPalette) {
     errorText: { color: palette.destructive, fontSize: 14, lineHeight: 20 },
     retryButton: { alignSelf: "flex-start", paddingVertical: 9, marginTop: 4 },
     retryText: { color: palette.accent, fontSize: 14, fontWeight: "700" },
+    helpButton: { alignSelf: "flex-start", paddingVertical: 8, marginTop: 2 },
     secondaryButton: { alignSelf: "flex-start", borderColor: palette.accent, borderWidth: 1, borderRadius: 9, paddingHorizontal: 15, paddingVertical: 10, marginTop: 7 },
     secondaryButtonText: { color: palette.accent, fontWeight: "700", fontSize: 14 },
     completedHeading: { marginTop: spacing.section + 4 },

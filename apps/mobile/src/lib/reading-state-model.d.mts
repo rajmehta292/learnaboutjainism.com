@@ -5,6 +5,8 @@ export type ReadingState = {
 
 export type ReadingStateAction = "toggleSaved" | "markCompleted" | "clearCompleted";
 
+export class ReadingStateFormatError extends Error {}
+
 export function emptyReadingState(): ReadingState;
 export function parseReadingState(raw: string | null, validTopicIds: ReadonlySet<string>): ReadingState;
 export function updateReadingState(

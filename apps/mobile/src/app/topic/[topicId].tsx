@@ -100,11 +100,12 @@ export default function TopicScreen() {
       {storageError ? (
         <View style={styles.storageError}>
           <Text style={styles.storageErrorText}>{storageError}</Text>
-          {!canWrite ? (
-            <Pressable accessibilityRole="button" onPress={retryLoad} style={styles.retryButton}>
-              <Text style={styles.retryText}>Try again</Text>
-            </Pressable>
-          ) : null}
+          <Pressable accessibilityRole="button" accessibilityLabel="Reload saved topics and reading progress" accessibilityHint="Reads the saved list again without deleting or replacing it." onPress={retryLoad} style={styles.retryButton}>
+            <Text style={styles.retryText}>Reload reading list</Text>
+          </Pressable>
+          <Link href="/(tabs)/about" asChild>
+            <Pressable accessibilityRole="link" style={styles.retryButton}><Text style={styles.retryText}>Open About for help</Text></Pressable>
+          </Link>
         </View>
       ) : null}
 

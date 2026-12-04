@@ -1,5 +1,12 @@
 const MAX_READING_STATE_CHARS = 256_000;
 
+export class ReadingStateFormatError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ReadingStateFormatError";
+  }
+}
+
 export function emptyReadingState() {
   return { saved: [], completed: [] };
 }
@@ -7,7 +14,7 @@ export function emptyReadingState() {
 function normalizeIds(value, validTopicIds) {
   if (!Array.isArray(value)) return [];
   if (value.length > Math.max(validTopicIds.size * 4, 100)) {
-    throw new RangeError("Saved reading state contains too many topic IDs.");
+    throw new ReadingStateFormatError("Saved reading state contains too many topic IDs.");
   }
 
   const seen = new Set();
@@ -23,16 +30,22 @@ function normalizeIds(value, validTopicIds) {
 export function parseReadingState(raw, validTopicIds) {
   if (!raw) return emptyReadingState();
   if (raw.length > MAX_READING_STATE_CHARS) {
-    throw new RangeError("Saved reading state is too large to load safely.");
+    throw new ReadingStateFormatError("Saved reading state is too large to load safely.");
   }
 
   let value;
   try {
     value = JSON.parse(raw);
-  } catch {
-    return emptyReadingState();
+  } catch (error) {
+    if (error instanceof ReadingStateFormatError) throw error;
+    throw new ReadingStateFormatError("Saved reading state is not valid JSON.");
   }
-  if (!value || typeof value !== "object" || Array.isArray(value)) return emptyReadingState();
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new ReadingStateFormatError("Saved reading state has an unsupported shape.");
+  }
+  if (("saved" in value && !Array.isArray(value.saved)) || ("completed" in value && !Array.isArray(value.completed))) {
+    throw new ReadingStateFormatError("Saved reading state lists are not valid arrays.");
+  }
   return {
     saved: normalizeIds(value.saved, validTopicIds),
     completed: normalizeIds(value.completed, validTopicIds),
@@ -96,6 +109,7 @@ export function createSerializedStateWriter({ initialState, persist, onCommit, o
         try {
           await persist(nextState);
         } catch (error) {
+          available = false;
           onError?.(error ?? new Error("Reading state could not be saved."));
           return false;
         }

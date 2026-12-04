@@ -5,6 +5,7 @@ import {
   createSerializedStateWriter,
   emptyReadingState,
   parseReadingState,
+  ReadingStateFormatError,
   updateReadingState,
   type ReadingState,
 } from "./reading-state-model.mjs";
@@ -38,9 +39,12 @@ export function ReadingStateProvider({ children }: PropsWithChildren) {
       persist: (next) => Storage.setItem(STORAGE_KEY, JSON.stringify(next)),
       onCommit: setState,
       onError: (error) => {
-        setStorageError(error !== null
-          ? "Your reading list could not be saved on this device. Please try again."
-          : "");
+        if (error !== null) {
+          setCanWrite(false);
+          setStorageError("The last change couldn’t be confirmed. Changes are paused. Reload your reading list to check what was saved before trying again.");
+          return;
+        }
+        setStorageError("");
       },
     }));
 
@@ -54,10 +58,12 @@ export function ReadingStateProvider({ children }: PropsWithChildren) {
         writer.initialize(parseReadingState(raw, VALID_TOPIC_IDS));
         setCanWrite(true);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!active) return;
         writer.suspend();
-        setStorageError("Your reading list could not be opened on this device.");
+        setStorageError(error instanceof ReadingStateFormatError
+          ? "Some saved reading data couldn’t be read safely. Changes are paused and the stored data has not been replaced. Reload the list; if the problem continues, open About for help."
+          : "Your reading list couldn’t be opened on this device. No changes have been made. Reload the list; if the problem continues, open About for help.");
       })
       .finally(() => {
         if (active) setReady(true);
