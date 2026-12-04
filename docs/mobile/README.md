@@ -27,8 +27,9 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 8. [Daily reflection and reminder feature](REFLECTION_REMINDERS.md): exact behavior, permissions, local data, and test plan.
 9. [Journal storage and privacy](JOURNAL_PRIVACY.md): what stays on the phone, backup and share-sheet limits, and the device review list.
 10. [Mobile catalog generation](CATALOG_GENERATION.md): how website topics become a checked mobile catalog and what to do after changing them.
-11. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
-12. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
+11. [App colors and appearance](THEMING.md): light/dark color choices, contrast checks, and how system appearance will work.
+12. [Website reading-path choices](ACCOUNT_PREFERENCES.md): what account personalization saves, how it is protected, and the safe database/deployment order.
+13. [Store release checklist](../MOBILE_STORE_RELEASE.md): account, signing, TestFlight, and store steps in more detail.
 
 ## Generated status snapshot
 

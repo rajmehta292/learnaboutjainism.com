@@ -64,11 +64,30 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 | 19 | Create repeatable UI evidence and plain-language release notes for each fix | E | 4 | 2 | 2 | 4.0 |
 | 20 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 |
 
+## Current ranked open backlog after UI10
+
+Completed work is excluded below. Scores were reassessed after the Build 9 fixes and UI10 palette checks. This is the active selection order; the sequenced cycles combine closely related tasks where a shared change improves the same user journey.
+
+| Rank | Remaining work | Pillar | Leverage | Architecture | Risk | Score | Planned cycle |
+| ---: | --- | :---: | ---: | ---: | ---: | ---: | :---: |
+| 1 | Improve Journal keyboard flow, editor layout, and action grouping | E | 5 | 3 | 2 | 7.5 | UI11 |
+| 2 | Apply semantic light/dark colors to every screen and system/navigation surface | E | 5 | 4 | 3 | 6.7 | UI12; depends on UI10 palette |
+| 3 | Audit Topic loading, offline, error, and source sections for scanability | E | 4 | 3 | 2 | 6.0 | UI15 |
+| 4 | Align Saved/My study empty, populated, and storage-error states | C | 4 | 3 | 2 | 6.0 | UI14 |
+| 5 | Audit notification status/empty/error copy for gentle, actionable recovery | C | 4 | 3 | 2 | 6.0 | UI14 |
+| 6 | Test Reduce Motion and focus/announcement behavior after Library expansion | C | 4 | 3 | 2 | 6.0 | UI15 |
+| 7 | Make large-text layout behavior intentional across navigation and forms | E | 4 | 4 | 3 | 5.3 | UI13 |
+| 8 | Verify accessible tap targets, expanded state, labels, and icon/text contrast | C | 5 | 3 | 3 | 5.0 | UI15 |
+| 9 | Measure largest category expansion/search cost before considering virtualization | D | 3 | 3 | 2 | 4.5 | UI13 |
+| 10 | Establish design tokens for spacing, row shape, separators, and typography | B | 4 | 3 | 3 | 4.0 | UI13 |
+| 11 | Create repeatable UI evidence and plain-language release notes for each fix | E | 4 | 2 | 2 | 4.0 | UI15 |
+| 12 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 | UI15 |
+
 ## 15-cycle workspace-specific sequence
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01–UI09 are complete; UI10 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again.
+**Progress:** UI01–UI10 are complete; UI11 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again. The active backlog above is re-ranked after each cycle.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
@@ -81,12 +100,12 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 | UI07 | D | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. **Complete.** |
 | UI08 | B | Add responsive maximum reading width to the shared page shell. **Complete.** |
 | UI09 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. **Complete.** |
-| UI10 | C | Introduce a tested semantic palette and make the app follow system appearance. |
-| UI11 | E | Apply light/dark surface, border, icon, status, and navigation treatment throughout screens. |
-| UI12 | D | Adapt large text and narrow/wide layouts; preserve function during rotation/window resize. |
-| UI13 | C | Fix My study list, empty state, persistence error, and recovery affordances. |
-| UI14 | E | Refine Topic reader actions, content hierarchy, offline/loading/errors, and source presentation. |
-| UI15 | A | Refine Reflect and Journal flows, then complete cross-screen accessibility and release documentation. |
+| UI10 | C | Define tested semantic light/dark tokens, SDK-matched system-UI support, and contrast rules; keep runtime light until integration is complete. **Complete.** |
+| UI11 | E | Improve Journal keyboard flow, editor layout, and action grouping from the current highest-scoring open backlog item. **Next.** |
+| UI12 | E | Apply palette tokens throughout screens/navigation and enable system appearance in one release-safe change; this directly completes UI10. |
+| UI13 | D | Adapt large text/narrow-wide layouts and measure category/search cost before virtualization; preserve function during rotation/window resize. |
+| UI14 | C | Align Saved/My study states and notification recovery copy while preserving local-data boundaries. |
+| UI15 | A | Refine Topic and Reflect flows; finish cross-screen motion, accessibility, evidence, and release documentation. |
 
 ## Hard constraints
 
