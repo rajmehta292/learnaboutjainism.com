@@ -20,6 +20,8 @@
     "mobile:lint": "npm run lint --workspace=mobile",
     "mobile:typecheck": "npm run typecheck --workspace=mobile",
     "mobile:test:unit": "npm run test:unit --workspace=mobile",
+    "mobile:catalog:generate": "node apps/mobile/scripts/generate-catalog.mjs",
+    "mobile:catalog:check": "node apps/mobile/scripts/generate-catalog.mjs --check",
     "mobile:export": "npm run export --workspace=mobile",
     "website:test:account": "node --test functions/tests/*.test.mjs",
     "mobile:assets": "npm run assets:generate --workspace=mobile",

@@ -28,6 +28,9 @@ jobs:
       - name: Run account API tests
         run: npm run website:test:account
 
+      - name: Check generated mobile catalog
+        run: npm run mobile:catalog:check
+
       - name: Run mobile unit tests
         run: npm run mobile:test:unit
 

@@ -1,6 +1,4 @@
-import ontologyData from "../../../../src/data/ontology.json";
-import learningPathData from "../../../../src/data/learningPaths.json";
-import { hasPathIdShape, hasTopicIdShape } from "../../../../src/lib/content-id-schema.mjs";
+import mobileCatalogData from "./generated/catalog.json";
 
 type SourceTopic = { topic_id: string; title: string };
 type SourceDomain = { domain_id: string; domain: string; topics: SourceTopic[] };
@@ -26,7 +24,11 @@ export type ReadingPath = {
   topic_ids: string[];
 };
 
-const sourceDomains = (ontologyData as { domains: SourceDomain[] }).domains;
+if (mobileCatalogData.schema_version !== 1) {
+  throw new Error("The generated mobile catalog has an unsupported schema version.");
+}
+
+const sourceDomains: SourceDomain[] = mobileCatalogData.domains;
 
 export const studyDomains: StudyDomain[] = sourceDomains.map((domain) => ({
   id: domain.domain_id,
@@ -41,15 +43,15 @@ export const studyDomains: StudyDomain[] = sourceDomains.map((domain) => ({
 
 export const topicList = studyDomains.flatMap((domain) => domain.topics);
 export const topicById = new Map(topicList.map((topic) => [topic.id, topic]));
-export const readingPaths = (learningPathData as { paths: ReadingPath[] }).paths;
+export const readingPaths: ReadingPath[] = mobileCatalogData.paths;
 const readingPathIds = new Set(readingPaths.map((path) => path.id));
 
 export function isCatalogTopicId(value: unknown): value is string {
-  return hasTopicIdShape(value) && topicById.has(value);
+  return typeof value === "string" && topicById.has(value);
 }
 
 export function isCatalogPathId(value: unknown): value is string {
-  return hasPathIdShape(value) && readingPathIds.has(value);
+  return typeof value === "string" && readingPathIds.has(value);
 }
 
 export function topicsForPath(path: ReadingPath) {
