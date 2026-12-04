@@ -1,6 +1,6 @@
 # Journal storage and privacy
 
-This guide covers the current source and iOS TestFlight build 10. Build 10 is Apple `VALID` and assigned to the internal Family group; it includes the Journal screen, optional Sāmāyika / Samayik reminder choice, and the streamed file-export flow described below. The owner still needs to check the exact binary on a real iPhone before the features are offered to external testers.
+This guide covers the current source and iOS TestFlight build 11 (1.0.0). Build 11 is Apple `VALID` and assigned to the internal Family group; it includes the Journal screen, optional Sāmāyika / Samayik reminder choice, and the streamed file-export flow described below. The owner still needs to check the exact binary on a real iPhone before the features are offered to external testers. Later source changes are not included in build 11.
 
 The localized website privacy text has been updated in source to describe the file-based export. It is not yet a production website change. Publish that wording only with a mobile release that contains this export flow, after Hindi and Gujarati readers review the translation.
 
