@@ -1,6 +1,6 @@
 # Daily reflection and reminder feature
 
-This guide describes optional local reminders in two release stages. Signed iOS build 10 includes both theme-based reflections and a user-labeled Sāmāyika / Samayik reminder; Apple marked it `VALID` and assigned it to internal Family on December 3, 2026. It still needs physical-device and Jain-reader checks before external beta. Android needs a new build from current source and device checks.
+This guide describes optional local reminders in two release stages. Signed iOS build 11 (1.0.0) includes theme-based reflections, a user-labeled Sāmāyika / Samayik reminder, and the optional Study prompt; Apple marked it `VALID` and assigned it to internal Family on December 4, 2026. It still needs physical-device and Jain-reader checks before external beta. Android needs a new build from current source and device checks.
 
 ## What a person can do
 
@@ -11,7 +11,7 @@ This guide describes optional local reminders in two release stages. Signed iOS 
 - Turn reminders off later from the same screen.
 - Open the app from a reminder and land on the Reflect screen.
 - From a daily prompt, open Journal with the same prompt and choose whether to add it to an entry.
-- Add an optional reminder for a practice the person chooses to follow and enter their own label. The label never appears in the notification. This option is present in iOS build 10.
+- Add an optional reminder for a practice the person chooses to follow and enter their own label. The label never appears in the notification. This option is present in iOS build 11.
 
 The initial prompt library is small and illustrative. Each prompt now has a link to a named reading, but the app makes clear that the daily question is a modern reflection rather than a scripture quotation. The copy does not prescribe vows, ritual, diet, duration, or religious status. It still needs review by Jain readers from more than one community before release. See the source-by-source notes in [Daily reflection source and wording review](REFLECTION_CONTENT_REVIEW.md).
 
@@ -45,6 +45,8 @@ On Android the Expo notification package contributes notification and reboot-res
 - Turning the feature off records old IDs and attempts to cancel all scheduled notifications. If cancellation fails temporarily, a later screen load retries.
 - Each new scheduled reminder has a non-personal app-ownership marker. When Reflect loads, the app compares scheduled requests with its saved IDs and removes any orphaned app-owned reminders. It also retries IDs whose cancellation previously failed. Build 8's older reminders are recognized by their fixed title and `screen: reflect` route data.
 - If a replacement schedule partially succeeds and its settings write fails, the app tries to cancel the new requests and record any failed cancellations. When the previous settings record can be read on the next start, reconciliation can still identify untracked app-owned requests. If the settings store itself cannot be read, reconciliation waits until a reload succeeds.
+- The saved settings have used the same key and required fields since reminders were first added, so no settings-schema migration is needed for the current app version. The shipped notification payload did change: recovery recognizes the old fixed `screen: reflect` payload as well as the current explicit owner marker. An injected-adapter test protects this upgrade path.
+- Replacement and cleanup now run through a small platform-independent operation module. It is tested with fake storage and notification adapters: a replacement is stored before prior IDs are cancelled; partial new schedules are cleaned up without touching the previous schedule; failed cleanup IDs are recorded and retried. Expo's SDK 58 API returns the ID for each scheduled request, cancels by ID, lists pending requests, and treats cancelling an already-absent request as success, which makes the retry safe ([Expo Notifications, SDK 58](https://docs.expo.dev/versions/v58.0.0/sdk/notifications/#cancelschedulednotificationasync), [list scheduled notifications](https://docs.expo.dev/versions/v58.0.0/sdk/notifications/#getallschedulednotificationsasync)).
 - If saved reminder settings cannot be read or have an unsupported/incomplete format, startup stops before schedule reconciliation or cancellation. The Reflect screen keeps reminder controls disabled and offers a reload; a person can retry after a temporary storage problem. No automatic reset or destructive repair is offered.
 - Android channel settings are controlled by Android after creation. Changing importance or sound may require the person to adjust the channel in system settings.
 - A notification tap routes to Reflect. The app does not include a prompt, journal text, or selected theme in the tap payload.
@@ -65,7 +67,7 @@ Apple requires privacy answers to include third-party partners and remain accura
 
 ## Device test checklist
 
-Test iOS build 10 on the owner's physical iPhone before external review. Check the iPad and Android versions as soon as a compatible physical device can install their current candidate; in this project the 2018 iPad uses a separate external Apple Account, so it will receive build 10 after external beta approval. Record device model, OS version, app build, result, and any defect in the release tracker; do not put tester email addresses there.
+Test iOS build 11 on the owner's physical iPhone before external review. Check the iPad and Android versions as soon as a compatible physical device can install their current candidate; in this project the 2018 iPad uses a separate external Apple Account, so it will receive build 11 after external beta approval. Record device model, OS version, app build, result, and any defect in the release tracker; do not put tester email addresses there.
 
 | Check | Expected result |
 | --- | --- |
@@ -92,8 +94,9 @@ Test iOS build 10 on the owner's physical iPhone before external review. Check t
 ## Code map
 
 - `apps/mobile/src/data/reflections.ts`: theme labels, prompts, topic links, and day selection.
-- `apps/mobile/src/lib/reflection-reminders.ts`: local storage, permission timing, scheduling, replacement, and cancellation.
-- `apps/mobile/src/lib/reflection-reminder-model.mjs`: persisted-format validation, validated settings, daily/weekly schedule planning, and app-owned orphan detection; unit checks live in `apps/mobile/tests/reflection-reminder-model.test.mjs`.
+- `apps/mobile/src/lib/reflection-reminders.ts`: local storage, permission timing, Expo notification request construction, and platform adapters.
+- `apps/mobile/src/lib/reflection-reminder-model.mjs`: persisted-format validation, validated settings, daily/weekly schedule planning, and app-owned orphan detection; model checks live in `apps/mobile/tests/reflection-reminder-model.test.mjs`.
+- `apps/mobile/src/lib/reflection-reminder-operations.mjs`: tested scheduling replacement, local-settings persistence order, migration cleanup, and retry behavior using injected storage/notification adapters; checks live in `apps/mobile/tests/reflection-reminder-operations.test.mjs`.
 - `apps/mobile/src/lib/study-home-preferences.ts` and `study-home-preference-model.mjs`: the separate device-local opt-in for showing today's prompt on Study.
 - `apps/mobile/tests/study-home-preference-model.test.mjs`: default-off and malformed-setting regression checks.
 - `apps/mobile/src/app/(tabs)/index.tsx`: optional daily prompt card on Study.
@@ -107,12 +110,12 @@ Test iOS build 10 on the owner's physical iPhone before external review. Check t
 - A reinstall may clear local reminder settings; operating-system backup and restore behavior varies.
 - The Study-home card is optional and on-device. Scheduled notifications remain generic and do not reveal selected themes or the person's practice on the lock screen.
 - The first version offers only English prompt content; do not imply Hindi or Gujarati app-localization parity.
-- iOS build 10 permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. Device and Jain-reader checks remain open.
-- A local journal and reflection handoff are also in iOS build 10; see [Journal storage and privacy](JOURNAL_PRIVACY.md) for its separate limits and device checks.
+- iOS build 11 permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. Device and Jain-reader checks remain open.
+- A local journal and reflection handoff are also in iOS build 11; see [Journal storage and privacy](JOURNAL_PRIVACY.md) for its separate limits and device checks.
 - Notification listeners, DST/time-zone behavior, reboot, and Android channel behavior still need physical-device checks.
-- Unit checks cover reminder and home-display preference normalization, daily/weekly plan creation, and orphan detection. Run them with `npm run mobile:test:unit`; they do not replace integration or physical-device tests.
-- Schedule-creation failures, persistent storage failures, DST/time-zone behavior, reboot, and Android channel behavior still need failure-injection or physical-device checks before broad rollout.
+- Unit checks cover reminder settings validation, daily/weekly plan creation, repeated replacement, each partial-schedule failure point, storage-write failure, cancellation retry, legacy schedule cleanup, and unrelated-notification protection. Run them with `npm run mobile:test:unit`. These injected JavaScript failures prove the orchestration contract; they do not simulate failure inside iOS or Android's native notification service.
+- The adapter operation has no platform-device test harness. Verify permission prompts, actual local delivery, DST/time-zone behavior, reboot recovery, Android channel behavior, and VoiceOver/TalkBack on devices before broad rollout.
 
 ## Release decision
 
-Do not describe the feature as publicly released. Build 10 includes theme-based reminders, the optional user-labeled practice reminder, and the Study-home card, but is currently internal-only and still needs device and Jain-reader review. Before broadening availability, update store screenshots, permission disclosures, privacy labels, Google Play Data safety, and release notes to match the verified binary. Recheck Apple's export-compliance answer if a future build adds SQLCipher or any other non-exempt cryptography; current source uses ordinary SQLite and no custom cryptography.
+Do not describe the feature as publicly released. Build 11 includes theme-based reminders, the optional user-labeled practice reminder, the Study-home card, and the journal; it is currently internal-only and still needs device and Jain-reader review. The reliability adapter improvements in the current source branch were added after build 11 and are not in that binary. Before broadening availability, update store screenshots, permission disclosures, privacy labels, Google Play Data safety, and release notes to match the verified binary. Recheck Apple's export-compliance answer if a future build adds SQLCipher or any other non-exempt cryptography; current source uses ordinary SQLite and no custom cryptography.

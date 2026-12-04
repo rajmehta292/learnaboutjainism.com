@@ -1,6 +1,6 @@
 # Local mobile project status
 
-Generated locally: 2026-12-04T08:10:14.044Z
+Generated locally: 2026-12-04T08:28:46.092Z
 
 This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Optional --website fetches the public localized home and privacy pages and compares visible copy with this branch. These checks use GET requests only; website checks do not access Cloudflare credentials, deployment settings, or databases. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit.
 
@@ -30,7 +30,7 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 11 upload state COMPLETE and TestFlight build state VALID at 2026-12-04T08:10:14.044Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
+- Apple reports iOS 1.0.0 build 11 upload state COMPLETE and TestFlight build state VALID at 2026-12-04T08:28:46.092Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
 
 ## Live Expo/EAS read-only check
@@ -46,7 +46,7 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 ## Source-control snapshot
 
 - Branch: codex/mobile-product-phase
-- Changed or untracked paths: 18
+- Changed or untracked paths: 8
 - Last date present in the release tracker: 2026-12-03
 - Credential-like files tracked in Git: 0
 

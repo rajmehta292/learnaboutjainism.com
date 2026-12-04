@@ -3,14 +3,15 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { reflectionThemes, type ReflectionThemeId } from "../data/reflections";
 import {
-  buildReminderSchedulePlan,
   createEmptyReminderSettings,
-  findUntrackedReminderIds,
-  normalizeReminderSettings,
   parseReminderSettings,
   REFLECTION_REMINDER_MARKER,
   type ReminderSettingsModel,
 } from "./reflection-reminder-model.mjs";
+import {
+  applyReminderSettingsTransaction,
+  reconcileReminderSchedules,
+} from "./reflection-reminder-operations.mjs";
 
 const STORAGE_KEY = "learn-about-jainism:reflection-reminder:v1";
 export const REFLECTION_CHANNEL_ID = "reflection-reminders";
@@ -23,34 +24,16 @@ async function writeSettings(settings: ReflectionReminderSettings) {
   await Storage.setItem(STORAGE_KEY, JSON.stringify(settings));
 }
 
-async function cancelIds(ids: string[]) {
-  const pending: string[] = [];
-  for (const id of ids) {
-    try {
-      await Notifications.cancelScheduledNotificationAsync(id);
-    } catch {
-      pending.push(id);
-    }
-  }
-  return pending;
-}
-
 export async function loadReflectionReminderSettings(): Promise<ReflectionReminderSettings> {
   const raw = await Storage.getItem(STORAGE_KEY);
-  let settings = parseReminderSettings(raw, reflectionThemes.map((theme) => theme.id));
+  const settings = parseReminderSettings(raw, reflectionThemes.map((theme) => theme.id));
 
   if (Platform.OS !== "web") {
-    const trackedIds = settings.enabled ? settings.scheduledNotificationIds : [];
-    const idsToCancel = new Set(settings.pendingCancellationIds.filter((id) => !trackedIds.includes(id)));
-    try {
-      const requests = await Notifications.getAllScheduledNotificationsAsync();
-      for (const id of findUntrackedReminderIds(requests, trackedIds)) idsToCancel.add(id);
-    } catch {
-      // Stored cleanup IDs are still retried if the platform cannot list schedules now.
-    }
-    const pendingCancellationIds = await cancelIds([...idsToCancel]);
-    settings = { ...settings, pendingCancellationIds };
-    await writeSettings(settings).catch(() => undefined);
+    return reconcileReminderSchedules(settings, {
+      listScheduledReminders: () => Notifications.getAllScheduledNotificationsAsync(),
+      cancelReminder: (id) => Notifications.cancelScheduledNotificationAsync(id),
+      writeSettings,
+    });
   }
   return settings;
 }
@@ -93,27 +76,13 @@ export async function applyReflectionReminderSettings(
 ): Promise<{ settings: ReflectionReminderSettings; cleanupPending: boolean }> {
   if (Platform.OS === "web") throw new Error("Device reminders are available in the iPhone, iPad, and Android apps.");
 
-  const validThemeIds = reflectionThemes.map((theme) => theme.id);
-  const next = normalizeReminderSettings(proposed, validThemeIds);
-  const currentSettings = normalizeReminderSettings(current, validThemeIds);
-  if (next.enabled && (!next.weekdays.length || (!next.themes.length && !next.samayikaReminder))) {
-    throw new Error("Choose at least one day and one kind of reminder before saving.");
-  }
-
-  const oldIds = [...new Set([...currentSettings.scheduledNotificationIds, ...currentSettings.pendingCancellationIds])];
-  if (!next.enabled) {
-    let saved = { ...next, scheduledNotificationIds: [], pendingCancellationIds: oldIds };
-    await writeSettings(saved);
-    const pendingCancellationIds = await cancelIds(oldIds);
-    saved = { ...saved, pendingCancellationIds };
-    await writeSettings(saved);
-    return { settings: saved, cleanupPending: pendingCancellationIds.length > 0 };
-  }
-
-  const newIds: string[] = [];
-  const schedulePlan = buildReminderSchedulePlan(next.weekdays, next.hour, next.minute);
-  try {
-    for (const item of schedulePlan) {
+  return applyReminderSettingsTransaction({
+    proposed,
+    current,
+    validThemeIds: reflectionThemes.map((theme) => theme.id),
+    cancelReminder: (id) => Notifications.cancelScheduledNotificationAsync(id),
+    writeSettings,
+    scheduleReminder: async (item) => {
       const trigger: Notifications.DailyTriggerInput | Notifications.WeeklyTriggerInput = item.type === "daily"
         ? {
             type: Notifications.SchedulableTriggerInputTypes.DAILY,
@@ -128,7 +97,7 @@ export async function applyReflectionReminderSettings(
             minute: item.minute,
             channelId: REFLECTION_CHANNEL_ID,
           };
-      const identifier = await Notifications.scheduleNotificationAsync({
+      return Notifications.scheduleNotificationAsync({
         content: {
           title: "A moment to reflect",
           body: "A quiet moment for a practice you chose is here when you are ready.",
@@ -137,35 +106,6 @@ export async function applyReflectionReminderSettings(
         },
         trigger,
       });
-      newIds.push(identifier);
-    }
-  } catch {
-    const pendingCancellationIds = await cancelIds(newIds);
-    await rememberCancellationIds(currentSettings, pendingCancellationIds);
-    throw new Error("The reminder could not be scheduled. Your previous reminder is still in place.");
-  }
-
-  let saved: ReflectionReminderSettings = {
-    ...next,
-    scheduledNotificationIds: newIds,
-    pendingCancellationIds: oldIds,
-  };
-  try {
-    await writeSettings(saved);
-  } catch {
-    const pendingCancellationIds = await cancelIds(newIds);
-    await rememberCancellationIds(currentSettings, pendingCancellationIds);
-    throw new Error("Your reminder settings could not be saved. Your previous reminder is still in place.");
-  }
-
-  const pendingCancellationIds = await cancelIds(oldIds);
-  saved = { ...saved, pendingCancellationIds };
-  await writeSettings(saved).catch(() => undefined);
-  return { settings: saved, cleanupPending: pendingCancellationIds.length > 0 };
-}
-
-async function rememberCancellationIds(settings: ReflectionReminderSettings, identifiers: string[]) {
-  if (!identifiers.length) return;
-  const pendingCancellationIds = [...new Set([...settings.pendingCancellationIds, ...identifiers])];
-  await writeSettings({ ...settings, pendingCancellationIds }).catch(() => undefined);
+    },
+  });
 }
