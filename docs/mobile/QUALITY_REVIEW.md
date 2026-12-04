@@ -412,3 +412,22 @@ This cycle changes how source data reaches the mobile bundle. It preserves exist
 | 8. Runtime boundary | Does Metro still import the website's root catalog or ID utility? | `catalog.ts` imports only the generated file; a regression test rejects the old relative root imports. | Recheck after new catalog consumers are added. |
 | 9. Compatibility | Did visible IDs, order, titles, or reading paths change? | Generated content retains the canonical order and full 50-domain/1,401-topic/six-path set; mobile export bundles successfully. | Compare search and path flows on iPhone, iPad, and Android devices. |
 | 10. Honest performance claim | Did this demonstrably reduce app latency or install size? | The architecture boundary and Metro module count improve; binary/runtime speed is not claimed because measured bundle sizes remain rounded to the same values. | Measure installed app size/startup only if a future performance decision needs it. |
+
+## Ten refinement passes: automatic light and dark appearance (UI12)
+
+This is a source/configuration change. Existing signed iOS build 9 and Android build 6 predate it. The native splash remains a static warm-light image until app startup.
+
+| Pass | Review question | Result | Remaining proof |
+| --- | --- | --- | --- |
+| 1. Screen coverage | Does every screen and shared component resolve color from the active palette? | All app route screens and shared components use `useAppPalette()` or `useThemedStyles()`; a source scan test rejects old static color aliases. | Verify every route in a signed build. |
+| 2. Theme fallback | Is the palette stable if the phone has no appearance value? | Only `dark` selects dark values; null, light, or unknown values use light. | Check behavior on target OS versions. |
+| 3. Status bar | Does the status-bar style track the selected appearance? | Expo `StatusBar` uses `auto`. | Inspect status-bar icons on iPhone, iPad, and Android. |
+| 4. Android system bar | Does Android's bottom navigation area use the active background/style? | SDK-matched `expo-navigation-bar` uses automatic style, and `expo-system-ui` updates app background. | Check gesture and three-button navigation on device. |
+| 5. Native configuration | Does generated native configuration allow automatic system appearance? | App config says `automatic`; Expo introspection reported iOS `Automatic` and generated Android day/night resources. | Confirm native project output in an EAS build. |
+| 6. Error surfaces | Are destructive/error messages legible in both schemes? | Separate `surfaceDanger` and `destructive` roles exist and their text contrast is tested. | Inspect visual severity and color appearance on device. |
+| 7. Contrast | Do reading text, status text, accent labels, and outlines meet the defined targets? | Palette tests enforce 4.5:1 for text and accent labels, 3:1 for outlines. | Review real rendering, high contrast settings, and surrounding visual cues. |
+| 8. Dependency graph | Are native system modules SDK-aligned and deduplicated? | `expo install --check` passes; `expo-doctor` passes 20/20 after pinning the SDK-matched Reanimated/worklets versions and deduping. | Recheck during the next EAS build. |
+| 9. Regression gate | Do automated source and JS bundle checks pass? | 63/63 mobile tests, mobile lint/typecheck/catalog check pass; iOS export bundles 1,289 modules and Android export 1,305. Root lint/typecheck, website/account tests, production build, and static audit passed in the same UI12 verification run. | An export is not a signed binary and cannot establish native appearance. |
+| 10. Honest rollout | Can existing testers see this change, and was it physically checked? | No. Build 9 and Android build 6 predate UI12; no device or simulator rendering was available. The app-start splash is still static light. | Create a new signed build, then check system changes, launch splash, navigation bars, accessibility, and screenshots on real devices. |
+
+See the beginner-friendly [App colors and appearance guide](THEMING.md) and the per-cycle [UI refinement plan](UI_REFINEMENT_PROGRAM.md).

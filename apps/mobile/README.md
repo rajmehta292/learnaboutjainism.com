@@ -50,7 +50,7 @@ The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hos
 - `src/lib/journal-store.ts` and `src/app/journal.tsx` — local journal database and screen
 - `src/lib/reflection-reminders.ts` and `src/app/(tabs)/reflect.tsx` — optional reflection and practice reminders
 - `src/lib/theme.ts` — app colors and spacing
-- [App colors and appearance](../../docs/mobile/THEMING.md) — light/dark color choices, contrast checks, and system appearance plan
+- [App colors and appearance](../../docs/mobile/THEMING.md) — how the source follows the phone's light/dark setting, contrast checks, and remaining device review
 - `assets` — app icon, splash screen, and store artwork
 - `app.json` — app name, bundle IDs, icons, and platform settings
 - `eas.json` — Expo cloud build profiles
