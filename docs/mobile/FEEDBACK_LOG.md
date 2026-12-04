@@ -60,9 +60,9 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 **Screenshot evidence:** In the expanded Jainism basics list, the topic chevrons sit below the topic titles, consuming extra vertical space and making the rows hard to scan. The reading-path screenshot shows a single border enclosing the sequence, with step numbers positioned separately from topic rows.
 
-**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject now shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These are source changes only; no updated signed build has been tested on a device.
+**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject now shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These refinements are included in signed iOS build 10, which Apple marked `VALID` and assigned to internal Family. No device check has been reported yet.
 
-**Still verify:** The screenshots come from an iPhone, but corrected source must be checked at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. New source is not in build 9; a later signed build will be needed to test these changes on hardware.
+**Still verify:** Check build 10 at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. Build 10 is available to the internal iPhone tester; iPad testing requires the external TestFlight route because it uses a different Apple Account.
 
 ## How new feedback is handled
 
@@ -75,10 +75,8 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 The website feedback endpoint is separate from TestFlight screenshot feedback. Review both sources at each release; see [the release feedback inbox process](INFORMATION_REFRESH.md).
 
-## Suggested TestFlight instructions for build 9
+## Suggested TestFlight instructions for build 10
 
-Build 9 is Apple `VALID`, assigned to the internal Family group, and has not been device-checked or submitted for external beta review. The latest read-only preflight reports no same-version beta review currently in progress. After the owner completes the checks in `TESTFLIGHT_OWNER_STEPS.md`, the Account Holder can paste this note and submit build 9 for external beta review.
-
-> Please try expanding and closing a subject in Library, opening an article, and returning to the same place. Check that long topic titles stay beside their arrows and that the home and topic lists are easy to scan. In Reflect, choose “Write about this reflection”; confirm that Journal shows the same reflection and adds it only after you tap the add button. Try saving a private journal note, then close and reopen the app to confirm it stays on this device. Reminders start off: if you choose to test them, set a theme, days, and time, save, allow notifications, and then turn reminders off. Also try saving a topic and reopening an article already loaded while offline. Do not put personal journal details in feedback. If something feels off, use TestFlight’s “Send Beta Feedback” with your device model and iOS/iPadOS version.
+Build 10 is Apple `VALID` and assigned to internal Family. It has not been device-checked, assigned to external Family and Friends, or submitted for beta review. After the owner completes the iPhone checks, use the current, build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). Keeping the submission text there avoids sending testers instructions for an older build.
 
 The text describes only features that are in the current app. Add any new test instruction only after the corresponding feature exists in that build.
