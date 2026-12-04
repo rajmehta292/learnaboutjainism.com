@@ -1,5 +1,5 @@
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
@@ -11,6 +11,7 @@ import {
   requestReflectionNotificationPermission,
   type ReflectionReminderSettings,
 } from "../../lib/reflection-reminders";
+import { loadStudyHomePreferences, saveStudyHomePreferences } from "../../lib/study-home-preferences";
 import { colors, spacing } from "../../lib/theme";
 
 const weekdays = [
@@ -44,15 +45,21 @@ export default function ReflectScreen() {
   const [draft, setDraft] = useState<ReflectionReminderSettings>(emptyReminderSettings);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [showDailyReflectionOnStudy, setShowDailyReflectionOnStudy] = useState(false);
+  const [savingHomePreference, setSavingHomePreference] = useState(false);
+  const homePreferenceSaveInFlight = useRef(false);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
     let active = true;
-    void loadReflectionReminderSettings().then((value) => {
+    void Promise.all([loadReflectionReminderSettings(), loadStudyHomePreferences()]).then(([value, home]) => {
       if (!active) return;
       setSettings(value);
       setDraft(value);
+      setShowDailyReflectionOnStudy(home.showDailyReflection);
       setReady(true);
+    }).catch(() => {
+      if (active) setReady(true);
     });
     return () => { active = false; };
   }, []);
@@ -112,6 +119,25 @@ export default function ReflectScreen() {
     }
   }
 
+  async function updateStudyHomePreference(showDailyReflection: boolean) {
+    if (homePreferenceSaveInFlight.current) return;
+    homePreferenceSaveInFlight.current = true;
+    setSavingHomePreference(true);
+    setMessage("");
+    try {
+      const saved = await saveStudyHomePreferences({ showDailyReflection });
+      setShowDailyReflectionOnStudy(saved.showDailyReflection);
+      setMessage(saved.showDailyReflection
+        ? "Today's reflection will appear on the Study screen on this device."
+        : "Today's reflection has been removed from the Study screen.");
+    } catch {
+      setMessage("This display choice could not be saved. Your previous choice is still in place.");
+    } finally {
+      homePreferenceSaveInFlight.current = false;
+      setSavingHomePreference(false);
+    }
+  }
+
   return (
     <Page>
       <Eyebrow>A quiet pause</Eyebrow>
@@ -155,6 +181,24 @@ export default function ReflectScreen() {
       <View style={styles.notice}>
         <Text style={styles.noticeTitle}>An invitation, not a rule</Text>
         <Text style={styles.noticeText}>Jain teachings and daily practices are expressed in many ways. These prompts are starting points for reflection, not instructions or a measure of anyone&apos;s practice.</Text>
+      </View>
+
+      <Text style={styles.sectionTitle}>Choose where today&apos;s prompt appears</Text>
+      <View style={styles.settingCard}>
+        <View style={styles.switchRow}>
+          <View style={styles.switchCopy}>
+            <Text style={styles.settingTitle}>Show it on the Study screen</Text>
+            <Text style={styles.settingDescription}>See the prompt near the top when you open Study.</Text>
+          </View>
+          <Switch
+            accessibilityLabel="Show today's reflection on the Study screen"
+            value={showDailyReflectionOnStudy}
+            onValueChange={(value) => { void updateStudyHomePreference(value); }}
+            disabled={!ready || saving || savingHomePreference}
+            trackColor={{ false: colors.line, true: colors.leaf }}
+          />
+        </View>
+        <Text style={styles.privacyNote}>Saved themes shape the prompt shown there. You can save reflection choices with reminders off; no notification permission or read-tracking is needed.</Text>
       </View>
 
       <Text style={styles.sectionTitle}>Choose your reminders</Text>
@@ -262,7 +306,7 @@ export default function ReflectScreen() {
       </View>
 
       <Pressable accessibilityRole="button" onPress={() => { void save(); }} disabled={!ready || saving || Platform.OS === "web"} style={({ pressed }) => [styles.saveButton, (pressed || saving) && styles.savePressed, (!ready || saving || Platform.OS === "web") && styles.disabled]}>
-        <Text style={styles.saveButtonText}>{saving ? "Saving…" : "Save reminder choices"}</Text>
+        <Text style={styles.saveButtonText}>{saving ? "Saving…" : draft.enabled ? "Save reminder choices" : "Save reflection choices"}</Text>
       </Pressable>
       {message ? <Text accessibilityRole="status" style={styles.status}>{message}</Text> : null}
       {Platform.OS === "web" ? <Text style={styles.footnote}>Open this screen in the iPhone, iPad, or Android app to schedule a reminder.</Text> : null}

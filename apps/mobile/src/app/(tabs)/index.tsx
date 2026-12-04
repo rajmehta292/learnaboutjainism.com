@@ -1,15 +1,53 @@
-import { Link, type Href } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Link, useFocusEffect, type Href } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import Eyebrow from "../../components/Eyebrow";
 import Page from "../../components/Page";
 import SectionHeading from "../../components/SectionHeading";
 import TopicRow from "../../components/TopicRow";
 import { readingPaths, topicsForPath } from "../../data/catalog";
+import { reflectionForToday, reflectionThemes, type ReflectionThemeId } from "../../data/reflections";
+import { loadReflectionThemeChoices } from "../../lib/reflection-reminders";
+import { loadStudyHomePreferences } from "../../lib/study-home-preferences";
 import { colors, spacing } from "../../lib/theme";
 
 export default function StudyScreen() {
+  const [showDailyReflection, setShowDailyReflection] = useState(false);
+  const [selectedThemes, setSelectedThemes] = useState<ReflectionThemeId[]>([]);
+  const [preferencesReady, setPreferencesReady] = useState(false);
+  const [, setTodayKey] = useState(() => new Date().toDateString());
   const firstPath = readingPaths[0];
   const firstTopics = firstPath ? topicsForPath(firstPath).slice(0, 3) : [];
+  const reflection = reflectionForToday(
+    selectedThemes.length ? selectedThemes : ["ahimsa" as ReflectionThemeId],
+  );
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const home = await loadStudyHomePreferences();
+        const themes = home.showDailyReflection ? await loadReflectionThemeChoices() : [];
+        if (!active) return;
+        setShowDailyReflection(home.showDailyReflection);
+        setSelectedThemes(themes);
+        setPreferencesReady(true);
+      } catch {
+        if (active) setPreferencesReady(true);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []));
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") setTodayKey(new Date().toDateString());
+    });
+    return () => subscription.remove();
+  }, []);
 
   return (
     <Page>
@@ -26,6 +64,20 @@ export default function StudyScreen() {
           </Pressable>
         </Link>
       </View>
+
+      {preferencesReady && showDailyReflection ? (
+        <View style={styles.dailyReflection}>
+          <Text style={styles.dailyEyebrow}>A thought for today · {reflectionThemes.find((theme) => theme.id === reflection.theme)?.label}</Text>
+          <Text style={styles.dailyTitle}>{reflection.title}</Text>
+          <Text style={styles.dailyPrompt}>{reflection.prompt}</Text>
+          <Link href="/(tabs)/reflect" asChild>
+            <Pressable accessibilityRole="link" style={styles.dailyAction}>
+              <Text style={styles.dailyActionText}>Open today&apos;s reflection and sources  →</Text>
+            </Pressable>
+          </Link>
+          <Text style={styles.dailyNote}>An invitation to consider, not an instruction.</Text>
+        </View>
+      ) : null}
 
       <SectionHeading eyebrow="Choose a path" title="A gentle place to begin" />
       <View style={styles.paths}>
@@ -70,6 +122,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
     marginBottom: 12,
   },
+  dailyReflection: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 16, padding: 18, marginTop: spacing.section, marginBottom: spacing.section },
+  dailyEyebrow: { color: colors.leaf, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
+  dailyTitle: { color: colors.ink, fontFamily: "serif", fontSize: 22, lineHeight: 28, marginTop: 8 },
+  dailyPrompt: { color: colors.ink, fontSize: 16, lineHeight: 24, marginTop: 8 },
+  dailyAction: { alignSelf: "flex-start", justifyContent: "center", minHeight: 44, marginTop: 5 },
+  dailyActionText: { color: colors.leaf, fontSize: 14, fontWeight: "700" },
+  dailyNote: { color: colors.quiet, fontSize: 12, lineHeight: 18 },
   title: { color: colors.ink, fontFamily: "serif", fontSize: 36, lineHeight: 43, marginTop: 5, marginBottom: 12 },
   lead: { color: colors.quiet, fontSize: 16, lineHeight: 24, marginBottom: 12 },
   primaryButton: { alignSelf: "flex-start", minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 10, paddingRight: 12 },

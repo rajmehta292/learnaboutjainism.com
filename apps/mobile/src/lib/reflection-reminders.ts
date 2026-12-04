@@ -1,7 +1,7 @@
 import Storage from "expo-sqlite/kv-store";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import { reflectionThemes } from "../data/reflections";
+import { reflectionThemes, type ReflectionThemeId } from "../data/reflections";
 import {
   buildReminderSchedulePlan,
   createEmptyReminderSettings,
@@ -59,6 +59,17 @@ export async function loadReflectionReminderSettings(): Promise<ReflectionRemind
     await writeSettings(settings).catch(() => undefined);
   }
   return settings;
+}
+
+export async function loadReflectionThemeChoices(): Promise<ReflectionThemeId[]> {
+  try {
+    const raw = await Storage.getItem(STORAGE_KEY);
+    return raw
+      ? normalizeReminderSettings(JSON.parse(raw) as unknown, reflectionThemes.map((theme) => theme.id)).themes
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function requestReflectionNotificationPermission(): Promise<"granted" | "denied" | "unavailable"> {
