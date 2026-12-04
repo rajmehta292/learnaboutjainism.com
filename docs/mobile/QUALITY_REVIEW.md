@@ -431,3 +431,22 @@ This is a source/configuration change. Existing signed iOS build 9 and Android b
 | 10. Honest rollout | Can existing testers see this change, and was it physically checked? | No. Build 9 and Android build 6 predate UI12; no device or simulator rendering was available. The app-start splash is still static light. | Create a new signed build, then check system changes, launch splash, navigation bars, accessibility, and screenshots on real devices. |
 
 See the beginner-friendly [App colors and appearance guide](THEMING.md) and the per-cycle [UI refinement plan](UI_REFINEMENT_PROGRAM.md).
+
+## Ten refinement passes: Saved/My study recovery (UI13)
+
+This cycle changes the working source only; it has not been included in a signed iOS or Android build.
+
+| Pass | Review question | Result | Remaining proof |
+| --- | --- | --- | --- |
+| 1. New install | Does truly empty storage still open as a valid empty reading list? | `null` and empty string remain the only empty-store representations that become a new empty state. | Confirm on a clean iOS and Android install. |
+| 2. Malformed JSON | Could a broken record silently become an empty list and be overwritten later? | Invalid JSON throws a typed format error; the provider stays read-only and preserves the stored value. | Inject malformed native SQLite key-value data on device. |
+| 3. Wrong shape | Could an array, primitive, or non-array saved/completed field pass as a blank list? | Unsupported top-level or list shapes are rejected before writer initialization. | Check behavior with a real app upgrade and old local state. |
+| 4. Resource bounds | Could oversized data be parsed and normalized without a limit? | The 256,000-character and topic-count bounds remain; bound violations use the same safe read-only path. | Test malformed oversized records on device. |
+| 5. Honest recovery copy | Does the screen imply data was deleted or ask a reader to start over? | It says changes are paused, stored data is not replaced for format errors, and a reload checks the saved value. | Ask nontechnical testers if the message is understandable. |
+| 6. Failed write | Can another action proceed after a write result becomes uncertain? | A failed storage write suspends the writer and disables saved/progress actions until reload. | Simulate a native SQLite write failure. |
+| 7. Queued write race | Can a second tapped action write against an uncertain snapshot after the first write fails? | A deterministic race test confirms the queued update is refused and only the first write was attempted. | Exercise rapid taps during slow device storage. |
+| 8. Retry behavior | Does Reload explicitly reread the device store before permitting changes? | Retry suspends the writer, reloads and validates storage, then reenables editing only after success. | Confirm reload/recovery on iOS and Android. |
+| 9. Cross-screen consistency | Does recovery work from both My study and a topic's Save/Complete controls? | Both surfaces show the same reload action and About help link; My study hides misleading empty-state prompts while an error remains. | Verify screen-reader order and navigation on device. |
+| 10. No destructive shortcut | Does recovery clear, overwrite, export, or upload local reading data automatically? | No clear/reset path, new permission, account sync, or network request was added. | Inspect device storage before/after failure and reload. |
+
+Verification: 65/65 mobile tests, mobile lint/typecheck/catalog check, iOS and Android exports (1,289 and 1,305 modules), root lint, direct root TypeScript check, 57 account tests, Next production build (2,904 pages), and static site audit passed. Exports are JavaScript bundles, not signed native apps. No simulator, device, storage-fault injection, or accessibility rendering is claimed.

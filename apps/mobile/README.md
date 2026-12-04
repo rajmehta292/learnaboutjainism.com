@@ -38,6 +38,8 @@ Journal text is kept in the app's local SQLite database. The app does not upload
 
 The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
 
+If saved topics or reading progress cannot be read safely, the app does not treat the data as an empty list or write over it. It pauses changes, offers a reload action and a link to About for help, and resumes editing only after a successful read. If a save result is uncertain, reload first so the screen reflects what the device actually stored.
+
 ## Where things live
 
 - `src/app` — app screens and navigation
