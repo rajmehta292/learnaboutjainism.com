@@ -30,7 +30,7 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 
 ## Generated status snapshot
 
-Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, declared permissions, source-only features, and Git state. Add `-- --apple` for read-only App Store Connect build/TestFlight status, `-- --eas` for latest iOS and Android EAS build status, or `-- --website` to fetch public English, Hindi, and Gujarati home/privacy pages and compare them with this branch. For a combined check, run `npm run mobile:status -- --apple --eas --website`. The website check uses public GET requests only; it does not access Cloudflare credentials or data. Provider checks do not create or submit builds and do not print secrets.
+Run `npm run mobile:status` from the repository root to refresh `LOCAL_STATUS.md`. It summarizes app identity, permissions explicitly added or blocked in config, source-only features, and Git state. Add `-- --apple` for read-only App Store Connect build/TestFlight status, `-- --eas` for latest iOS and Android EAS build status, or `-- --website` to fetch public English, Hindi, and Gujarati home/privacy pages and compare them with this branch. For a combined check, run `npm run mobile:status -- --apple --eas --website`. The website check uses public GET requests only; it does not access Cloudflare credentials or data. Provider checks do not create or submit builds and do not print secrets.
 ## Where the code is
 
 - `apps/mobile/src/app` contains phone screens.

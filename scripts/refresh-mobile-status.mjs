@@ -288,6 +288,7 @@ const lastRecordDate = tracker.split(/\r?\n/).slice(1).find(Boolean)?.split(",")
 const hasNotificationsPackage = Boolean(mobilePackage.dependencies?.["expo-notifications"]);
 const hasSqlite = Boolean(mobilePackage.dependencies?.["expo-sqlite"]);
 const androidPermissions = expo.android?.permissions ?? [];
+const androidBlockedPermissions = expo.android?.blockedPermissions ?? [];
 const iosPermissions = Object.keys(expo.ios?.infoPlist ?? {}).filter((key) => key.startsWith("NS") && key.endsWith("UsageDescription"));
 const notificationPlugin = (expo.plugins ?? []).find((plugin) =>
   (Array.isArray(plugin) ? plugin[0] : plugin) === "expo-notifications",
@@ -360,7 +361,8 @@ const lines = [
   "",
   "## Permissions and data features",
   "",
-  "- Android permissions declared by the app: " + (androidPermissions.length ? androidPermissions.join(", ") : "none"),
+  "- Android permissions explicitly added in app config: " + (androidPermissions.length ? androidPermissions.join(", ") : "none"),
+  "- Android package permissions blocked by app config: " + (androidBlockedPermissions.length ? androidBlockedPermissions.join(", ") : "none"),
   "- expo-notifications config plugin: " + (notificationPlugin ? "present" : "not configured"),
   "- Expo remote-notification entitlement: " + (notificationPlugin && !remoteNotificationsEnabled ? "disabled" : "not confirmed enabled/disabled from config"),
   "- Local reminder implementation in source: " + (localReminderSourceExists ? "present; verify the exact build includes it" : "not found"),
@@ -409,7 +411,7 @@ const lines = [
 await writeFile(outputPath, lines.join("\n"), "utf8");
 console.log("Updated docs/mobile/LOCAL_STATUS.md at " + now + ".");
 console.log("App version " + expo.version + "; iOS " + expo.ios?.bundleIdentifier + "; Android " + expo.android?.package + ".");
-console.log("App-config Android permissions: " + androidPermissions.length + "; iOS usage prompts: " + iosPermissions.length + "; notification plugin: " + Boolean(notificationPlugin) + "; remote notifications disabled: " + Boolean(notificationPlugin && !remoteNotificationsEnabled) + ".");
+console.log("App-config Android permissions: " + androidPermissions.length + "; blocked: " + androidBlockedPermissions.length + "; iOS usage prompts: " + iosPermissions.length + "; notification plugin: " + Boolean(notificationPlugin) + "; remote notifications disabled: " + Boolean(notificationPlugin && !remoteNotificationsEnabled) + ".");
 console.log("Git branch " + (branch || "detached") + "; changed paths " + changes.length + "; credential-like tracked files " + secretLikeTracked.length + ".");
 console.log(appleStatus);
 console.log(easStatus);
