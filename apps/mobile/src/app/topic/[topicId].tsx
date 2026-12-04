@@ -54,7 +54,7 @@ export default function TopicScreen() {
       } catch {
         if (active && !controller.signal.aborted) {
           if (articleRef.current?.id === id) {
-            setError("We couldn’t refresh the article. The version already on this screen is still available.");
+            setError("We couldn’t refresh the article. The saved copy may be out of date, but it is still available.");
             setLoadState({ topicId: id, status: "saved-copy" });
           } else {
             setError("We could not load this article. Check your connection and try again.");
@@ -144,7 +144,7 @@ export default function TopicScreen() {
       {availability === "checking" && currentArticle ? (
         <View style={styles.statusCard}>
           <ActivityIndicator color={palette.accent} />
-          <Text accessibilityLiveRegion="polite" style={styles.statusText}>Checking for an update. You can keep reading the version already on this screen.</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.statusText}>Checking for an update. This saved copy may be out of date; you can keep reading while we check.</Text>
         </View>
       ) : null}
       {availability === "saved-copy" && currentArticle ? (

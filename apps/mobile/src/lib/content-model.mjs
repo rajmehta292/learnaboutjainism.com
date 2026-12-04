@@ -4,6 +4,8 @@ import {
 } from "../../../../src/lib/reader-content.mjs";
 
 export const MAX_TOPIC_RESPONSE_CHARS = 512_000;
+export const STATIC_TOPIC_TIMEOUT_MS = 10_000;
+export const PUBLISHED_CONTENT_TIMEOUT_MS = 4_000;
 
 export class RequestTimeoutError extends Error {
   constructor() {
@@ -75,6 +77,52 @@ export function parsePublishedContentResponse(value) {
   return {
     content,
     editorialStatus: reviewed ? "reviewed" : "draft",
+  };
+}
+
+export async function fetchTopicSources(topicId, {
+  staticUrl,
+  publishedUrl,
+  signal,
+  fetchJson = fetchJsonWithTimeout,
+} = {}) {
+  const controller = new AbortController();
+  const forwardAbort = () => controller.abort();
+  if (signal?.aborted) controller.abort();
+  else signal?.addEventListener("abort", forwardAbort, { once: true });
+
+  const staticRequest = fetchJson(staticUrl, {
+    timeoutMs: STATIC_TOPIC_TIMEOUT_MS,
+    signal: controller.signal,
+  }).then((response) => parseStaticTopicResponse(response, topicId));
+
+  const publishedRequest = fetchJson(publishedUrl, {
+    timeoutMs: PUBLISHED_CONTENT_TIMEOUT_MS,
+    signal: controller.signal,
+  }).then(parsePublishedContentResponse).catch((error) => {
+    if (signal?.aborted) throw error;
+    return null;
+  });
+
+  try {
+    const [staticArticle, publishedArticle] = await Promise.all([staticRequest, publishedRequest]);
+    return { staticArticle, publishedArticle };
+  } catch (error) {
+    controller.abort();
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort", forwardAbort);
+  }
+}
+
+export function resolveTopicArticle(topicId, metadata, staticArticle, publishedArticle) {
+  const content = publishedArticle?.content ?? staticArticle.content;
+  return {
+    id: topicId,
+    title: content.title?.trim() || staticArticle.title || metadata.title,
+    domain: staticArticle.domain || metadata.domainTitle,
+    content,
+    editorialStatus: publishedArticle?.editorialStatus ?? staticArticle.editorialStatus,
   };
 }
 

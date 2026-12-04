@@ -60,6 +60,14 @@ CI fails when any of the three JavaScript measurements or the combined export gr
 
 These byte counts are **not** the App Store IPA/AAB size, compressed download size, installed size, or the size of either platform's full signed app. The combined-export total contains two native platform bundles and may contain shared asset outputs; it must not be presented as one user's download. Web JavaScript is measured uncompressed and the aggregate does not infer which chunks a particular route will fetch. No timing threshold is used because shared CI timing is noisy.
 
+## Topic fetching and offline copies
+
+Opening a topic checks two independent sources: the static topic record is required, and a published-content override is optional. Both requests start together. The static request keeps its 10-second timeout; the optional override keeps its 4-second timeout. If the static request fails, the in-flight optional request is aborted. If the optional source fails or returns unusable data, the validated static article remains the result. Both response bodies keep the shared 512,000-character limit, and the final validated article is saved to the existing per-topic device cache.
+
+The previous implementation waited for the static response before starting the optional request. On a cold visit, that made the two timeout windows sequential (up to 14 seconds in the worst case); concurrent requests cap the combined wait at the slower request's limit (up to 10 seconds). This is a source-level bound, not a measured phone latency improvement. The page still needs a signed-build device measurement.
+
+Cached topic articles have no age-based expiry and no LRU/count limit. Opening a topic revalidates it online while leaving the saved copy available if refresh fails. We deliberately do not delete an offline article just because it is old, and current cache records do not carry a source/review timestamp that could be shown accurately. The cache is bounded per response but not in total entries; measure actual device storage before choosing a retention limit. A local cache save failure does not prevent reading the article already received.
+
 ### App startup remains unmeasured
 
 An Expo export cannot show how quickly a specific iPhone or Android phone opens the app. This checkout has no connected phone or Mac/Xcode Instruments session, and there is no signed build containing the later source cycles. Do not call bundle bytes a startup measurement. Record native startup only after a device run with the exact build, phone model, OS version, power state, and repeated cold launches; until then startup latency and memory pressure remain unknown.

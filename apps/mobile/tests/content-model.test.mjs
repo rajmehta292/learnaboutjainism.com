@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   fetchJsonWithTimeout,
+  fetchTopicSources,
   isTopicArticle,
   persistTopicCacheSafely,
   parsePublishedContentResponse,
   parseStaticTopicResponse,
+  resolveTopicArticle,
   RequestTimeoutError,
   sanitizeCachedTopicArticle,
 } from "../src/lib/content-model.mjs";
@@ -62,6 +64,128 @@ test("optional published content accepts an empty response and rejects malformed
   assert.throws(() => parsePublishedContentResponse({ publishedContent: [] }), /expected format/);
   assert.throws(() => parsePublishedContentResponse({ publishedContent: { overview: 42 } }), /expected format/);
   assert.throws(() => parsePublishedContentResponse({ publishedContent: { primary_sources: [{ title: "Unverified lead" }] } }), /reader-facing content/);
+});
+
+test("static and optional published sources start concurrently with their existing timeouts", async () => {
+  const starts = [];
+  const pending = new Map();
+  const fetchJson = (url, options) => {
+    starts.push({ url, timeoutMs: options.timeoutMs });
+    return new Promise((resolve) => pending.set(url, resolve));
+  };
+  const resultPromise = fetchTopicSources(topicId, {
+    staticUrl: "https://example.test/topics/D01.T001",
+    publishedUrl: "https://example.test/content/D01.T001",
+    fetchJson,
+  });
+
+  assert.deepEqual(starts, [
+    { url: "https://example.test/topics/D01.T001", timeoutMs: 10_000 },
+    { url: "https://example.test/content/D01.T001", timeoutMs: 4_000 },
+  ]);
+  pending.get("https://example.test/topics/D01.T001")({
+    success: true,
+    topic: { id: topicId, title: "A topic", domain: "Foundations" },
+    content,
+    editorialStatus: "draft",
+  });
+  pending.get("https://example.test/content/D01.T001")({ publishedContent: null });
+
+  const result = await resultPromise;
+  assert.equal(result.staticArticle.title, "A topic");
+  assert.equal(result.publishedArticle, null);
+});
+
+test("static content remains usable when the optional published request fails", async () => {
+  const result = await fetchTopicSources(topicId, {
+    staticUrl: "https://example.test/topics/D01.T001",
+    publishedUrl: "https://example.test/content/D01.T001",
+    fetchJson: async (url) => {
+      if (url.endsWith("/content/D01.T001")) throw new Error("optional service unavailable");
+      return {
+        success: true,
+        topic: { id: topicId, title: "A topic", domain: "Foundations" },
+        content,
+        editorialStatus: "draft",
+      };
+    },
+  });
+  assert.equal(result.staticArticle.title, "A topic");
+  assert.equal(result.publishedArticle, null);
+});
+
+test("the cache candidate is the validated published override or the validated static fallback", () => {
+  const staticArticle = parseStaticTopicResponse({
+    success: true,
+    topic: { id: topicId, title: "Static title", domain: "Foundations" },
+    content: { overview: "Static text" },
+    editorialStatus: "draft",
+  }, topicId);
+  const publishedArticle = parsePublishedContentResponse({
+    publishedContent: { title: "  Published title  ", overview: "Reviewed copy" },
+  });
+  const metadata = { title: "Catalog title", domainTitle: "Catalog domain" };
+
+  assert.deepEqual(resolveTopicArticle(topicId, metadata, staticArticle, publishedArticle), {
+    id: topicId,
+    title: "Published title",
+    domain: "Foundations",
+    content: { title: "  Published title  ", overview: "Reviewed copy" },
+    editorialStatus: "draft",
+  });
+  assert.deepEqual(resolveTopicArticle(topicId, metadata, staticArticle, null), {
+    id: topicId,
+    title: "Static title",
+    domain: "Foundations",
+    content: { overview: "Static text" },
+    editorialStatus: "draft",
+  });
+});
+
+test("a required static failure cancels its in-flight optional request", async () => {
+  let optionalSignal;
+  const fetchJson = (url, options) => {
+    if (url.endsWith("/topics/D01.T001")) return Promise.reject(new Error("static source failed"));
+    optionalSignal = options.signal;
+    return new Promise((_, reject) => {
+      options.signal.addEventListener("abort", () => {
+        const error = new Error("aborted");
+        error.name = "AbortError";
+        reject(error);
+      }, { once: true });
+    });
+  };
+  await assert.rejects(fetchTopicSources(topicId, {
+    staticUrl: "https://example.test/topics/D01.T001",
+    publishedUrl: "https://example.test/content/D01.T001",
+    fetchJson,
+  }), /static source failed/);
+  assert.equal(optionalSignal.aborted, true);
+});
+
+test("caller cancellation reaches both concurrent article sources", async () => {
+  const caller = new AbortController();
+  const signals = [];
+  const fetchJson = (_url, options) => {
+    signals.push(options.signal);
+    return new Promise((_, reject) => {
+      options.signal.addEventListener("abort", () => {
+        const error = new Error("cancelled");
+        error.name = "AbortError";
+        reject(error);
+      }, { once: true });
+    });
+  };
+  const request = fetchTopicSources(topicId, {
+    staticUrl: "https://example.test/topics/D01.T001",
+    publishedUrl: "https://example.test/content/D01.T001",
+    signal: caller.signal,
+    fetchJson,
+  });
+  caller.abort();
+  await assert.rejects(request, { name: "AbortError" });
+  assert.equal(signals.length, 2);
+  assert.ok(signals.every((signal) => signal.aborted));
 });
 
 test("cached article validation binds the article to its topic and review evidence", () => {

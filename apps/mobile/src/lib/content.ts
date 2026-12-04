@@ -1,10 +1,9 @@
 import Storage from "expo-sqlite/kv-store";
 import { isCatalogTopicId, topicById } from "../data/catalog";
 import {
-  fetchJsonWithTimeout,
+  fetchTopicSources,
   persistTopicCacheSafely,
-  parsePublishedContentResponse,
-  parseStaticTopicResponse,
+  resolveTopicArticle,
   sanitizeCachedTopicArticle,
 } from "./content-model.mjs";
 
@@ -50,9 +49,6 @@ export type TopicFetchResult = {
   savedOffline: boolean;
 };
 
-const STATIC_TOPIC_TIMEOUT_MS = 10_000;
-const PUBLISHED_CONTENT_TIMEOUT_MS = 4_000;
-
 export type TopicFetchOptions = { signal?: AbortSignal };
 
 function cacheKey(topicId: string) {
@@ -75,39 +71,12 @@ export async function fetchTopic(topicId: string, options: TopicFetchOptions = {
   const metadata = topicById.get(topicId);
   if (!metadata) throw new Error("This topic is not in the library index.");
 
-  const result = parseStaticTopicResponse(
-    await fetchJsonWithTimeout(`${API_ROOT}/topics/${encodeURIComponent(topicId)}`, {
-      timeoutMs: STATIC_TOPIC_TIMEOUT_MS,
-      signal: options.signal,
-    }),
-    topicId,
-  );
-  let content = result.content;
-  let title = result.title || metadata.title;
-  let editorialStatus = result.editorialStatus;
-
-  try {
-    const published = parsePublishedContentResponse(await fetchJsonWithTimeout(
-      `${API_ROOT}/content/${encodeURIComponent(topicId)}`,
-      { timeoutMs: PUBLISHED_CONTENT_TIMEOUT_MS, signal: options.signal },
-    ));
-    if (published) {
-      content = published.content;
-      title = content.title?.trim() || title;
-      editorialStatus = published.editorialStatus;
-    }
-  } catch (error) {
-    if (options.signal?.aborted) throw error;
-    // Keep the static article if the optional published-content service is unavailable.
-  }
-
-  const article: TopicArticle = {
-    id: topicId,
-    title,
-    domain: result.domain || metadata.domainTitle,
-    content,
-    editorialStatus,
-  };
+  const { staticArticle, publishedArticle } = await fetchTopicSources(topicId, {
+    staticUrl: `${API_ROOT}/topics/${encodeURIComponent(topicId)}`,
+    publishedUrl: `${API_ROOT}/content/${encodeURIComponent(topicId)}`,
+    signal: options.signal,
+  });
+  const article: TopicArticle = resolveTopicArticle(topicId, metadata, staticArticle, publishedArticle);
 
   const savedOffline = await persistTopicCacheSafely(
     cacheKey(topicId),
