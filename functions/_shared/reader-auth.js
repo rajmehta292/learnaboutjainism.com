@@ -1,3 +1,5 @@
+import { isCatalogTopicId } from "./topic-catalog.mjs";
+
 const SESSION_COOKIE = "__Host-laj_session";
 const OAUTH_COOKIE = "__Host-laj_oauth";
 const encoder = new TextEncoder();
@@ -144,8 +146,8 @@ export async function requireReader(context) {
 }
 
 export function topicIdFrom(context) {
-  const topicId = String(context.params?.topic_id || "");
-  return /^D\d{2}\.T\d{3}$/.test(topicId) ? topicId : "";
+  const topicId = context.params?.topic_id;
+  return isCatalogTopicId(topicId) ? topicId : "";
 }
 
 export async function readJsonBody(request, maxBytes = 24_000, tooLargeMessage = "This request is too large.") {

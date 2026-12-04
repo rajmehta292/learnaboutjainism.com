@@ -1,4 +1,10 @@
 import { json, requireReader } from "../../_shared/reader-auth.js";
+import { isCatalogTopicId } from "../../_shared/topic-catalog.mjs";
+
+function catalogRows(result) {
+  return (Array.isArray(result?.results) ? result.results : [])
+    .filter((row) => row && typeof row === "object" && isCatalogTopicId(row.topicId));
+}
 
 export async function onRequestGet(context) {
   try {
@@ -21,9 +27,9 @@ export async function onRequestGet(context) {
     ]);
     return json({
       user: auth.user,
-      progress: progress.results || [],
-      saved: saved.results || [],
-      notes: notes.results || [],
+      progress: catalogRows(progress),
+      saved: catalogRows(saved),
+      notes: catalogRows(notes),
     });
   } catch {
     return json({ error: "Your reading account could not be loaded right now." }, 503);
