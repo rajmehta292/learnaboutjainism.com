@@ -1,42 +1,53 @@
-# Get the current iOS build to external TestFlight testers
+# Install the current iPhone build and share it for beta testing
 
-This guide is for the Apple Account Holder using the existing Apple account. External testers do **not** need App Store Connect access. They accept Apple's TestFlight invitation and use the free TestFlight app on an iPhone or iPad.
+This guide is for the app owner. TestFlight is Apple's private testing service. A TestFlight build is not the public App Store release.
 
-## What is ready
+## Current status
 
-- iOS app version: 1.0.0, build 8 is the current candidate. Apple marked the upload `VALID` and assigned it to the internal Family group on December 3, 2026.
-- External tester group `Family and Friends` already exists and has two tester records.
-- Apple's Developer-role API key can upload builds and read status, but Apple requires the Account Holder, Admin, or App Manager role to attach tester groups to builds and invite external testers. No key has been broadened.
-- Build 8 includes the latest visual fixes and the optional on-device reflection reminders. It needs physical-device checks before the owner sends it to external testers.
+Checked December 4, 2026 at 10:57 UTC (02:57 Pacific):
 
-## Steps in App Store Connect
+- The latest source candidate is **Learn About Jainism 1.0.0 (12)**. EAS signed it from source commit `643622c080034667aa027ffa0a890320af53bee6` (build ID `c5f4f676-69be-4848-9ca7-d3a7e2aa0712`). The signed app was uploaded directly from this Windows computer with the Apple API key stored locally, outside the repository and Expo.
+- Apple reports upload **COMPLETE**, TestFlight **VALID**, and assignment to the existing internal **Family** group. You can install build 12 from TestFlight now.
+- Build 12 contains all 15 Program 3 source cycles as well as the six build 10 feedback fixes. It is **not** assigned to the external **Family and Friends** group and has **not** been submitted for TestFlight beta review. The new “What to Test” note is prepared below but was not saved in App Store Connect during the direct upload.
+- The latest status check reports no version 1.0.0 beta review currently in progress. The public App Store version remains a separate release step.
+- The app supports iPad, with a minimum OS target of iOS/iPadOS 16.4. The 2018 iPad should be checked in **Settings → General → About → iPadOS Version**. No 13-inch iPad purchase is required to continue.
 
-1. Open [App Store Connect](https://appstoreconnect.apple.com/) and sign in with the Apple account that owns Learn About Jainism.
-2. Choose **Apps** → **Learn About Jainism** → **TestFlight**.
-3. Under **External Testing**, open **Family and Friends**.
-4. Refresh the live status with `npm run mobile:status -- --apple` and `npm run mobile:beta:check`. Confirm build 8 is still `VALID` and available.
-5. Check the review state for build 4 before attaching/submitting build 8. The latest check found build 4 in **Waiting for Review**. Apple permits only one build of an app version in TestFlight review at a time. Let build 4's review finish first; do not submit build 8 while build 4 is **Waiting for Review** or **In Review**.
-6. Before inviting the two testers, install build 8 through the internal Family group and complete the device checks. If a defect is found, fix it and build a newer candidate.
-7. When the owner is ready, open **External Testing** → **Family and Friends**, choose **Add Builds**, and select the latest build that is both `VALID` and has passed device checks. Use build 8 only if it still meets those conditions.
-8. In **What to Test**, paste the text below. Leave **Automatically notify testers** selected if you want Apple to notify the two existing testers after approval.
-9. Choose **Submit Review**. This sends the beta build and its test information to TestFlight App Review; it does not submit the public App Store version.
-10. Wait for Apple's email/status. After approval, testers can accept the TestFlight invitation and install the build. If you did not enable automatic notifications, choose **Notify Testers**.
+## What to do now: install build 12 on your iPhone
 
-## What to Test text
+1. On the iPhone, install **TestFlight** from the App Store if it is not already installed. Sign into TestFlight with the Apple Account that is already an internal tester.
+2. Open **Learn About Jainism**, update to **1.0.0 (12)**, and confirm the build number before testing.
+3. Follow [the device checklist](UI16_DEVICE_CHECKLIST.md). You can skip any accessibility setting you are not comfortable changing. Restore any settings you changed.
+4. If you find a problem, use **TestFlight → Send Beta Feedback**. Include the device model, iOS version, screen, action, and what you expected to happen. Do not include passwords, verification codes, private journal writing, or account details.
 
-> Please try expanding and collapsing subject areas in Library. Open a topic, go back, and check that the list keeps your place. Check that topic titles and arrows stay aligned and that the home and topic lists are easy to scan. On Reflect, reminders should start off. Choose a theme, days, and a time, save the schedule, confirm the notification permission prompt, then turn reminders off. Also try saving a topic and reopening an article you have already loaded while offline. Your device may delay or suppress notifications. If something feels off, send TestFlight feedback with your device model and iOS version.
+If the app does not appear, check that TestFlight is using the Apple Account already added as an internal tester. The internal group currently has the owner; the relatives do not need and should not be added to the App Store Connect team for this test.
 
-## What each tester does
+## After the owner checks build 12
 
-1. The person receives Apple's invitation or TestFlight availability email.
-2. On the iPhone or iPad they will use, they install **TestFlight** from the App Store.
-3. They open the invitation on that device and choose **Accept**, then **Install** or **Update**.
-4. They open Learn About Jainism and try the steps above. If they use TestFlight's **Send Beta Feedback**, the report returns to App Store Connect for the app owner to review.
+The owner should first confirm that the basic screens open, navigation works, and no blocking or data-loss issue appears. Then use this flow to offer the exact checked build to external testers:
 
-The invitation is tied to each tester's Apple Account on their device, which may be different from the email address used for the invitation. The tester should open the invitation on the device and follow Apple's prompt. They do not share an Apple password or verification code with the app owner.
+1. Open [App Store Connect](https://appstoreconnect.apple.com/) and select **Apps → Learn About Jainism → TestFlight**.
+2. Under **External Testing**, open the existing **Family and Friends** group.
+3. Choose **Add Builds** and select **1.0.0 (12)**. Confirm it is **VALID** and that it is the exact build checked on the iPhone.
+4. Enter the **What to Test** notes below. Review the existing tester list before notifying anyone.
+5. Choose **Submit for Review**. This asks Apple to review the beta for TestFlight; it does not submit the public App Store listing.
+6. After Apple's beta approval, use **Notify Testers** if automatic notification was not selected. The existing external tester records can then accept Apple's TestFlight invitation on their own devices. They do not need paid developer memberships or App Store Connect access.
 
-## Important boundary
+Apple requires an Account Holder, Admin, or App Manager to assign external groups and invite testers. The existing Developer-role API key is intentionally kept narrow: it can upload and read build status, but cannot perform these external-distribution actions. Do not create a broader API key just for this step; use the owner's signed-in App Store Connect page.
 
-This workflow changes only TestFlight beta distribution. Do not choose **Add for Review** on the App Store version here; the public listing still has separate screenshot and declaration work. See the [Apple release audit](APPLE_RELEASE_AUDIT.md) before any public App Store submission.
+## Suggested “What to Test” notes
 
-Apple's current guidance: [invite external testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/) and [add tester groups to a build](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-testers-to-builds/). Both pages specify the required role for these actions.
+> Please check topic arrows and long titles, automatic Library section closing, Reflect prompt choices and theme layout, and the practice reminder explanation. Also try opening a topic that has been saved on this device while offline; confirm the copy stays readable and the app says it may be out of date. If you already have more than 50 journal entries, try loading older entries and check that the list has no duplicates or gaps. Please do not create private journal data just for this test. Send feedback with your device model, iOS/iPadOS version, and the steps that caused the issue; do not include private journal text.
+
+## Testing on the 2018 iPad
+
+The iPad can use the same iPad-native app; no larger iPad is required. Because it uses a different Apple Account from the internal tester, it cannot install from the internal Family group without adding that account to the developer team. The external **Family and Friends** invitation is the appropriate route: after the owner checks build 12 on iPhone, the Account Holder can submit it for external TestFlight review. After Apple approves it, open the invitation on the iPad, accept it, install TestFlight, and install **1.0.0 (12)**. Check large text, portrait/landscape layout, navigation, offline topics, and VoiceOver if comfortable.
+
+## Android status
+
+There is no Android device or emulator available in the current Windows environment, and Android build 6 is older than the current source. Android needs a new signed build plus an Android phone or tester before equivalent device evidence can be recorded.
+
+## Release boundary
+
+This workflow covers TestFlight beta distribution only. Do not choose **Add for Review** on the App Store version here. Public store screenshots, declarations, privacy details, and the final app review are separate release requirements; see the [Apple release audit](APPLE_RELEASE_AUDIT.md).
+
+Apple's instructions: [invite external testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/) and [add tester groups to a build](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-testers-to-builds/).

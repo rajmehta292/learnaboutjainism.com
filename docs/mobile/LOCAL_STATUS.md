@@ -1,8 +1,8 @@
 # Local mobile project status
 
-Generated locally: 2026-12-03T09:55:07.983Z
+Generated locally: 2026-12-04T10:57:37.076Z
 
-This snapshot reads project files and Git only by default. With the optional --apple flag, it reads the latest iOS build-upload state from App Store Connect using the existing local Developer-role API key. It never prints the key or changes Apple data. It does not contact Google Play, Expo, Cloudflare, or GitHub.
+This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Optional --website fetches the public localized home and privacy pages and compares visible copy with this branch. These checks use GET requests only; website checks do not access Cloudflare credentials, deployment settings, or databases. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit.
 
 ## App identity
 
@@ -15,10 +15,13 @@ This snapshot reads project files and Git only by default. With the optional --a
 
 ## Permissions and data features
 
-- Android permissions declared by the app: android.permission.INTERNET
+- Android permissions explicitly added in app config: android.permission.INTERNET
+- Android package permissions blocked by app config: android.permission.SYSTEM_ALERT_WINDOW, android.permission.READ_EXTERNAL_STORAGE, android.permission.WRITE_EXTERNAL_STORAGE
 - expo-notifications config plugin: present
 - Expo remote-notification entitlement: disabled
 - Local reminder implementation in source: present; verify the exact build includes it
+- Journal implementation in source: present; verify the exact build and privacy disclosures before distribution
+- Website account reading-path preferences: API source present; D1 migration file present. Live migration/deployment state is not queried and must be checked in Cloudflare before saying this feature is available.
 - Android notification library permissions: Expo may add runtime notification and reboot-rescheduling entries to the generated manifest; inspect the merged manifest for the actual binary. The JSON list above is not the whole native permission set.
 - iOS usage-description prompts declared by the app: none
 - Local SQLite package: installed
@@ -27,22 +30,32 @@ This snapshot reads project files and Git only by default. With the optional --a
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 8 upload state COMPLETE and TestFlight build state VALID at 2026-12-03T09:55:07.983Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: 4 (WAITING_FOR_REVIEW)
+- Apple reports iOS 1.0.0 build 12 upload state COMPLETE and TestFlight build state VALID at 2026-12-04T10:57:37.076Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
+
+## Live Expo/EAS read-only check
+
+- Latest ios build: 1.0.0 (12), FINISHED, Expo SDK 58.0.0, updated 2026-12-04T10:39:50.944Z; built from current Git commit [643622c08003]. Latest android build: 1.0.0 (6), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T21:10:02.932Z; mobile source, assets, dependencies, or build configuration differ from the build commit [d8766b6679ce].
+- This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.
+
+## Live public website read-only check
+
+- Not queried; run npm run mobile:status -- --website to fetch the public English, Hindi, and Gujarati home and privacy pages.
+- This check requests only the public website's home and privacy pages. It does not query the Cloudflare deployment API, read environment settings, access D1, or modify the website.
 
 ## Source-control snapshot
 
-- Branch: codex/project-organization
-- Changed or untracked paths: 1
+- Branch: codex/mobile-product-phase
+- Changed or untracked paths: 13
 - Last date present in the release tracker: 2026-12-03
 - Credential-like files tracked in Git: 0
 
 ## Checks this snapshot does not refresh
 
 - Apple: TestFlight group/review, screenshots, privacy answers, age rating, content rights, and regional declarations.
-- Expo: build results and signing credential expiry.
+- Expo: signing-credential expiry and build details beyond latest platform status.
 - Google Play: testing track, tester-count period, listing, Data safety, and policy tasks.
-- Website hosting: this command does not query Cloudflare; use the latest dated check in the release tracker.
+- Cloudflare: project deployment metadata, D1 migration state, and environment settings. --website checks public pages only; use the latest Cloudflare connector check in the release tracker for deployment metadata.
 - Feedback: TestFlight reports and the website issue inbox.
 
 Use the dated release tracker and follow the refresh guide. A row is historical evidence until that service is checked again.

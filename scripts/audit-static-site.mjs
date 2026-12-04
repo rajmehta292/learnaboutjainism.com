@@ -231,6 +231,7 @@ for (const pathname of fixedSitemapPaths) {
 const ontology = JSON.parse(fs.readFileSync(path.join(repositoryRoot, "src", "data", "ontology.json"), "utf8"));
 let cataloguePagesChecked = 0;
 let reviewedTopics = 0;
+let readerTopicPayloadsChecked = 0;
 for (const topic of ontology.domains.flatMap((domain) => domain.topics)) {
   const topicFile = path.join(outputRoot, "en", "ontology", `${topic.topic_id}.html`);
   if (!fs.existsSync(topicFile)) {
@@ -244,6 +245,10 @@ for (const topic of ontology.domains.flatMap((domain) => domain.topics)) {
   const robotsMatch = html.match(/<meta name="robots" content="([^"]+)"/);
   const shouldIndex = hasCompleteEditorialReview(topic.topic_id);
   if (shouldIndex) reviewedTopics += 1;
+
+  if (html.includes('"primary_sources":')) {
+    errors.push(`Unverified legacy source records reached the reader page payload: ${topic.topic_id}`);
+  }
 
   const sourceTopicFile = path.join(repositoryRoot, "src", "data", "topics", `${topic.topic_id}.json`);
   if (fs.existsSync(sourceTopicFile)) {
@@ -260,6 +265,19 @@ for (const topic of ontology.domains.flatMap((domain) => domain.topics)) {
         const expectedStatus = hasCompleteEditorialReview(topic.topic_id) ? "reviewed" : "draft";
         if (apiRecord.editorialStatus !== expectedStatus) {
           errors.push(`Incorrect editorial status in topic API entry: ${topic.topic_id}`);
+        }
+        if (apiRecord.content && typeof apiRecord.content === "object" && !Array.isArray(apiRecord.content)) {
+          const allowedContentKeys = new Set(["title", "overview", "editorial_review", "misconceptions"]);
+          const unrecognizedContentKeys = Object.keys(apiRecord.content).filter((key) => !allowedContentKeys.has(key));
+          if (unrecognizedContentKeys.length) {
+            errors.push(`Non-reader topic data reached the public content API for ${topic.topic_id}: ${unrecognizedContentKeys.join(", ")}`);
+          }
+          if (!shouldIndex && ("editorial_review" in apiRecord.content || "misconceptions" in apiRecord.content)) {
+            errors.push(`Incomplete review material reached the public content API for ${topic.topic_id}`);
+          }
+          readerTopicPayloadsChecked += 1;
+        } else {
+          errors.push(`Topic API content must be a reader object: ${topic.topic_id}`);
         }
       } catch {
         errors.push(`Invalid exported topic API JSON: ${topic.topic_id}`);
@@ -337,6 +355,7 @@ console.log(`- Files: ${files.length} (${(staticBytes / 1024 / 1024).toFixed(2)}
 console.log(`- Largest file: ${largestFile.bytes.toLocaleString("en-US")} bytes`);
 console.log(`- HTML pages: ${htmlFiles.length}`);
 console.log(`- Catalogue pages checked: ${cataloguePagesChecked}`);
+console.log(`- Reader topic payloads checked: ${readerTopicPayloadsChecked}`);
 console.log(`- Topics eligible for indexing: ${reviewedTopics}`);
 console.log(`- Sitemap URLs: ${sitemapUrls.length}`);
 console.log(`- Internal links checked: ${internalLinksChecked}`);

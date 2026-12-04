@@ -1,20 +1,27 @@
 import { Link } from "expo-router";
-import { StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
 import Page from "../components/Page";
-import { colors } from "../lib/theme";
+import { MIN_TOUCH_TARGET_SIZE } from "../components/touch-target.mjs";
+import { useThemedStyles, type AppPalette } from "../lib/theme";
 
 export default function NotFoundScreen() {
+  const styles = useThemedStyles(createStyles);
   return (
     <Page>
-      <Text style={styles.title}>Page not found</Text>
+      <Text accessibilityRole="header" style={styles.title}>Page not found</Text>
       <Text style={styles.body}>That page is not part of the learning library.</Text>
-      <Link href="/(tabs)" style={styles.link}>Return to study</Link>
+      <Link href="/(tabs)" asChild>
+        <Pressable accessibilityRole="link" style={styles.link}><Text style={styles.linkText}>Return to study</Text></Pressable>
+      </Link>
     </Page>
   );
 }
 
-const styles = StyleSheet.create({
-  title: { color: colors.ink, fontFamily: "serif", fontSize: 30 },
-  body: { color: colors.quiet, fontSize: 15, marginTop: 10 },
-  link: { color: colors.leaf, fontWeight: "700", marginTop: 20 },
-});
+function createStyles(palette: AppPalette) {
+  return StyleSheet.create({
+    title: { color: palette.textPrimary, fontFamily: "serif", fontSize: 30 },
+    body: { color: palette.textSecondary, fontSize: 15, marginTop: 10 },
+    link: { alignSelf: "flex-start", minHeight: MIN_TOUCH_TARGET_SIZE, justifyContent: "center", marginTop: 20 },
+    linkText: { color: palette.accent, fontWeight: "700" },
+  });
+}

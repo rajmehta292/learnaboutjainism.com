@@ -2,7 +2,7 @@
 
 import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
-import type { SiteLocale } from './routing';
+import type { SiteLocale } from './locale';
 
 const LocaleContext = createContext<SiteLocale>('en');
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/routing";
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: SiteLocale }> }): Promise<Metadata> {
@@ -51,6 +51,11 @@ export default async function AboutThisLibraryPage({ params }: { params: Promise
 
         <section className="editorial-copy">
           <p>{copy.draftCopy}</p>
+
+          <section aria-labelledby="source-review-heading">
+            <h2 id="source-review-heading">{copy.sourceReviewHeading}</h2>
+            <p>{copy.sourceReviewCopy}</p>
+          </section>
 
           <h2>{copy.sourcesHeading}</h2>
           <ul className="reference-list">

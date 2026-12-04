@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/routing";
+import { hasTopicIdShape } from "@/lib/content-id-schema.mjs";
 
 type Status = "needs_review" | "in_review" | "verified";
 type TopicRecord = {
@@ -120,7 +121,8 @@ export default function AdminWorkspace({ section }: { section: Section }) {
       setUser(typeof state.user === "string" ? state.user : "");
       setAuthMethod(typeof state.authMethod === "string" ? state.authMethod : "Cloudflare Access");
       const queryId = new URLSearchParams(window.location.search).get("topic_id") ?? "";
-      if (queryId && /^D\d{2}\.T\d{3}$/.test(queryId)) setSelectedId(queryId);
+      const topicRecords = Array.isArray(manifest.topics) ? manifest.topics as TopicRecord[] : [];
+      if (queryId && hasTopicIdShape(queryId) && topicRecords.some((record) => record.topicId === queryId)) setSelectedId(queryId);
       setLoading(false);
     }).catch((reason: unknown) => {
       if (!active) return;

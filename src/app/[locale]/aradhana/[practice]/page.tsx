@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PracticeEntryDraft from "@/components/PracticeEntryDraft";
 import TranslationInProgressContent from "@/components/TranslationInProgressContent";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
 export const dynamicParams = false;

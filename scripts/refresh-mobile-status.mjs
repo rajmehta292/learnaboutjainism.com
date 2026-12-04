@@ -151,6 +151,127 @@ async function getLatestAppleUpload(version) {
   return { build: buildNumber, state, processingState, betaGroups, externalGroupState, betaReviewState, sameVersionReviewBlockers, detailNote };
 }
 
+function getLatestEasBuild(platform) {
+  const mobileRoot = path.join(root, "apps/mobile");
+  const args = ["eas-cli@latest", "build:list", "--platform", platform, "--limit", "1", "--json"];
+  const command = process.platform === "win32" ? (process.env.ComSpec ?? "cmd.exe") : "npx";
+  const commandArgs = process.platform === "win32"
+    ? ["/d", "/s", "/c", "npx " + args.join(" ")]
+    : args;
+  try {
+    const output = execFileSync(command, commandArgs, {
+      cwd: mobileRoot,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      windowsHide: true,
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const records = JSON.parse(output);
+    const build = Array.isArray(records) ? records[0] : null;
+    if (!build) return { platform, state: "no builds found" };
+
+    // EAS JSON includes short-lived signed artifact and log URLs. Keep only these non-secret fields.
+    return {
+      platform,
+      state: String(build.status ?? "unknown"),
+      version: String(build.appVersion ?? "unknown"),
+      build: String(build.appBuildVersion ?? "unknown"),
+      sdk: String(build.sdkVersion ?? "unknown"),
+      commit: String(build.gitCommitHash ?? "unknown"),
+      updatedAt: String(build.updatedAt ?? build.createdAt ?? "unknown"),
+    };
+  } catch {
+    return { platform, state: "not refreshed; check Expo sign-in in apps/mobile" };
+  }
+}
+
+function getMobileSourceRelation(buildCommit, currentCommit) {
+  if (!buildCommit || buildCommit === "unknown") return "source commit not reported";
+  try {
+    const changedMobileInputs = runGit([
+      "diff",
+      "--name-only",
+      buildCommit + ".." + currentCommit,
+      "--",
+      "apps/mobile/src",
+      "apps/mobile/app.json",
+      "apps/mobile/eas.json",
+      "apps/mobile/package.json",
+      "apps/mobile/assets",
+      "package.json",
+      "package-lock.json",
+      "patches",
+    ]);
+    return changedMobileInputs
+      ? "mobile source, assets, dependencies, or build configuration differ from the build commit"
+      : "mobile source, assets, dependencies, and build configuration match the build commit; later repository changes are outside the app binary";
+  } catch {
+    return "build commit is not available for a local mobile-source comparison";
+  }
+}
+
+function normalizePageText(value) {
+  return value
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => {
+      const codePoint = Number.parseInt(hex, 16);
+      return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : " ";
+    })
+    .replace(/&#(\d+);/g, (_, decimal) => {
+      const codePoint = Number.parseInt(decimal, 10);
+      return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : " ";
+    })
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&apos;|&#39;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim()
+    .normalize("NFC");
+}
+
+async function fetchPublicPage(url) {
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      headers: { Accept: "text/html" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(10_000),
+    });
+    const html = response.headers.get("content-type")?.includes("text/html") ? await response.text() : "";
+    return { status: response.status, html };
+  } catch (error) {
+    return { status: "unavailable (" + (error instanceof Error ? error.name : "request failed") + ")", html: "" };
+  }
+}
+
+async function inspectPublicWebsite() {
+  const locales = ["en", "hi", "gu"];
+  return Promise.all(locales.map(async (locale) => {
+    const messages = await readJson("messages/" + locale + ".json");
+    const [home, privacy] = await Promise.all([
+      fetchPublicPage("https://learnaboutjainism.com/" + locale),
+      fetchPublicPage("https://learnaboutjainism.com/" + locale + "/privacy"),
+    ]);
+    const homeText = normalizePageText(home.html);
+    const privacyText = normalizePageText(privacy.html);
+    const anchorCount = (html, id) => html.split('id="' + id + '"').length - 1;
+    return {
+      locale,
+      homeStatus: home.status,
+      comingSoonTitlePresent: Boolean(home.html) && homeText.includes(normalizePageText(messages.Home.mobile.title)),
+      privacyStatus: privacy.status,
+      currentMobilePrivacyCopyPresent: Boolean(privacy.html) && privacyText.includes(normalizePageText(messages.Privacy.mobile)),
+      sourceLinkAnchorCount: anchorCount(privacy.html, "mobile-source-links"),
+      deletionAnchorCount: anchorCount(privacy.html, "delete-mobile-data"),
+    };
+  }));
+}
+
 const mobilePackage = await readJson("apps/mobile/package.json");
 const appConfig = await readJson("apps/mobile/app.json");
 const expo = appConfig.expo;
@@ -167,6 +288,7 @@ const lastRecordDate = tracker.split(/\r?\n/).slice(1).find(Boolean)?.split(",")
 const hasNotificationsPackage = Boolean(mobilePackage.dependencies?.["expo-notifications"]);
 const hasSqlite = Boolean(mobilePackage.dependencies?.["expo-sqlite"]);
 const androidPermissions = expo.android?.permissions ?? [];
+const androidBlockedPermissions = expo.android?.blockedPermissions ?? [];
 const iosPermissions = Object.keys(expo.ios?.infoPlist ?? {}).filter((key) => key.startsWith("NS") && key.endsWith("UsageDescription"));
 const notificationPlugin = (expo.plugins ?? []).find((plugin) =>
   (Array.isArray(plugin) ? plugin[0] : plugin) === "expo-notifications",
@@ -176,25 +298,57 @@ const remoteNotificationsEnabled = Array.isArray(notificationPlugin)
   : true;
 const localReminderSourceExists = await readFile(path.join(root, "apps/mobile/src/lib/reflection-reminders.ts"), "utf8")
   .then(() => true, () => false);
+const journalSourceExists = await readFile(path.join(root, "apps/mobile/src/app/journal.tsx"), "utf8")
+  .then(() => true, () => false);
+const websitePreferencesSourceExists = await readFile(path.join(root, "functions/api/account/preferences.js"), "utf8")
+  .then(() => true, () => false);
+const websitePreferencesMigrationExists = await readFile(path.join(root, "functions/migrations/0003_reader_preferences.sql"), "utf8")
+  .then(() => true, () => false);
 const now = new Date().toISOString();
 const branch = runGit(["branch", "--show-current"]);
-const appleRequested = process.argv.slice(2).length === 1 && process.argv[2] === "--apple";
-if (process.argv.slice(2).length && !appleRequested) {
-  throw new Error("Supported option: --apple (read-only App Store Connect build-upload check).");
+const requestedOptions = process.argv.slice(2);
+const unsupportedOptions = requestedOptions.filter((option) => !["--apple", "--eas", "--website"].includes(option));
+if (unsupportedOptions.length) {
+  throw new Error("Supported options: --apple, --eas, and --website (read-only status checks).");
 }
+const appleRequested = requestedOptions.includes("--apple");
+const easRequested = requestedOptions.includes("--eas");
+const websiteRequested = requestedOptions.includes("--website");
 const appleUpload = appleRequested ? await getLatestAppleUpload(expo.version) : null;
 const appleStatus = !appleRequested
   ? "Not queried; run npm run mobile:status -- --apple to read the latest iOS build-upload state."
   : appleUpload
     ? "Apple reports iOS " + expo.version + " build " + appleUpload.build + " upload state " + appleUpload.state + " and TestFlight build state " + appleUpload.processingState + " at " + now + ". Assigned groups: " + (appleUpload.betaGroups.length ? appleUpload.betaGroups.join(", ") : "none shown") + ". External Family and Friends: " + appleUpload.externalGroupState + ". This build's beta review: " + appleUpload.betaReviewState + ". Same-version reviews still in progress: " + (appleUpload.sameVersionReviewBlockers.length ? appleUpload.sameVersionReviewBlockers.join(", ") : "none reported") + (appleUpload.detailNote ? ". " + appleUpload.detailNote : "")
     : "No matching iOS build upload was returned by Apple at " + now + ".";
+const currentCommit = runGit(["rev-parse", "HEAD"]);
+const easBuilds = easRequested ? [getLatestEasBuild("ios"), getLatestEasBuild("android")] : [];
+const easStatus = !easRequested
+  ? "Not queried; run npm run mobile:status -- --eas to read the latest iOS and Android builds."
+  : easBuilds.map((build) => {
+    if (build.version === undefined) return "Latest " + build.platform + " build: " + build.state + ".";
+    const sourceRelation = build.commit === currentCommit
+      ? "built from current Git commit"
+      : getMobileSourceRelation(build.commit, currentCommit);
+    return "Latest " + build.platform + " build: " + build.version + " (" + build.build + "), " + build.state
+      + ", Expo SDK " + build.sdk + ", updated " + build.updatedAt + "; " + sourceRelation + " [" + build.commit.slice(0, 12) + "].";
+  }).join(" ");
+const websiteRoutes = websiteRequested ? await inspectPublicWebsite() : [];
+const websiteStatus = !websiteRequested
+  ? "Not queried; run npm run mobile:status -- --website to fetch the public English, Hindi, and Gujarati home and privacy pages."
+  : websiteRoutes.map((route) => route.locale + " home HTTP " + route.homeStatus
+    + (route.comingSoonTitlePresent ? "; current Coming Soon title present" : "; current Coming Soon title not confirmed")
+    + ", privacy HTTP " + route.privacyStatus
+    + (route.currentMobilePrivacyCopyPresent ? "; current mobile privacy copy matches source" : "; current mobile privacy copy does not match source")
+    + "; reading-link anchor count " + route.sourceLinkAnchorCount
+    + "; deletion anchor count " + route.deletionAnchorCount + "."
+  ).join(" ");
 
 const lines = [
   "# Local mobile project status",
   "",
   "Generated locally: " + now,
   "",
-  "This snapshot reads project files and Git only by default. With the optional --apple flag, it reads the latest iOS build-upload state from App Store Connect using the existing local Developer-role API key. It never prints the key or changes Apple data. It does not contact Google Play, Expo, Cloudflare, or GitHub.",
+  "This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Optional --website fetches the public localized home and privacy pages and compares visible copy with this branch. These checks use GET requests only; website checks do not access Cloudflare credentials, deployment settings, or databases. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit.",
   "",
   "## App identity",
   "",
@@ -207,10 +361,13 @@ const lines = [
   "",
   "## Permissions and data features",
   "",
-  "- Android permissions declared by the app: " + (androidPermissions.length ? androidPermissions.join(", ") : "none"),
+  "- Android permissions explicitly added in app config: " + (androidPermissions.length ? androidPermissions.join(", ") : "none"),
+  "- Android package permissions blocked by app config: " + (androidBlockedPermissions.length ? androidBlockedPermissions.join(", ") : "none"),
   "- expo-notifications config plugin: " + (notificationPlugin ? "present" : "not configured"),
   "- Expo remote-notification entitlement: " + (notificationPlugin && !remoteNotificationsEnabled ? "disabled" : "not confirmed enabled/disabled from config"),
   "- Local reminder implementation in source: " + (localReminderSourceExists ? "present; verify the exact build includes it" : "not found"),
+  "- Journal implementation in source: " + (journalSourceExists ? "present; verify the exact build and privacy disclosures before distribution" : "not found"),
+  "- Website account reading-path preferences: " + (websitePreferencesSourceExists ? "API source present" : "API source not found") + "; D1 migration file " + (websitePreferencesMigrationExists ? "present" : "not found") + ". Live migration/deployment state is not queried and must be checked in Cloudflare before saying this feature is available.",
   "- Android notification library permissions: Expo may add runtime notification and reboot-rescheduling entries to the generated manifest; inspect the merged manifest for the actual binary. The JSON list above is not the whole native permission set.",
   "- iOS usage-description prompts declared by the app: " + (iosPermissions.length ? iosPermissions.join(", ") : "none"),
   "- Local SQLite package: " + (hasSqlite ? "installed" : "not installed"),
@@ -221,6 +378,16 @@ const lines = [
   "",
   "- " + appleStatus,
   "- This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.",
+  "",
+  "## Live Expo/EAS read-only check",
+  "",
+  "- " + easStatus,
+  "- This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.",
+  "",
+  "## Live public website read-only check",
+  "",
+  "- " + websiteStatus,
+  "- This check requests only the public website's home and privacy pages. It does not query the Cloudflare deployment API, read environment settings, access D1, or modify the website.",
   "",
   "## Source-control snapshot",
   "",
@@ -233,9 +400,9 @@ const lines = [
   "## Checks this snapshot does not refresh",
   "",
   "- Apple: TestFlight group/review, screenshots, privacy answers, age rating, content rights, and regional declarations.",
-  "- Expo: build results and signing credential expiry.",
+  "- Expo: signing-credential expiry and build details beyond latest platform status.",
   "- Google Play: testing track, tester-count period, listing, Data safety, and policy tasks.",
-  "- Website hosting: this command does not query Cloudflare; use the latest dated check in the release tracker.",
+  "- Cloudflare: project deployment metadata, D1 migration state, and environment settings. --website checks public pages only; use the latest Cloudflare connector check in the release tracker for deployment metadata.",
   "- Feedback: TestFlight reports and the website issue inbox.",
   "",
   "Use the dated release tracker and follow the refresh guide. A row is historical evidence until that service is checked again.",
@@ -244,6 +411,8 @@ const lines = [
 await writeFile(outputPath, lines.join("\n"), "utf8");
 console.log("Updated docs/mobile/LOCAL_STATUS.md at " + now + ".");
 console.log("App version " + expo.version + "; iOS " + expo.ios?.bundleIdentifier + "; Android " + expo.android?.package + ".");
-console.log("App-config Android permissions: " + androidPermissions.length + "; iOS usage prompts: " + iosPermissions.length + "; notification plugin: " + Boolean(notificationPlugin) + "; remote notifications disabled: " + Boolean(notificationPlugin && !remoteNotificationsEnabled) + ".");
+console.log("App-config Android permissions: " + androidPermissions.length + "; blocked: " + androidBlockedPermissions.length + "; iOS usage prompts: " + iosPermissions.length + "; notification plugin: " + Boolean(notificationPlugin) + "; remote notifications disabled: " + Boolean(notificationPlugin && !remoteNotificationsEnabled) + ".");
 console.log("Git branch " + (branch || "detached") + "; changed paths " + changes.length + "; credential-like tracked files " + secretLikeTracked.length + ".");
 console.log(appleStatus);
+console.log(easStatus);
+console.log(websiteStatus);

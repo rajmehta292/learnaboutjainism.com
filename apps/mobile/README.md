@@ -7,6 +7,8 @@ If you are new to the project, read these guides in order:
 1. [Project map](../../docs/START_HERE.md)
 2. [Mobile project center](../../docs/mobile/README.md) — current Apple status, beta feedback, roadmap, and release notes
 3. [Store release guide](../../docs/MOBILE_STORE_RELEASE.md) — step-by-step publishing and testing
+4. [Reader state guide](../../docs/mobile/READER_STATES.md) — what loading, empty, offline, and recovery messages mean
+5. [Accessibility checks](../../docs/mobile/ACCESSIBILITY_AUDIT.md) — what the code checks and how to review VoiceOver, TalkBack, and larger text on a device
 
 ## Try the app
 
@@ -19,6 +21,8 @@ npm run mobile:start
 
 Expo starts a preview and shows a QR code. Install Expo Go on a phone and scan the code while both devices are on the same network. A phone build is needed to fully check native behavior, such as safe areas and offline storage. This app's browser preview is not a substitute for a phone build because the app uses native SQLite.
 
+The combined Expo export currently completes for iOS, Android, and the optional browser preview. Some native notification behavior is not available in a browser, and this app is intended for iPhone/iPad and Android; browser readers should use the website.
+
 The repository's Node version is recorded in `.nvmrc`. If commands fail, check `node --version` first.
 
 ## What the app does today
@@ -26,20 +30,37 @@ The repository's Node version is recorded in `.nvmrc`. If commands fail, check `
 - **Study:** begin with guided reading paths.
 - **Library:** search and browse subject areas; topics can open directly from a subject.
 - **My study:** revisit saved topics and completed reading.
+- **Reflect:** read an optional daily prompt, choose reflection themes and local reminders, add a reminder for the practice you follow, or open the journal with the same prompt.
+- **Journal:** write, edit, export, or delete entries stored on this device. Build 11 streams exports through a temporary file before opening the operating system share sheet.
 - **About:** read about the library and open its privacy and feedback pages.
 
-Saved topics, reading progress, and opened article copies are stored on the device. Signed iOS build 8 includes optional on-device reflection reminders; it asks for notification permission only after a person chooses a schedule and saves it. Apple marked the IPA `VALID` on December 3, 2026, but it has not been checked on a physical device. The Android app still needs its own build and device review. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
+Topic pages keep a valid article readable when the local offline-cache write fails, and they distinguish an in-progress refresh from a refresh that could not reach the library. Reviewed-source fields are labeled instead of compressed into unlabeled metadata. The current source gives audited custom controls at least 48 logical units of touch space; larger accessibility text, screen-reader order, and native rendering still need device review.
+
+In the current app, saved topics, reading progress, opened article copies, reminder choices, and journal entries stay on the device. iOS build 12 (1.0.0) includes the journal, optional local reflection and user-labeled practice reminders, the explicit reflection-to-journal handoff, all six build 10 feedback fixes, and the completed 15-cycle Program 3 source improvements. EAS build `c5f4f676-69be-4848-9ca7-d3a7e2aa0712` was built from source commit `643622c080034667aa027ffa0a890320af53bee6`. Apple's 10:57 UTC December 4 read showed upload `COMPLETE`, TestFlight `VALID`, and assignment to internal Family. The owner can now install and test it on the iPhone. Build 11 remains a previous valid internal build. Android build 6 is older than the current app source and has not been uploaded to Google Play. The app has no mobile sign-in, advertising, analytics SDK, or remote push service. Website reader accounts do not sign the person into this app.
+
+Journal text is kept in the app's local SQLite database. The app does not upload or sync entries. When Reflect opens Journal, it passes only a fixed prompt ID, not the prompt text or any personal writing; a person must tap **Add this reflection to your entry** to copy the prompt. Device backup settings may include app data, and there is no separate journal passcode; see the [journal privacy guide](../../docs/mobile/JOURNAL_PRIVACY.md) before using this feature. Build 11's explicit **Export** action streams entries in bounded batches to a temporary plain-text file, opens the operating system's share sheet, and attempts to remove the temporary file when sharing returns. Build 12 adds cursor-based paging for the journal list; native behavior still needs device verification. The destination may retain a separate copy.
 
 The app fetches public articles from `learnaboutjainism.com` over HTTPS. The hosting provider receives ordinary connection information when serving a request; the privacy policy explains what may be retained. The app does not ask for location, camera, microphone, or contacts. Android builds with the reminder module include the platform's notification and reboot-rescheduling permissions; the notification prompt is requested only when a person turns on and saves a reminder. No exact-alarm permission, APNs key, Firebase key, Expo push token, or server notification is used.
+
+If saved topics or reading progress cannot be read safely, the app does not treat the data as an empty list or write over it. It pauses changes, offers a reload action and a link to About for help, and resumes editing only after a successful read. If a save result is uncertain, reload first so the screen reflects what the device actually stored.
+
+The current app applies a fail-closed rule to saved reminder choices: an unreadable or incomplete record does not become an empty schedule, does not trigger cleanup of scheduled reminders, and cannot be edited until it reloads successfully. Reflect offers both reload and About help. These changes are in iOS build 11 and carried in build 12; Android build 6 predates them. Build 12 also includes tests for replacement, failed cleanup retry, and legacy-notification recovery through injected adapters. Verify native storage failure, reminder delivery, Reduce Motion, and screen-reader behavior on supported devices before wider release.
 
 ## Where things live
 
 - `src/app` — app screens and navigation
 - `src/components` — reusable screen pieces
-- `src/data/catalog.ts` — website topic index and reading paths
+- `src/data/catalog.ts` — in-app topic and reading-path index over the generated catalog
+- `src/data/generated/catalog.json` — generated app-only catalog projection; refresh with `npm run mobile:catalog:generate` after canonical website topic/path data changes
+- `scripts/generate-catalog.mjs` — checks IDs and references, builds that projection, and rejects stale data during CI/EAS builds
 - `src/lib/content.ts` — article download and offline cache
 - `src/lib/reading-state.tsx` — saved and completed reading stored on the device
+- `src/lib/journal-store.ts` and `src/app/journal.tsx` — local journal database and screen
+- `src/lib/reflection-reminders.ts`, `src/lib/reflection-reminder-operations.mjs`, `src/lib/reflection-choice-model.mjs`, `src/lib/reflection-form-model.mjs`, and `src/app/(tabs)/reflect.tsx` — reflection and practice reminders, with separate prompt, time, selection, and schedule rules
 - `src/lib/theme.ts` — app colors and spacing
+- [App colors and appearance](../../docs/mobile/THEMING.md) — how the source follows the phone's light/dark setting, contrast checks, and remaining device review
+- [Reader state guide](../../docs/mobile/READER_STATES.md) — plain-language loading, empty, offline, and recovery states
+- [Mobile performance notes](../../docs/mobile/PERFORMANCE.md) — reproducible Library search comparison and its limits
 - `assets` — app icon, splash screen, and store artwork
 - `app.json` — app name, bundle IDs, icons, and platform settings
 - `eas.json` — Expo cloud build profiles
@@ -50,7 +71,7 @@ The website and mobile app share one repository but have separate screens, relea
 
 You do not need to buy a 13-inch iPad. Your 2018 iPad can be used to check the iPad layout if its iPadOS version supports the installed app. Check **Settings → General → About** for the model and **Settings → General → Software Update** for available updates.
 
-Apple currently requires one screenshot for an iPhone with Dynamic Island and one for a 13-inch iPad for this universal app's App Store listing. That is a listing-image requirement, not a special device requirement for testing. A simulator or borrowed device can capture these images; no 13-inch iPad purchase is needed. From April 2027, Apple also plans to require iPhone Duo screenshots for apps built with the iOS 27.1 SDK or later, which includes build 8 if this release is still waiting then. Details and current blockers are in the [Apple release audit](../../docs/mobile/APPLE_RELEASE_AUDIT.md).
+Apple's screenshot requirements apply to the App Store listing, not to basic device testing. A simulator or borrowed device can capture store images; no 13-inch iPad purchase is needed to test the app. Check the [Apple release audit](../../docs/mobile/APPLE_RELEASE_AUDIT.md) for the current display sizes and future screenshot rules before preparing the listing.
 
 ## Common commands
 
@@ -60,6 +81,8 @@ Run these from the repository root:
 npm run mobile:start          # preview the app
 npm run mobile:lint           # check mobile code style
 npm run mobile:typecheck      # check TypeScript types
+  npm run mobile:test:unit      # check local reading, reminder, and journal rules
+npm run mobile:catalog:check  # ensure topic/path data matches the website source
 npm run mobile:assets         # regenerate the app icon and splash images
 npm run mobile:build:ios      # request a signed iOS cloud build
 npm run mobile:build:android  # request a signed Android cloud build
@@ -79,4 +102,4 @@ The npm audit identified a moderate `minimatch` advisory in Expo's build-time `@
 
 ## Planned features
 
-The first local reminder implementation is in iOS build 8, pending physical-device and content review. User-led samayik support, private journaling, and account-based personalization remain future work. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).
+Build 11 includes optional local reminders and an on-device journal. A sourced practice guide or timer and account-based personalization remain future work; those features need source research, privacy review, and feedback from Jain readers before release. Their release order, Jain-informed design principles, and privacy guardrails are in the [product plan](../../docs/mobile/PRODUCT_PLAN.md).
