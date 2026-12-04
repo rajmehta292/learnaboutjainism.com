@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
   AppState,
@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   View,
+  type TextInputInstance,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
@@ -50,6 +51,7 @@ function categoryLabel(category: JournalCategory) {
 
 export default function JournalScreen() {
   const { reflectionId } = useLocalSearchParams<{ reflectionId?: string }>();
+  const bodyInputRef = useRef<TextInputInstance>(null);
   const linkedReflection = typeof reflectionId === "string"
     ? dailyReflections.find((reflection) => reflection.id === reflectionId) ?? null
     : null;
@@ -290,7 +292,7 @@ export default function JournalScreen() {
   }
 
   return (
-    <Page>
+    <Page keyboardAware>
       {!foreground ? (
         <View style={styles.hiddenNotice}>
           <Eyebrow>Journal privacy</Eyebrow>
@@ -325,61 +327,70 @@ export default function JournalScreen() {
             ) : null}
           </View>
 
-          <Text style={styles.fieldLabel}>A title (optional)</Text>
-          <TextInput
-            accessibilityLabel="Journal entry title, optional"
-            value={title}
-            onChangeText={setTitle}
-            editable={!saving}
-            placeholder="Give this note a name"
-            maxLength={JOURNAL_TITLE_LIMIT}
-            returnKeyType="next"
-            style={styles.titleInput}
-          />
+          <View style={styles.editorCard}>
+            <Text style={styles.fieldLabel}>A title (optional)</Text>
+            <TextInput
+              accessibilityLabel="Journal entry title, optional"
+              accessibilityHint="Press Next to move into the journal entry."
+              value={title}
+              onChangeText={setTitle}
+              editable={!saving}
+              placeholder="Give this note a name"
+              maxLength={JOURNAL_TITLE_LIMIT}
+              returnKeyType="next"
+              onSubmitEditing={() => bodyInputRef.current?.focus()}
+              style={styles.titleInput}
+            />
 
-          <Text style={styles.fieldLabel}>What would you like to remember?</Text>
-          <TextInput
-            accessibilityLabel="Journal entry"
-            value={body}
-            onChangeText={setBody}
-            editable={!saving}
-            placeholder="Write in your own words…"
-            maxLength={JOURNAL_BODY_LIMIT}
-            multiline
-            textAlignVertical="top"
-            style={styles.bodyInput}
-          />
-          <Text style={styles.characterCount}>{body.length.toLocaleString()} / {JOURNAL_BODY_LIMIT.toLocaleString()}</Text>
+            <Text style={styles.fieldLabel}>What would you like to remember?</Text>
+            <TextInput
+              ref={bodyInputRef}
+              accessibilityLabel="Journal entry"
+              value={body}
+              onChangeText={setBody}
+              editable={!saving}
+              placeholder="Write in your own words…"
+              maxLength={JOURNAL_BODY_LIMIT}
+              multiline
+              submitBehavior="newline"
+              textAlignVertical="top"
+              style={styles.bodyInput}
+            />
+            <Text style={styles.characterCount}>{body.length.toLocaleString()} / {JOURNAL_BODY_LIMIT.toLocaleString()}</Text>
 
-          <Text style={styles.fieldLabel}>Add a label (optional)</Text>
-          <View accessibilityRole="radiogroup" accessibilityLabel="Journal entry label" style={styles.categoryList}>
-            {categories.map((item) => {
-              const selected = category === item.id;
-              return (
-                <Pressable
-                  key={item.id}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: selected }}
-                  onPress={() => setCategory(item.id)}
-                  disabled={saving}
-                  style={[styles.categoryChoice, selected && styles.categoryChoiceSelected, saving && styles.disabled]}
-                >
-                  <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{item.label}</Text>
-                </Pressable>
-              );
-            })}
+            <Text style={styles.fieldLabel}>Add a label (optional)</Text>
+            <View accessibilityRole="radiogroup" accessibilityLabel="Journal entry label" style={styles.categoryList}>
+              {categories.map((item) => {
+                const selected = category === item.id;
+                return (
+                  <Pressable
+                    key={item.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: selected }}
+                    onPress={() => setCategory(item.id)}
+                    disabled={saving}
+                    style={[styles.categoryChoice, selected && styles.categoryChoiceSelected, saving && styles.disabled]}
+                  >
+                    <Text style={[styles.categoryText, selected && styles.categoryTextSelected]}>{item.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {category === "samayika" ? (
+              <Text style={styles.helperText}>Sāmāyika is practiced in different ways. Use the form and guidance you follow in your own Jain tradition.</Text>
+            ) : null}
           </View>
-          {category === "samayika" ? (
-            <Text style={styles.helperText}>Sāmāyika is practiced in different ways. Use the form and guidance you follow in your own Jain tradition.</Text>
-          ) : null}
 
-          <Pressable accessibilityRole="button" onPress={addTodayPrompt} disabled={saving} style={[styles.promptButton, saving && styles.disabled]}>
-            <Text style={styles.promptButtonText}>{linkedReflection ? "Add this reflection to your entry" : "Add today’s reflection prompt"}</Text>
-          </Pressable>
-
-          <Pressable accessibilityRole="button" onPress={() => { void saveEntry(); }} disabled={saving || loadingMore || exporting} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, (saving || loadingMore || exporting) && styles.disabled]}>
-            <Text style={styles.saveButtonText}>{saving ? "Saving…" : editingId === null ? "Save entry" : "Save changes"}</Text>
-          </Pressable>
+          <View style={styles.editorActions}>
+            <Text style={styles.actionsTitle}>Save when you’re ready</Text>
+            <Text style={styles.actionsDescription}>You can include a reflection prompt if it is helpful.</Text>
+            <Pressable accessibilityRole="button" onPress={addTodayPrompt} disabled={saving} style={[styles.promptButton, saving && styles.disabled]}>
+              <Text style={styles.promptButtonText}>{linkedReflection ? "Add this reflection to your entry" : "Add today’s reflection prompt"}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityState={{ busy: saving, disabled: saving || loadingMore || exporting }} onPress={() => { void saveEntry(); }} disabled={saving || loadingMore || exporting} style={({ pressed }) => [styles.saveButton, pressed && styles.pressed, (saving || loadingMore || exporting) && styles.disabled]}>
+              <Text style={styles.saveButtonText}>{saving ? "Saving…" : editingId === null ? "Save entry" : "Save changes"}</Text>
+            </Pressable>
+          </View>
           {message ? <Text accessibilityRole="status" style={styles.status}>{message}</Text> : null}
 
           <View style={styles.entriesHeading}>
@@ -450,13 +461,17 @@ const styles = StyleSheet.create({
   promptContextTitle: { color: colors.ink, fontFamily: "serif", fontSize: 19, lineHeight: 25, marginTop: 6 },
   promptContextBody: { color: colors.quiet, fontSize: 14, lineHeight: 21, marginTop: 6 },
   editorHeading: { alignItems: "center", flexDirection: "row", justifyContent: "space-between", marginTop: spacing.section, marginBottom: 12 },
+  editorCard: { backgroundColor: colors.stone, borderRadius: 14, padding: 15 },
+  editorActions: { backgroundColor: colors.stone, borderRadius: 14, marginTop: 12, padding: 15 },
+  actionsTitle: { color: colors.ink, fontSize: 15, fontWeight: "700" },
+  actionsDescription: { color: colors.quiet, fontSize: 13, lineHeight: 19, marginTop: 4 },
   sectionTitle: { color: colors.ink, fontFamily: "serif", fontSize: 24, lineHeight: 31 },
   fieldLabel: { color: colors.ink, fontSize: 14, fontWeight: "700", marginTop: 14, marginBottom: 7 },
   titleInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 48, paddingHorizontal: 13, fontSize: 15 },
   bodyInput: { backgroundColor: colors.paper, borderColor: colors.line, borderWidth: 1, borderRadius: 10, color: colors.ink, minHeight: 160, padding: 13, fontSize: 15, lineHeight: 23 },
   characterCount: { color: colors.quiet, fontSize: 11, textAlign: "right", marginTop: 5 },
   categoryList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  categoryChoice: { minHeight: 42, justifyContent: "center", borderColor: colors.line, borderWidth: 1, borderRadius: 22, backgroundColor: colors.paper, paddingHorizontal: 13 },
+  categoryChoice: { minHeight: 44, justifyContent: "center", borderColor: colors.line, borderWidth: 1, borderRadius: 22, backgroundColor: colors.paper, paddingHorizontal: 13 },
   categoryChoiceSelected: { backgroundColor: colors.leaf, borderColor: colors.leaf },
   categoryText: { color: colors.quiet, fontSize: 12, fontWeight: "600" },
   categoryTextSelected: { color: colors.white },
