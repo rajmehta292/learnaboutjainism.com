@@ -36,7 +36,7 @@ export async function applyReminderSettingsTransaction({
 }) {
   const next = normalizeReminderSettings(proposed, validThemeIds);
   const currentSettings = normalizeReminderSettings(current, validThemeIds);
-  if (next.enabled && (!next.weekdays.length || (!next.themes.length && !next.samayikaReminder))) {
+  if (proposed?.enabled === true && (!next.weekdays.length || (!next.reflectionReminder && !next.samayikaReminder))) {
     throw new Error("Choose at least one day and one kind of reminder before saving.");
   }
 

@@ -85,6 +85,23 @@ function nextSettings(weekdays) {
   return settings({ weekdays, scheduledNotificationIds: ["old-1"] });
 }
 
+test("selected themes alone cannot activate a reminder after the reminder kind is cleared", async () => {
+  const fake = harness();
+  await assert.rejects(
+    applyReminderSettingsTransaction({
+      proposed: { ...settings(), enabled: true, reflectionReminder: false, samayikaReminder: false },
+      current: fake.savedSettings,
+      validThemeIds: themeIds,
+      ...fake,
+    }),
+    /one kind of reminder/,
+  );
+
+  assert.deepEqual([...fake.reminders.keys()], ["old-1"]);
+  assert.deepEqual(fake.savedSettings.scheduledNotificationIds, ["old-1"]);
+  assert.deepEqual(fake.events, []);
+});
+
 test("repeated replacement keeps one active schedule and persists the new IDs before cancelling old ones", async () => {
   const fake = harness();
   const first = await applyReminderSettingsTransaction({

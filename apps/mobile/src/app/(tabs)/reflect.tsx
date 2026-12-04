@@ -52,6 +52,7 @@ export default function ReflectScreen() {
   const [message, setMessage] = useState("");
   const [chosenReflectionId, setChosenReflectionId] = useState<string | null>(null);
   const canEdit = ready && !loadError && !saving;
+  const canEditReminder = canEdit && Platform.OS !== "web";
 
   useEffect(() => {
     let active = true;
@@ -105,7 +106,7 @@ export default function ReflectScreen() {
     setMessage("");
     try {
       if (Platform.OS !== "web" && draft.enabled) {
-        if (draft.weekdays.length === 0 || (draft.themes.length === 0 && !draft.samayikaReminder)) {
+        if (draft.weekdays.length === 0 || (!draft.reflectionReminder && !draft.samayikaReminder)) {
           setMessage("Choose at least one day and one kind of reminder first.");
           return;
         }
@@ -185,8 +186,8 @@ export default function ReflectScreen() {
       <Text accessibilityRole="header" style={styles.title}>Reflect</Text>
       <Text style={styles.intro}>Choose a reflection, write privately, or set a local reminder for a practice you already follow. These are separate choices; a reminder is scheduled only after you turn it on and save.</Text>
 
-      <Text accessibilityRole="header" style={styles.subhead}>Themes for the daily prompt</Text>
-      <Text style={styles.helper}>Choose one or more themes for the prompt shown on Study. Clear every choice to draw from all five themes.</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>Themes for reflection prompts</Text>
+      <Text style={styles.helper}>Choose which contemporary questions appear in Reflect and on Study. Clear every choice to use all five themes. Themes do not turn on a reminder or choose a religious practice.</Text>
       <View style={styles.themeList}>
         {reflectionThemes.map((theme) => {
           const selected = draft.themes.includes(theme.id);
@@ -276,7 +277,7 @@ export default function ReflectScreen() {
       </View>
 
       <Text accessibilityRole="header" style={styles.sectionTitle}>Choose your reminders</Text>
-      <Text style={styles.helper}>Nothing is scheduled unless you choose a time, at least one day and one kind of reminder, turn reminders on, and save.</Text>
+      <Text style={styles.helper}>Choose a daily reflection prompt, one reminder for a practice you already follow, or both. They share the days and time selected here.</Text>
 
       {loadError ? (
         <View style={styles.recoveryCard}>
@@ -306,27 +307,27 @@ export default function ReflectScreen() {
       <View style={styles.settingCard}>
         <View style={styles.switchRow}>
           <View style={styles.switchCopy}>
-            <Text style={styles.settingTitle}>Daily reflection reminders</Text>
-            <Text style={styles.settingDescription}>A gentle local notification at the time you choose.</Text>
+            <Text style={styles.settingTitle}>Local reminders</Text>
+            <Text style={styles.settingDescription}>One general notification at the days and time you choose.</Text>
           </View>
           <Switch
-            accessibilityLabel="Turn daily reflection reminders on or off"
+            accessibilityLabel="Turn local reminders on or off"
             value={draft.enabled}
             onValueChange={(enabled) => { setDraft((value) => ({ ...value, enabled })); setMessage(""); }}
-            disabled={!canEdit || Platform.OS === "web"}
+            disabled={!canEditReminder}
             trackColor={{ false: palette.divider, true: palette.accent }}
           />
         </View>
-        <Text style={styles.privacyNote}>The lock-screen message stays general. Your selected themes, practice label, and schedule stay on this device and are not sent to the website.</Text>
+      <Text style={styles.privacyNote}>The lock-screen message stays general. Your reminder choices, themes, practice label, and schedule stay on this device and are not sent to the website.</Text>
       </View>
 
       <Text accessibilityRole="header" style={styles.subhead}>Time</Text>
       <View style={styles.timeCard}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" disabled={!canEdit} onPress={() => changeTime(-15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes earlier" disabled={!canEditReminder} onPress={() => changeTime(-15)} style={[styles.timeAdjust, !canEditReminder && styles.disabled]}>
           <Text style={styles.timeAdjustText}>− 15 min</Text>
         </Pressable>
         <Text accessibilityLabel={`Reminder time ${formatClockTime(draft.hour, draft.minute)}`} style={styles.time}>{formatClockTime(draft.hour, draft.minute)}</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes later" disabled={!canEdit} onPress={() => changeTime(15)} style={[styles.timeAdjust, !canEdit && styles.disabled]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set reminder 15 minutes later" disabled={!canEditReminder} onPress={() => changeTime(15)} style={[styles.timeAdjust, !canEditReminder && styles.disabled]}>
           <Text style={styles.timeAdjustText}>+ 15 min</Text>
         </Pressable>
       </View>
@@ -342,9 +343,9 @@ export default function ReflectScreen() {
               accessibilityRole="checkbox"
               accessibilityLabel={day.full}
               accessibilityState={{ checked: selected }}
-              disabled={!canEdit}
+              disabled={!canEditReminder}
               onPress={() => { setDraft((value) => ({ ...value, weekdays: toggleSelection(value.weekdays, day.id).sort((a, b) => a - b) })); setMessage(""); }}
-              style={[styles.dayChoice, selected && styles.choiceSelected, !canEdit && styles.disabled]}
+              style={[styles.dayChoice, selected && styles.choiceSelected, !canEditReminder && styles.disabled]}
             >
               <Text style={[styles.dayText, selected && styles.choiceTextSelected]}>{day.short}</Text>
             </Pressable>
@@ -352,20 +353,36 @@ export default function ReflectScreen() {
         })}
       </View>
 
-      <Text accessibilityRole="header" style={styles.subhead}>Practice reminder</Text>
+      <Text accessibilityRole="header" style={styles.subhead}>Reminder types</Text>
       <View style={styles.settingCard}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel="Remind me about a daily reflection prompt"
+          accessibilityHint="Uses your selected themes to shape the prompt. It does not choose or prescribe a Jain practice."
+          accessibilityState={{ checked: draft.reflectionReminder }}
+          disabled={!canEditReminder}
+          onPress={() => { setDraft((value) => ({ ...value, reflectionReminder: !value.reflectionReminder })); setMessage(""); }}
+          style={[styles.switchRow, !canEditReminder && styles.disabled]}
+        >
+          <View style={styles.switchCopy}>
+            <Text style={styles.settingTitle}>A daily reflection prompt</Text>
+            <Text style={styles.settingDescription}>A general reminder to open a contemporary, source-linked question.</Text>
+          </View>
+          <Text style={styles.checkmark}>{draft.reflectionReminder ? "✓" : "○"}</Text>
+        </Pressable>
+        <View style={styles.choiceDivider} />
         <Pressable
           accessibilityRole="checkbox"
           accessibilityLabel="Remind me about a practice I choose"
           accessibilityHint="Adds a general local reminder for your own practice, such as Sāmāyika or Samayik."
           accessibilityState={{ checked: draft.samayikaReminder }}
-          disabled={!canEdit}
+          disabled={!canEditReminder}
           onPress={() => { setDraft((value) => ({ ...value, samayikaReminder: !value.samayikaReminder })); setMessage(""); }}
-          style={[styles.switchRow, !canEdit && styles.disabled]}
+          style={[styles.switchRow, !canEditReminder && styles.disabled]}
         >
           <View style={styles.switchCopy}>
             <Text style={styles.settingTitle}>A practice I choose</Text>
-            <Text style={styles.settingDescription}>Set one reminder for your own practice, such as Sāmāyika / Samayik. Choose its name, days, and time below.</Text>
+            <Text style={styles.settingDescription}>Set one reminder for a practice you already follow, such as Sāmāyika / Samayik. Its optional name stays private.</Text>
           </View>
           <Text style={styles.checkmark}>{draft.samayikaReminder ? "✓" : "○"}</Text>
         </Pressable>
@@ -378,7 +395,7 @@ export default function ReflectScreen() {
               onChangeText={(practiceLabel) => { setDraft((value) => ({ ...value, practiceLabel })); setMessage(""); }}
               maxLength={60}
               placeholder="For example, Sāmāyika / Samayik"
-              editable={canEdit}
+              editable={canEditReminder}
               style={styles.practiceInput}
             />
             <Text style={styles.privacyNote}>Choose the practice and guidance that fit your tradition. This app does not prescribe a ritual or duration. The name stays on this device and is never shown in the notification.</Text>
@@ -424,7 +441,8 @@ function createStyles(palette: AppPalette) {
     sectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 25, lineHeight: 32, marginTop: spacing.section },
     helper: { color: palette.textSecondary, fontSize: 13, lineHeight: 20, marginTop: 6 },
     settingCard: { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.divider, borderRadius: 14, padding: 15, marginTop: 14 },
-    switchRow: { alignItems: "center", flexDirection: "row", gap: 12 },
+    switchRow: { alignItems: "center", flexDirection: "row", gap: 12, minHeight: MIN_TOUCH_TARGET_SIZE },
+    choiceDivider: { borderTopWidth: 1, borderTopColor: palette.divider, marginVertical: 14 },
     switchCopy: { flex: 1 },
     settingTitle: { color: palette.textPrimary, fontWeight: "700", fontSize: 15 },
     settingDescription: { color: palette.textSecondary, fontSize: 13, lineHeight: 19, marginTop: 4 },

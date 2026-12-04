@@ -6,6 +6,7 @@ export type ReminderSettingsModel = {
   minute: number;
   weekdays: number[];
   themes: ReflectionThemeId[];
+  reflectionReminder: boolean;
   samayikaReminder: boolean;
   practiceLabel: string;
   scheduledNotificationIds: string[];

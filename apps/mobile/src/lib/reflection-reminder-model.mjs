@@ -7,6 +7,7 @@ export function createEmptyReminderSettings() {
     minute: 0,
     weekdays: [],
     themes: [],
+    reflectionReminder: false,
     samayikaReminder: false,
     practiceLabel: "",
     scheduledNotificationIds: [],
@@ -35,6 +36,7 @@ export function parseReminderSettings(raw, validThemeIds) {
     || typeof value.enabled !== "boolean"
     || !Array.isArray(value.weekdays)
     || !Array.isArray(value.themes)
+    || (value.reflectionReminder !== undefined && typeof value.reflectionReminder !== "boolean")
     || typeof value.samayikaReminder !== "boolean"
     || !Array.isArray(value.scheduledNotificationIds)
     || !Array.isArray(value.pendingCancellationIds)
@@ -69,10 +71,14 @@ export function normalizeReminderSettings(value, validThemeIds) {
   const themes = Array.isArray(record.themes)
     ? [...new Set(record.themes.filter((theme) => typeof theme === "string" && allowedThemes.has(theme)))]
     : [];
+  // Older settings used a selected theme as an implicit prompt-reminder choice.
+  const reflectionReminder = typeof record.reflectionReminder === "boolean"
+    ? record.reflectionReminder
+    : themes.length > 0;
   const samayikaReminder = record.samayikaReminder === true;
   const enabled = record.enabled === true
     && weekdays.length > 0
-    && (themes.length > 0 || samayikaReminder);
+    && (reflectionReminder || samayikaReminder);
   const scheduledNotificationIds = uniqueStrings(record.scheduledNotificationIds);
   const pendingCancellationIds = uniqueStrings(record.pendingCancellationIds);
 
@@ -82,6 +88,7 @@ export function normalizeReminderSettings(value, validThemeIds) {
     minute: Number.isInteger(record.minute) && record.minute >= 0 && record.minute <= 59 ? record.minute : 0,
     weekdays,
     themes,
+    reflectionReminder,
     samayikaReminder,
     practiceLabel: typeof record.practiceLabel === "string"
       ? record.practiceLabel.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 60)

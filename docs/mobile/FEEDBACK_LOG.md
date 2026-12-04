@@ -120,6 +120,8 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 **Scope limit:** This pass remains a reminder, not a ritual guide, timer, practice tracker, or multi-routine planner. Additional planning needs Jain-reader research and an explicit data/scheduling design before implementation.
 
+**Later source clarification:** The next improvement pass makes the daily prompt reminder an explicit choice, separate from prompt themes and the single optional personal-practice reminder. Both types share one schedule, and notifications remain generic. This source change is not part of build 11 and does not expand into multi-routine planning without Jain-reader review.
+
 **Current status:** All six build 10 report themes have source-level responses and are included in iOS build 11. Apple reports the upload `COMPLETE`, build `VALID`, and assignment to internal Family. No report is marked device-verified until the owner installs and checks build 11.
 
 ## How new feedback is handled

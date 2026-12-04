@@ -11,7 +11,9 @@ import {
 const themes = ["ahimsa", "anekantavada", "aparigraha"];
 
 test("a missing reminder record is a fresh disabled choice", () => {
-  assert.equal(parseReminderSettings(null, themes).enabled, false);
+  const settings = parseReminderSettings(null, themes);
+  assert.equal(settings.enabled, false);
+  assert.equal(settings.reflectionReminder, false);
 });
 
 test("unreadable reminder records fail closed instead of becoming empty choices", () => {
@@ -50,7 +52,66 @@ test("a complete persisted reminder record retains its choices", () => {
   assert.equal(settings.enabled, true);
   assert.deepEqual(settings.weekdays, [1, 3]);
   assert.deepEqual(settings.themes, ["ahimsa"]);
+  assert.equal(settings.reflectionReminder, true);
   assert.deepEqual(settings.scheduledNotificationIds, ["reminder-1"]);
+});
+
+test("old practice-only settings migrate without enabling a prompt reminder", () => {
+  const settings = parseReminderSettings(JSON.stringify({
+    enabled: true,
+    hour: 8,
+    minute: 0,
+    weekdays: [1],
+    themes: [],
+    samayikaReminder: true,
+    practiceLabel: "My practice",
+    scheduledNotificationIds: ["practice-reminder"],
+    pendingCancellationIds: [],
+  }), themes);
+
+  assert.equal(settings.enabled, true);
+  assert.equal(settings.reflectionReminder, false);
+  assert.equal(settings.samayikaReminder, true);
+  assert.equal(settings.practiceLabel, "My practice");
+});
+
+test("an explicit prompt-reminder choice is independent of selected themes", () => {
+  const enabled = parseReminderSettings(JSON.stringify({
+    enabled: true,
+    hour: 8,
+    minute: 0,
+    weekdays: [1],
+    themes: [],
+    reflectionReminder: true,
+    samayikaReminder: false,
+    practiceLabel: "",
+    scheduledNotificationIds: ["prompt-reminder"],
+    pendingCancellationIds: [],
+  }), themes);
+  const disabled = normalizeReminderSettings({
+    enabled: false,
+    weekdays: [],
+    themes: ["ahimsa"],
+    reflectionReminder: false,
+    samayikaReminder: false,
+  }, themes);
+
+  assert.equal(enabled.reflectionReminder, true);
+  assert.deepEqual(enabled.themes, []);
+  assert.equal(disabled.reflectionReminder, false);
+  assert.equal(disabled.enabled, false);
+});
+
+test("a malformed prompt-reminder value is rejected instead of guessed", () => {
+  assert.throws(() => parseReminderSettings(JSON.stringify({
+    enabled: false,
+    weekdays: [],
+    themes: [],
+    reflectionReminder: "yes",
+    samayikaReminder: false,
+    scheduledNotificationIds: [],
+    pendingCancellationIds: [],
+  }), themes), /unsupported format/);
 });
 
 test("normalization validates choices and removes duplicate or malformed values", () => {
@@ -72,6 +133,7 @@ test("normalization validates choices and removes duplicate or malformed values"
     minute: 31,
     weekdays: [1, 3],
     themes: ["ahimsa"],
+    reflectionReminder: true,
     samayikaReminder: false,
     practiceLabel: "Samayik  note",
     scheduledNotificationIds: ["old-id"],
