@@ -214,6 +214,23 @@ The build is source-clean by automated checks; this cycle does not claim product
 
 The preview gives a reader a concrete place to begin while preserving the distinction between a topic index and a reviewed account of Jain teachings.
 
+### UI06 — Library scan density and metadata rhythm (December 3, 2026)
+
+| Pass | Review question | Result |
+| --- | --- | --- |
+| 1. Density | Did adding the preview create an unnecessary third text line on every subject? | The count and first-topic cue now share one secondary line. |
+| 2. Readability | Are title and metadata hierarchy still distinct? | Subject title remains 16-point semibold; secondary count/preview remains 12-point muted text. |
+| 3. Long labels | Can a long first-topic title be read completely? | Metadata uses natural wrapping, with no line cap or fixed row height. |
+| 4. Row rhythm | Do subject rows reserve enough touch and icon space? | A 72-point minimum row and 12-point vertical padding keep a consistent baseline; the full row remains tappable. |
+| 5. Expansion | Did the compact overview change expanded topic content? | No. Topic order, topic rows, and the close control are unchanged. |
+| 6. State clarity | Is only the current subject expanded, with an announced state? | The screen still stores one expanded domain ID and exposes `accessibilityState.expanded`. |
+| 7. Motion | Does list motion still honor Reduce Motion and Android Back? | Existing motion guard and BackHandler behavior are unchanged. |
+| 8. Accessible context | Does the semantic label remain more complete than the compact visual line? | It announces the subject, singular/plural topic count, and first-topic orientation. |
+| 9. Regression gate | Did current workspace checks pass? | Mobile tests 44/44, lint/typecheck/catalog check, iOS/Android/web export, root lint/typecheck, account tests 57/57, and website build pass. |
+| 10. Device proof | Has row wrapping and spacing been checked at large text on a device? | No. This remains open for iPhone/iPad and VoiceOver/TalkBack review; build 9 is older. |
+
+The adjustment is a source-level density refinement. It does not claim pixel-accurate native appearance.
+
 Keep device checks marked outstanding until someone tests the exact candidate on real hardware. The migration schema has been checked locally and the live production schema was read without changing it.
 
 Snapshot recorded at 12:02 UTC on December 3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, `npm run site:audit`, `npx expo install --check`, `npx expo-doctor`, and `npm audit` passed. The static audit checked 10,309 exported files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The three localized home exports contain their Coming Soon section. English, Hindi, and Gujarati had matching message-key paths (335 paths); the six reading-path IDs matched across all three locales. At that snapshot, CSV checks found 18 unique backlog tasks and 14 release-tracker records. The preferences migration passed a local SQLite schema, JSON constraint, insert/read, and account-delete cascade check. A read-only production D1 schema check found no `reader_preferences` table, so this migration is not live and the account preference feature must not be described as available. At 11:59 UTC, Apple still showed iOS build 8 `VALID` and internal-only; the read-only EAS refresh confirmed the latest iOS build is 8 and Android build is 5, both from earlier commits than the current branch. The root override pins only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; `npm audit` reports zero vulnerabilities and local iOS fingerprint generation passes. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. Production currently has the mobile section, but not the latest source body copy; this was checked on all three routes at 11:44 UTC. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).

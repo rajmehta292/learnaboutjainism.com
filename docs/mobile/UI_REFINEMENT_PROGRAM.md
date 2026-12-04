@@ -68,7 +68,7 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01–UI05 are complete; UI06 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again.
+**Progress:** UI01–UI06 are complete; UI07 is next. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed `purpose`, and the generated projection now excludes it again.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
@@ -77,8 +77,8 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 | UI03 | D | Redesign reading-path topic sequence as open, numbered rows with clear separators. |
 | UI04 | C | Restore the mobile catalog's reader-facing allowlist and prevent editorial purpose text from leaking into the app. **Complete.** |
 | UI05 | A | Add a compact, clearly labeled subject preview derived from visible topic titles/counts; do not invent doctrinal copy. **Complete.** |
-| UI06 | E | Improve Library spacing, expansion state, and visual scan order. |
-| UI07 | D | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. |
+| UI06 | E | Improve Library spacing, expansion state, and visual scan order. **Complete.** |
+| UI07 | D | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. **Next.** |
 | UI08 | B | Add responsive maximum reading width to the shared page shell. |
 | UI09 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. |
 | UI10 | C | Introduce a tested semantic palette and make the app follow system appearance. |
