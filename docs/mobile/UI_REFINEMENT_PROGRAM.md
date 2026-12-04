@@ -1,0 +1,95 @@
+# Mobile UI refinement program
+
+This is the workspace-specific plan for the new mobile improvement pass. It resumes the existing Expo app and its completed 15-cycle engineering program; it does not restart or overwrite that history.
+
+## Goal
+
+Make the Learn About Jainism app calmer to scan, easier to use with larger text, and more consistent across iPhone, iPad, and Android. Start with the new Build 9 screenshots, then inspect the rest of the app for related issues that a single screenshot would not reveal. Keep the product local-first and Jain-informed: explain differences without presenting one community's practice as universal, and do not add streak pressure or unnecessary data collection.
+
+## Confirmed product and architecture
+
+- Expo SDK 58, React Native 0.88, and Expo Router provide one native app codebase for iOS/iPadOS and Android.
+- `apps/mobile/src/app` contains Study, Library, My study, Reflect, About, Topic, Path, Journal, and not-found screens. `Page`, `TopicRow`, and `SectionHeading` are shared UI components.
+- Website `src/data/ontology.json` and `src/data/learningPaths.json` remain canonical. The mobile app reads a generated local projection, checked by CI and the EAS pre-install hook.
+- Build 9 is an earlier signed artifact. New source changes require a later native build to be seen on device. This program does not upload, assign, or submit a store build.
+- Existing website/account backend, local journal, saved-state, reminder, offline article, and privacy boundaries must remain intact.
+
+## Phase 0 findings
+
+### Evidence from Build 9
+
+On December 4, 2026, a read-only App Store Connect pull found one new Build 9 screenshot-feedback report with two images. It says expanded Library rows feel cramped, chevrons appear on the wrong line, subject areas need brief descriptions, and the reading-path sequence still looks boxed in. Both screenshots confirm the misaligned list rows and the heavy border around the path sequence. A privacy-safe summary is in [the feedback log](FEEDBACK_LOG.md); screenshots remain in local app data and are not stored in Git. The same pull found no crash reports.
+
+### Code-level causes and issues to check
+
+1. `TopicRow` has a horizontal row style, but the actual Build 9 screenshot still places the symbol below each title. The icon needs its own fixed trailing layout slot, and regression work must account for text wrapping and larger accessibility fonts. Source/layout checks cannot prove native rendering, so hardware evidence remains a release gate.
+2. The reading-path detail screen still puts every topic row in one rounded, bordered wrapper. Its step number is absolutely positioned outside the row's layout, so long or enlarged text can collide with it. The home screen already uses open rows; the detail screen needs the same visual language and an in-flow step number.
+3. Each canonical ontology domain has a `purpose` string, but the generated mobile projection omits it. That is an existing editorial summary we can show without generating new claims.
+4. Library search caps rendered rows at 80 and displays `80+` whenever the visible count equals 80, even if exactly 80 topics match. The match count and rendered-row limit should be separate and truthful.
+5. `Page` uses phone-sized horizontal margins but no reading-width limit. On a wide iPad window, long text lines may become difficult to follow. Adapt to available width instead of device name or orientation.
+6. `app.json` forces `userInterfaceStyle` to `light`; the palette is a single fixed set of light values. Dark appearance needs an intentional semantic palette across surfaces, text, controls, errors, and navigation, not a partial background swap.
+7. Layouts use text scaling by default, but there is no systematic proof that trailing icons, compact controls, tabs, or card rows remain usable at the largest settings. Tab labels and meaningful icons need special review.
+8. Current regression coverage has 37 mobile unit tests, but no native visual-test harness or available iOS simulator on this Windows workstation. The screenshots are device evidence for the old build, not validation of future source.
+
+### Competitive and platform design baseline
+
+The earlier [engineering strategy report](../ENGINEERING_STRATEGY_REPORT.md) already compares Jain eBooks, Jain eLibrary, Jainism World, Jain Sadhana, Sefaria, YouVersion, and SuttaCentral using published product descriptions; it does not claim hands-on testing. For this pass, the useful category standard is a readable, clearly grouped learning list with predictable navigation and honest source context. Learn About Jainism can distinguish itself with concise Jain-specific subject orientation, transparent review status, and user-controlled study tools without copying devotional or streak mechanics.
+
+Implementation decisions follow current first-party guidance: Apple's [layout guidance](https://developer.apple.com/design/human-interface-guidelines/layout) says layouts should adapt to window size and larger text, and that adjacent elements may need to stack; Apple's [typography guidance](https://developer.apple.com/design/human-interface-guidelines/typography) advises preserving hierarchy and minimizing truncation as Dynamic Type grows; Apple's [lists and tables guidance](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) recommends rows for scan-friendly text and disclosure indicators for hierarchy. React Native documents how row direction and `flexShrink` affect wrapping in [Flexbox](https://reactnative.dev/docs/flexbox) and how `allowFontScaling` and `maxFontSizeMultiplier` behave in [Text](https://reactnative.dev/docs/text). These are design inputs; final native rendering still needs a device check.
+
+## Ranked 20-item backlog
+
+Scores use `(user/competitive leverage × architecture impact) / implementation risk`, each input scored 1–5. Scores guide selection; a genuine dependency or evidence-driven cancellation can reorder an item.
+
+| Rank | Item | Pillar | Leverage | Architecture | Risk | Score |
+| ---: | --- | :---: | ---: | ---: | ---: | ---: |
+| 1 | Keep topic chevrons at the trailing edge when titles wrap or text is enlarged | E | 5 | 4 | 2 | 10.0 |
+| 2 | Remove the reading-path outline and place step numbers inside each row | E | 5 | 3 | 2 | 7.5 |
+| 3 | Reuse canonical subject purpose as short Library descriptions | B | 5 | 3 | 2 | 7.5 |
+| 4 | Improve Journal keyboard flow, editor layout, and action grouping | E | 5 | 3 | 2 | 7.5 |
+| 5 | Validate color contrast for both palettes and disabled/status states | C | 5 | 3 | 2 | 7.5 |
+| 6 | Add a complete semantic light/dark palette across the app | B | 5 | 4 | 3 | 6.7 |
+| 7 | Apply dark colors to every screen and system/navigation surface | E | 5 | 4 | 3 | 6.7 |
+| 8 | Make Library search counts truthful while keeping result rendering bounded | D | 4 | 3 | 2 | 6.0 |
+| 9 | Constrain reading width responsively for iPad and resizable windows | D | 4 | 3 | 2 | 6.0 |
+| 10 | Rework Study-path hierarchy and action feedback to match the open list style | A | 4 | 3 | 2 | 6.0 |
+| 11 | Audit Topic loading, offline, error, and source sections for scanability | E | 4 | 3 | 2 | 6.0 |
+| 12 | Align Saved/My study empty, populated, and storage-error states | C | 4 | 3 | 2 | 6.0 |
+| 13 | Audit notification status/empty/error copy for gentle, actionable recovery | C | 4 | 3 | 2 | 6.0 |
+| 14 | Test Reduce Motion and focus/announcement behavior after Library expansion | C | 4 | 3 | 2 | 6.0 |
+| 15 | Make large-text layout behavior intentional across navigation and forms | E | 4 | 4 | 3 | 5.3 |
+| 16 | Verify accessible tap targets, expanded state, labels, and icon/text contrast | C | 5 | 3 | 3 | 5.0 |
+| 17 | Measure largest category expansion/search cost before considering virtualization | D | 3 | 3 | 2 | 4.5 |
+| 18 | Establish design tokens for spacing, row shape, separators, and typography | B | 4 | 3 | 3 | 4.0 |
+| 19 | Create repeatable UI evidence and plain-language release notes for each fix | E | 4 | 2 | 2 | 4.0 |
+| 20 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 |
+
+## 15-cycle workspace-specific sequence
+
+Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Do not repeat store submission or production deployment as part of source-level UI work.
+
+| Cycle | Pillar | Focus |
+| ---: | :---: | --- |
+| UI01 | E | Stabilize topic row title/icon layout and row rhythm; test wrapped titles. |
+| UI02 | B | Add validated domain descriptions to the generated mobile catalog without changing canonical source. |
+| UI03 | D | Redesign reading-path topic sequence as open, numbered rows with clear separators. |
+| UI04 | A | Improve Library category summaries, spacing, expansion state, and visual scan order. |
+| UI05 | E | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. |
+| UI06 | B | Add responsive maximum reading width to the shared page shell. |
+| UI07 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. |
+| UI08 | C | Introduce a tested semantic palette and make the app follow system appearance. |
+| UI09 | E | Apply light/dark surface, border, icon, status, and navigation treatment throughout screens. |
+| UI10 | D | Adapt large text and narrow/wide layouts; preserve function during rotation/window resize. |
+| UI11 | C | Fix My study list, empty state, persistence error, and recovery affordances. |
+| UI12 | E | Refine Topic reader actions, content hierarchy, offline/loading/errors, and source presentation. |
+| UI13 | A | Refine Reflect and Journal form/layout/keyboard flows while preserving local-only behavior. |
+| UI14 | C | Run cross-screen accessibility/contrast/reduced-motion review and add practical regression checks. |
+| UI15 | E | Final polish, plain-language documentation, repeatable QA, release delta, and final build/export gate. |
+
+## Hard constraints
+
+- Keep website ontology/path files canonical; derive mobile labels from existing verified fields and do not invent topic summaries.
+- Keep local journal entries, reminder choices, and reading state on-device. Do not add analytics, push services, accounts, or new permissions to solve visual problems.
+- Do not change religious guidance or imply a universal Jain practice. Optional language and reader choice remain explicit.
+- Do not claim device verification based on TypeScript, web export, screenshots from an older build, or source inspection.
+- Do not submit an EAS build or store version as part of this UI program. Report exactly which source is newer than build 9 and what owner/device proof remains.

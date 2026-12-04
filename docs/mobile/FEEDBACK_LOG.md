@@ -50,6 +50,20 @@ A fresh App Store Connect feedback pull on December 3 found three additional scr
 
 The three build 5 reports are implemented in signed iOS build 8 and carried forward in build 9. Apple marked build 9 `VALID` on December 3, 2026; install and verify the exact build before an owner selects it for external TestFlight review. The **Close this subject** control was added after build 8 and is included in build 9.
 
+## December 4, 2026 — build 9
+
+A new read-only App Store Connect pull found one additional screenshot-feedback report for build 9 on an iPhone running iOS 27.2.1. It includes two screenshots. The pull found six screenshot reports total across builds 4, 5, and 9, and no crash-feedback reports. The two new screenshots were reviewed from the local app-data folder; raw images and personal/device details are not committed.
+
+### 6. Rework the expanded library and reading-path list
+
+**Request:** The expanded Library still feels cramped. Topic arrows appear below titles instead of aligned at the trailing edge. Subject areas such as Jainism basics would benefit from a short description. The ordered topic list inside a reading path still looks like one old-fashioned outlined box.
+
+**Screenshot evidence:** In the expanded Jainism basics list, the topic chevrons sit below the topic titles, consuming extra vertical space and making the rows hard to scan. The reading-path screenshot shows a single border enclosing the sequence, with step numbers positioned separately from topic rows.
+
+**Planned response:** Use a layout with a dedicated trailing icon area that stays aligned when text wraps; add short subject descriptions from the existing ontology `purpose` field rather than inventing summaries; present the reading-path steps as open rows with clear numbering and light separators. Review other app screens for the same dense, boxed, or misaligned pattern.
+
+**Still verify:** The screenshots come from an iPhone, but corrected source must be checked at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. New source is not in build 9; a later signed build will be needed to test these changes on hardware.
+
 ## How new feedback is handled
 
 1. Read the report and attached screenshot in App Store Connect or the relevant feedback channel.
