@@ -24,7 +24,7 @@ On December 4, 2026, a read-only App Store Connect pull found one new Build 9 sc
 
 1. `TopicRow` has a horizontal row style, but the actual Build 9 screenshot still places the symbol below each title. The icon needs its own fixed trailing layout slot, and regression work must account for text wrapping and larger accessibility fonts. Source/layout checks cannot prove native rendering, so hardware evidence remains a release gate.
 2. The reading-path detail screen still puts every topic row in one rounded, bordered wrapper. Its step number is absolutely positioned outside the row's layout, so long or enlarged text can collide with it. The home screen already uses open rows; the detail screen needs the same visual language and an in-flow step number.
-3. Each canonical ontology domain has a `purpose` string, but the generated mobile projection omits it. That is an existing editorial summary we can show without generating new claims.
+3. Each canonical ontology domain has a `purpose` string (149 characters on average, 168 maximum), but these values are not generally reader copy. Forty-eight use planning boilerplate about source-aware coverage and review requirements; D06 is still phrased as an editorial task; only D01 reads like a user-facing orientation. Exposing the strings would leak workflow language into the app. UI02's initial projection of `purpose` must be removed before any screen displays it.
 4. Library search caps rendered rows at 80 and displays `80+` whenever the visible count equals 80, even if exactly 80 topics match. The match count and rendered-row limit should be separate and truthful.
 5. `Page` uses phone-sized horizontal margins but no reading-width limit. On a wide iPad window, long text lines may become difficult to follow. Adapt to available width instead of device name or orientation.
 6. `app.json` forces `userInterfaceStyle` to `light`; the palette is a single fixed set of light values. Dark appearance needs an intentional semantic palette across surfaces, text, controls, errors, and navigation, not a partial background swap.
@@ -45,7 +45,7 @@ Scores use `(user/competitive leverage × architecture impact) / implementation 
 | ---: | --- | :---: | ---: | ---: | ---: | ---: |
 | 1 | Keep topic chevrons at the trailing edge when titles wrap or text is enlarged | E | 5 | 4 | 2 | 10.0 |
 | 2 | Remove the reading-path outline and place step numbers inside each row | E | 5 | 3 | 2 | 7.5 |
-| 3 | Reuse canonical subject purpose as short Library descriptions | B | 5 | 3 | 2 | 7.5 |
+| 3 | Keep editorial purpose out of mobile UI; define a reader-safe subject preview contract | C | 5 | 4 | 3 | 6.7 |
 | 4 | Improve Journal keyboard flow, editor layout, and action grouping | E | 5 | 3 | 2 | 7.5 |
 | 5 | Validate color contrast for both palettes and disabled/status states | C | 5 | 3 | 2 | 7.5 |
 | 6 | Add a complete semantic light/dark palette across the app | B | 5 | 4 | 3 | 6.7 |
@@ -75,22 +75,22 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 | UI01 | E | Stabilize topic row title/icon layout and row rhythm; test wrapped titles. |
 | UI02 | B | Add validated domain descriptions to the generated mobile catalog without changing canonical source. |
 | UI03 | D | Redesign reading-path topic sequence as open, numbered rows with clear separators. |
-| UI04 | A | Improve Library category summaries, spacing, expansion state, and visual scan order. |
-| UI05 | E | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. |
-| UI06 | B | Add responsive maximum reading width to the shared page shell. |
-| UI07 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. |
-| UI08 | C | Introduce a tested semantic palette and make the app follow system appearance. |
-| UI09 | E | Apply light/dark surface, border, icon, status, and navigation treatment throughout screens. |
-| UI10 | D | Adapt large text and narrow/wide layouts; preserve function during rotation/window resize. |
-| UI11 | C | Fix My study list, empty state, persistence error, and recovery affordances. |
-| UI12 | E | Refine Topic reader actions, content hierarchy, offline/loading/errors, and source presentation. |
-| UI13 | A | Refine Reflect and Journal form/layout/keyboard flows while preserving local-only behavior. |
-| UI14 | C | Run cross-screen accessibility/contrast/reduced-motion review and add practical regression checks. |
-| UI15 | E | Final polish, plain-language documentation, repeatable QA, release delta, and final build/export gate. |
+| UI04 | C | Restore the mobile catalog's reader-facing allowlist and prevent editorial purpose text from leaking into the app. |
+| UI05 | A | Add a compact, clearly labeled subject preview derived from visible topic titles/counts; do not invent doctrinal copy. |
+| UI06 | E | Improve Library spacing, expansion state, and visual scan order. |
+| UI07 | D | Correct search counts, bounded results, clear-search behavior, and empty-result guidance. |
+| UI08 | B | Add responsive maximum reading width to the shared page shell. |
+| UI09 | A | Align Study home path choices and first-topic section with the same calm list hierarchy. |
+| UI10 | C | Introduce a tested semantic palette and make the app follow system appearance. |
+| UI11 | E | Apply light/dark surface, border, icon, status, and navigation treatment throughout screens. |
+| UI12 | D | Adapt large text and narrow/wide layouts; preserve function during rotation/window resize. |
+| UI13 | C | Fix My study list, empty state, persistence error, and recovery affordances. |
+| UI14 | E | Refine Topic reader actions, content hierarchy, offline/loading/errors, and source presentation. |
+| UI15 | A | Refine Reflect and Journal flows, then complete cross-screen accessibility and release documentation. |
 
 ## Hard constraints
 
-- Keep website ontology/path files canonical; derive mobile labels from existing verified fields and do not invent topic summaries.
+- Keep website ontology/path files canonical; never display the ontology's editorial `purpose` as reader copy. Until dedicated human-reviewed summaries exist, any preview must be clearly navigational and derived only from visible topic titles/counts; do not imply a doctrinal summary.
 - Keep local journal entries, reminder choices, and reading state on-device. Do not add analytics, push services, accounts, or new permissions to solve visual problems.
 - Do not change religious guidance or imply a universal Jain practice. Optional language and reader choice remain explicit.
 - Do not claim device verification based on TypeScript, web export, screenshots from an older build, or source inspection.

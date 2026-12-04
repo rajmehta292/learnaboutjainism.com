@@ -60,7 +60,7 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 **Screenshot evidence:** In the expanded Jainism basics list, the topic chevrons sit below the topic titles, consuming extra vertical space and making the rows hard to scan. The reading-path screenshot shows a single border enclosing the sequence, with step numbers positioned separately from topic rows.
 
-**Planned response:** Use a layout with a dedicated trailing icon area that stays aligned when text wraps; add short subject descriptions from the existing ontology `purpose` field rather than inventing summaries; present the reading-path steps as open rows with clear numbering and light separators. Review other app screens for the same dense, boxed, or misaligned pattern.
+**Planned response:** Use a layout with a dedicated trailing icon area that stays aligned when text wraps; present the reading-path steps as open rows with clear numbering and light separators. The ontology's `purpose` field is mostly editorial planning language, not reader copy, so it will not be shown. Until subject summaries are authored and reviewed, use a clearly labeled preview derived only from the topic titles/counts already visible in the Library. Review other app screens for the same dense, boxed, or misaligned pattern.
 
 **Still verify:** The screenshots come from an iPhone, but corrected source must be checked at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. New source is not in build 9; a later signed build will be needed to test these changes on hardware.
 
