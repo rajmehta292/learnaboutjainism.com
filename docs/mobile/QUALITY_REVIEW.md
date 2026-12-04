@@ -450,3 +450,24 @@ This cycle changes the working source only; it has not been included in a signed
 | 10. No destructive shortcut | Does recovery clear, overwrite, export, or upload local reading data automatically? | No clear/reset path, new permission, account sync, or network request was added. | Inspect device storage before/after failure and reload. |
 
 Verification: 65/65 mobile tests, mobile lint/typecheck/catalog check, iOS and Android exports (1,289 and 1,305 modules), root lint, direct root TypeScript check, 57 account tests, Next production build (2,904 pages), and static site audit passed. Exports are JavaScript bundles, not signed native apps. No simulator, device, storage-fault injection, or accessibility rendering is claimed.
+
+## Ten refinement passes: Topic loading, offline reading, and source scanability (UI14)
+
+This is a source change only. Signed iOS build 9 and Android build 6 do not include it.
+
+| Pass | Review question | Result | Remaining proof |
+| --- | --- | --- | --- |
+| 1. First load | Does the page tell a reader when no article is available yet? | A distinct loading state appears until the validated article or an error is available. | Inspect spinner timing on a slower phone. |
+| 2. Saved copy | Does a cached article remain readable while its refresh runs? | The saved article appears immediately with a “Checking for an update” status. | Confirm cached reads and refresh on both platforms. |
+| 3. Failed refresh | Does cached content disappear or claim it will update only after internet returns? | The current article stays visible, explains that refresh failed, and offers a retry action. | Test airplane mode and restore connectivity. |
+| 4. Cache-write failure | Can a local SQLite/key-value write failure hide a valid network response? | No. Fetch now returns the validated article with a separate `savedOffline` result; the screen explains when its offline copy may be stale or missing. | Inject a native cache-write failure and verify the notice. |
+| 5. Route changes | Can a delayed previous request show the old topic after the route ID changes? | The article/status is bound to the topic ID; cleanup aborts requests and ignores late results. | Navigate quickly between topics on device. |
+| 6. Retry | Does retry clear readable content or race the previous fetch? | Retry preserves the article already on screen, uses the same abort/active guard, and sets a per-topic refreshing state. | Tap retry repeatedly during a slow request. |
+| 7. Source hierarchy | Can someone tell which review field a piece of metadata represents? | Reviewer, review background/date, author, transliteration, translation, notes, source type, tradition, edition, translator, and reference now carry labels; empty values do not leave blank rows. | Have Jain readers and nontechnical testers review the source presentation. |
+| 8. Touch and wrapping | Are linked source titles easier to activate and long metadata allowed to wrap? | Linked source titles have a 44-point minimum height; source/body text has no line-count truncation. | Check larger text and narrow/wide layouts on devices. |
+| 9. Catalog performance | Should the 80-row search cap be replaced with virtualization? | Existing code still scans the 1,401-item catalog and renders at most 80 results. No device benchmark was available, so no unmeasured virtualization was added. | Measure typing and expansion on a lower-end Android phone before changing the architecture. |
+| 10. Release proof | Was native appearance, large text, source links, and offline behavior checked on a device? | No. Mobile unit tests, lint/typecheck/catalog checks, and native JS exports passed; the exports are not signed binaries. | Build a new candidate and complete iPhone, iPad, Android, larger-text, screen-reader, offline, and screenshot checks. |
+
+Verification: 68/68 mobile unit tests; mobile lint/typecheck/catalog check; iOS export (1,290 modules), Android export (1,306); root lint and `npx tsc --noEmit`; account tests 57/57; Next production build (2,904 pages); static-site audit across 10,309 files, 1,468 HTML pages, 76,497 internal links, and 1,430 API JSON files. `git diff --check` passed. Native device checks remain open.
+
+React Native documents that `Text.allowFontScaling` defaults to true and that `lineHeight` controls baseline spacing ([Text](https://reactnative.dev/docs/text), [Text Style Props](https://reactnative.dev/docs/text-style-props)). The app retains natural wrapping; the effect of its explicit line-height values at the largest system text sizes still requires device testing.
