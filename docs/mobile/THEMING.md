@@ -31,7 +31,7 @@ The app configuration now says `userInterfaceStyle: "automatic"`. On iPhone and 
 
 All mobile screens and shared components now use semantic palette values; the earlier fixed light-only aliases have been removed. This includes text, buttons, cards, inputs, disabled states, errors, tabs, article pages, and modal/stack surfaces. Expo configuration introspection confirmed the generated iOS appearance value is `Automatic` and includes Android light/dark resource support.
 
-**This is source/configuration evidence, not a device test.** iOS build 10 includes this change and is available to the internal Family group; Android build 6 predates it. Check light and dark appearance on build 10 before claiming device behavior. The native launch splash remains a static warm-light image; the system theme applies after the app starts. Do not describe Android build 6 as having dark mode.
+**This is source/configuration evidence, not a device test.** iOS build 12 includes this change and is available to the internal Family group; Android build 6 predates it. Check light and dark appearance on build 12 before claiming device behavior. The native launch splash remains a static warm-light image; the system theme applies after the app starts. Do not describe Android build 6 as having dark mode.
 
 ## Contrast and accessibility limits
 

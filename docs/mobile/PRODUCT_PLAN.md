@@ -4,13 +4,13 @@ The app should help people learn and reflect without implying that one Jain trad
 
 ## Phase 0 — make the reading app dependable
 
-**Now:** install iOS build 10 on the owner's iPhone and verify Library navigation, larger text, light/dark appearance, Reduce Motion, offline behavior, and accessibility. Then offer the checked build to external TestFlight review so the 2018 iPad can test through its separate Apple Account. Keep articles clearly sourced and honest about variation across Jain communities.
+**Now:** install iOS build 12 on the owner's iPhone and verify Library navigation, larger text, light/dark appearance, Reduce Motion, offline behavior, journal pagination, and accessibility. Then offer the checked build to external TestFlight review so the 2018 iPad can test through its separate Apple Account. Keep articles clearly sourced and honest about variation across Jain communities.
 
 **Exit check:** no critical navigation or data-loss issue; store screenshots and privacy answers match this release.
 
 ## Phase 1 — optional daily reflection and reminders
 
-- **The reminder and journal implementation is in iOS build 10, which Apple marked `VALID` and assigned to the internal Family group on December 3, 2026.** Build 10 lets a person choose reflection themes, weekdays, an optional Sāmāyika / Samayik reminder, and a local clock time. It also includes the optional Study-screen prompt card and streamed journal export. Complete owner iPhone checks before external beta, then check the 2018 iPad through its external invitation after approval. Android production build 6 is older than current mobile source, remains unuploaded to Google Play, and needs a new build plus physical-device checks.
+- **The current iOS build is 1.0.0 (12), which Apple marked `VALID` and assigned to internal Family on December 4, 2026.** It includes optional reflection and user-labeled practice reminders, the on-device journal, streamed journal export, all six build 10 feedback fixes, and the later 15-cycle source improvements. The owner still needs to install it and check iPhone behavior before external beta. The 2018 iPad can receive it through the external group after beta review approval. Android production build 6 is older than current mobile source, remains unuploaded to Google Play, and needs a new build plus physical-device checks.
 - Let a person choose themes, weekdays, and local time. Permission is requested only after they turn reminders on and save their choices. Seven selected days use one repeating daily schedule; a smaller set uses one repeating weekly schedule per selected day.
 - Start with a small library of source-linked, non-prescriptive reflections: ahimsa (careful action), anekantavada (many-sidedness), aparigraha (non-possessiveness), compassion, and mindful speech. The current copy is a researched first pass, not Jain-reader-approved content; release it only after review across more than one Jain community. See [the source and wording review](REFLECTION_CONTENT_REVIEW.md).
 - Allow choosing themes and frequency, previewing an example, pausing, and turning reminders off without penalty.
@@ -37,7 +37,7 @@ The current source can schedule a general reminder for the practice a person fol
 
 ## Phase 3 — private journaling
 
-- The current working source and iOS build 10 include a local-only journal: optional title, free writing, a non-prescriptive reflection prompt, labels, edit/delete/export, pagination, and a screen that hides its contents when the app backgrounds. Build 10 is internal-only for now; device and privacy review are still required before external testers.
+- The current working source and iOS build 12 include a local-only journal: optional title, free writing, a non-prescriptive reflection prompt, labels, edit/delete/export, cursor pagination, and a screen that hides its contents when the app backgrounds. Build 12 is assigned to internal Family; device and privacy review are still required before external testers.
 - Entries live in a standard SQLite database in the app sandbox. The app does not upload or sync them. This version adds no custom database encryption, journal passcode, account, or permission. Operating-system backup settings may include app data; tell people this before use. See [Journal storage and privacy](JOURNAL_PRIVACY.md).
 - Export uses the device share sheet only after the person taps Export. It creates a plain-text copy; the destination they choose may retain it.
 - Check app-switcher covering, edit/delete/export, backup and restore, accessibility, keyboard behavior, and local data removal on real devices before broad testing. Do not claim the app prevents another person with access to an unlocked device from reading entries.

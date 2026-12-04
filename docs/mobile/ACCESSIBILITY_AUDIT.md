@@ -11,7 +11,7 @@ This guide says what the app checks in source code, and what still needs a perso
 - Text keeps React Native's default setting that respects the larger text size selected in the phone's accessibility settings. No screen deliberately turns that off.
 - Decorative arrows are hidden from screen readers when the nearby link already explains where it goes.
 
-These changes are in the current source branch. They are **not** in TestFlight build 11. The owner should use the next signed iOS build that includes these source changes for device checks.
+These changes are in signed iOS build 12, now `VALID` and assigned to internal Family. The owner should install this build and use it for the device checks.
 
 ## What the automated checks prove
 

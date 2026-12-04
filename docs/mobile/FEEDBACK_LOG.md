@@ -2,7 +2,7 @@
 
 ## Read-only status refresh — December 4, 2026
 
-The latest App Store Connect read returned the same 12 screenshot-feedback reports across builds 4, 5, 9, and 10, no crash reports, and no reports for build 11. The six build 10 themes are implemented in build 11, which is processed and assigned to the internal Family group. This confirms the feedback is addressed in the candidate's source and uploaded binary; it does not confirm that the owner has visually checked the fixes on an iPhone. Later Program 3 source improvements are not included in build 11.
+The latest TestFlight feedback read returned the same 12 screenshot reports across builds 4, 5, 9, and 10, no crash reports, and no build 11 reports. The six build 10 themes are fixed in build 11 and carried forward in build 12. A new build 12 was signed from the completed Program 3 source and uploaded directly to Apple with the local API key. Apple's 10:57 UTC status showed upload `COMPLETE`, TestFlight `VALID`, and assignment to internal Family. The owner can now install build 12. No UI fix is device-verified until the owner completes the iPhone check; there are no feedback reports yet on builds 11 or 12.
 
 ## December 2, 2026 — build 4
 
@@ -64,9 +64,9 @@ A new read-only App Store Connect pull found one additional screenshot-feedback 
 
 **Screenshot evidence:** In the expanded Jainism basics list, the topic chevrons sit below the topic titles, consuming extra vertical space and making the rows hard to scan. The reading-path screenshot shows a single border enclosing the sequence, with step numbers positioned separately from topic rows.
 
-**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These refinements were included in build 10. Two further arrow reports on build 10 proved that the old flexible row still failed in native rendering, so build 11 moves the arrow into a fixed trailing slot and reserves title space. Adding editorial subject descriptions needs verified source content.
+**Response in current source:** Topic rows have a dedicated trailing icon area; reading-path steps use open numbered rows with light separators. The app's generated catalog excludes the ontology `purpose` field entirely because it is editorial planning language, not reader copy. Each collapsed subject shows its topic count and first navigable topic, with the same information included in its accessibility label. This is navigation context, not a doctrinal summary. These refinements were included in build 10. Two further arrow reports on build 10 proved that the old flexible row still failed in native rendering, so build 11 moves the arrow into a fixed trailing slot and reserves title space; build 12 carries that forward. The suggestion for short subject descriptions remains open and is tracked as `CONTENT-003` in `PRODUCT_BACKLOG.csv`; each description needs verified source content and Jain-reader review before it is shown.
 
-**Still verify:** Check build 11 at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. Build 11 is available to the existing internal iPhone tester; iPad testing requires the external TestFlight route because it uses a different Apple Account.
+**Still verify:** Check build 12 at standard and accessibility text sizes on iPhone and iPad, with VoiceOver and Reduce Motion. Build 12 is available to the existing internal iPhone tester through Family. iPad testing requires the external TestFlight route because it uses a different Apple Account.
 
 ## December 4, 2026 — six new reports on build 10
 
@@ -120,11 +120,11 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 **Scope limit:** This pass remains a reminder, not a ritual guide, timer, practice tracker, or multi-routine planner. Additional planning needs Jain-reader research and an explicit data/scheduling design before implementation.
 
-**Later source clarification:** The next improvement pass makes the daily prompt reminder an explicit choice, separate from prompt themes and the single optional personal-practice reminder. Both types share one schedule, and notifications remain generic. This source change is not part of build 11 and does not expand into multi-routine planning without Jain-reader review.
+**Later source clarification:** The daily prompt reminder is an explicit choice, separate from prompt themes and the single optional personal-practice reminder. Both types share one schedule, and notifications remain generic. This source change is not in build 11; it is included in build 12, now available in internal Family. It does not expand into multi-routine planning without Jain-reader review.
 
-**Later setup clarification:** The current source now presents the screen in three steps: choose prompt themes, optionally show a card on Study, and separately enable phone reminders. It says that changing the Study switch saves that display choice immediately, while the reminder permission check happens only after reminders are enabled and the reader saves. This clearer screen wording is later source, not part of build 11; install a newer signed candidate before claiming the change was tested in TestFlight.
+**Later setup clarification:** The current source now presents the screen in three steps: choose prompt themes, optionally show a card on Study, and separately enable phone reminders. It says that changing the Study switch saves that display choice immediately, while the reminder permission check happens only after reminders are enabled and the reader saves. This is beyond build 11 and is included in build 12, now available in internal Family.
 
-**Current status:** All six build 10 report themes have source-level responses and are included in iOS build 11. Apple reports the upload `COMPLETE`, build `VALID`, and assignment to internal Family. No report is marked device-verified until the owner installs and checks build 11.
+**Current status:** All six build 10 report themes have source-level responses, first included in valid internal build 11 and carried into build 12. Build 12 is EAS `FINISHED`, Apple upload `COMPLETE`, and TestFlight `VALID` in internal Family. No report is marked device-verified until the owner installs and checks this exact build.
 
 ## How new feedback is handled
 
@@ -137,10 +137,12 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 The website feedback endpoint is separate from TestFlight screenshot feedback. Review both sources at each release; see [the release feedback inbox process](INFORMATION_REFRESH.md).
 
-## Current corrective TestFlight build: iOS 1.0.0 (11)
+## Current iOS source candidate: 1.0.0 (12)
 
-EAS build `18c1b137-a764-4db4-a90e-b632ca1f4056` finished from source commit `82c4780ec54068e7b3e1236d5c73f18ef28358b8`. Apple reports upload `COMPLETE`, build `VALID`, and assignment to internal Family. Build 11 includes the six fixes described above. It has not been checked on a device, assigned to external Family and Friends, or submitted for beta review. Later Program 3 source improvements are beyond this beta artifact.
+EAS build `c5f4f676-69be-4848-9ca7-d3a7e2aa0712` finished from source commit `643622c080034667aa027ffa0a890320af53bee6`. The signed IPA is 17,499,849 bytes with SHA-256 `0e161dead110b93bf3a5a7f35b80b45624866b699ea3667c699cf3a11fffe102`; it remains outside Git. Apple's 10:57 UTC read reported upload `COMPLETE`, TestFlight `VALID`, and assignment to internal Family; the external group still has no build 12. Build 12 contains the six build 10 responses plus Program 3 cycles 1–15. No beta review has been submitted. The prepared build-specific test instructions are in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md).
 
-Use the build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). These instructions are documented for the owner to enter before an external beta review; this local upload did not save them in App Store Connect.
+Build 12 is `VALID` and assigned to internal Family. Install that exact build and complete the device check before claiming the later source changes passed TestFlight device testing. The upload key can upload and read status but does not assign testing groups.
+
+Use the build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). These instructions are documented for the owner to enter in App Store Connect; the direct local upload did not save them.
 
 The text describes only features that are in the current app. Add any new test instruction only after the corresponding feature exists in that build.

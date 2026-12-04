@@ -12,13 +12,13 @@ There are three separate choices in the current source:
 
 The two notification types share the same selected days and local clock time. The app schedules one generic notification per selected day. It does not put the personal label or selected theme in the notification. It does not explain a ritual, track whether a practice happened, show a timer, build a streak, or sync this information to the website account.
 
-The signed iOS candidate is still build 11. It predates the source change that separates prompt themes from reminder type, so its prompt/theme behavior differs from current source. Build 11 offers the earlier single practice reminder and still needs the owner's physical-iPhone check. See [TestFlight feedback](FEEDBACK_LOG.md) and [owner steps](TESTFLIGHT_OWNER_STEPS.md).
+The latest iOS candidate is build 12, now `VALID` in internal Family. It includes the source change that separates prompt themes from reminder type. The owner still needs to check build 12 on a physical iPhone before wider testing. See [TestFlight feedback](FEEDBACK_LOG.md) and [owner steps](TESTFLIGHT_OWNER_STEPS.md).
 
 ## Three possible product sizes
 
 | Option | What it would do | Benefits | Costs and risks | Current decision |
 | --- | --- | --- | --- | --- |
-| One user-defined reminder | Keep one personal name and the chosen days/time, beside the optional prompt reminder. | Simple, private, low-data; already supported by the source. | A person who follows several independent routines cannot schedule them separately. | Keep as the current source behavior until build 11 and the next candidate receive device review. |
+| One user-defined reminder | Keep one personal name and the chosen days/time, beside the optional prompt reminder. | Simple, private, low-data; already supported by the source. | A person who follows several independent routines cannot schedule them separately. | Keep as the current source behavior until build 12 receives device review and Jain-reader feedback. |
 | Several user-defined reminders | Let a person create and name multiple reminders, possibly with different days and times. The app would not supply the practice content. | Could support readers who manage more than one routine. | More saved data; more scheduled notifications; higher chance of duplicate or stale schedules; requires settings migration, deletion/export choices, and device testing. | Consider only after Jain-reader feedback and a clear storage/schedule decision. |
 | Practice guide or tracker | Add practice descriptions, steps, timing, suggested cadence, or completion history. | Could go beyond a notification into actual practice support. | This content can vary across Jain traditions and personal circumstances. It also collects more sensitive behavior history and could imply endorsement or pressure. | Do not add automatically. It requires qualified Jain editorial review, privacy design, and explicit product approval. |
 

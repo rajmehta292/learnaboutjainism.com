@@ -1,6 +1,6 @@
 # Daily reflection and reminder feature
 
-This guide describes optional local reminders in two release stages. Signed iOS build 11 (1.0.0) includes theme-based reflections, a user-labeled Sāmāyika / Samayik reminder, and the optional Study prompt; Apple marked it `VALID` and assigned it to internal Family on December 4, 2026. It still needs physical-device and Jain-reader checks before external beta. Android needs a new build from current source and device checks.
+This guide describes optional local reminders in two release stages. Signed iOS build 12 (1.0.0) includes theme-based reflections, a user-labeled Sāmāyika / Samayik reminder, and the optional Study prompt. Apple marked build 12 `VALID` and assigned it to internal Family. It still needs physical-device and Jain-reader checks before external beta. Android needs a new build from current source and device checks.
 
 For an implementation-ready explanation of why the app currently supports one user-named practice reminder, and what would need to change before supporting several routines, see [Practice reminders and a future planner](PRACTICE_PLANNER_SCOPE.md).
 
@@ -22,8 +22,8 @@ The screen now presents these choices in order so a new reader can see how they 
 - Turn reminders off later from the same screen.
 - Open the app from a reminder and land on the Reflect screen.
 - From a daily prompt, open Journal with the same prompt and choose whether to add it to an entry.
-- Add an optional reminder for a practice the person chooses to follow and enter their own label. The label never appears in the notification. This option is present in iOS build 11.
-- Current source can remind about the daily prompt, one user-defined practice, or both. Both reminder types share one chosen time and set of days; the name is not shown in the notification. This choice separation is later source and is not in build 11.
+- Add an optional reminder for a practice the person chooses to follow and enter their own label. The label never appears in the notification. This option is present in iOS builds 11 and 12.
+- The current iOS candidate can remind about the daily prompt, one user-defined practice, or both. Both reminder types share one chosen time and set of days; the name is not shown in the notification. This choice separation is included in build 12.
 
 The initial prompt library is small and illustrative. Each prompt now has a link to a named reading, but the app makes clear that the daily question is a modern reflection rather than a scripture quotation. The copy does not prescribe vows, ritual, diet, duration, or religious status. It still needs review by Jain readers from more than one community before release. See the source-by-source notes in [Daily reflection source and wording review](REFLECTION_CONTENT_REVIEW.md).
 
@@ -80,7 +80,7 @@ Apple requires privacy answers to include third-party partners and remain accura
 
 ## Device test checklist
 
-Test iOS build 11 on the owner's physical iPhone before external review. Check the iPad and Android versions as soon as a compatible physical device can install their current candidate; in this project the 2018 iPad uses a separate external Apple Account, so it will receive build 11 after external beta approval. Record device model, OS version, app build, result, and any defect in the release tracker; do not put tester email addresses there.
+Test iOS build 12 on the owner's physical iPhone before external review. Build 11 is the current installable fallback while Apple processes build 12. Check the iPad and Android versions as soon as a compatible physical device can install their current candidate; in this project the 2018 iPad uses a separate external Apple Account, so it can receive build 12 after external beta approval. Record device model, OS version, app build, result, and any defect in the release tracker; do not put tester email addresses there.
 
 | Check | Expected result |
 | --- | --- |
@@ -125,8 +125,8 @@ Test iOS build 11 on the owner's physical iPhone before external review. Check t
 - A reinstall may clear local reminder settings; operating-system backup and restore behavior varies.
 - The Study-home card is optional and on-device. Scheduled notifications remain generic and do not reveal selected themes or the person's practice on the lock screen.
 - The first version offers only English prompt content; do not imply Hindi or Gujarati app-localization parity.
-- iOS build 11 permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. Device and Jain-reader checks remain open.
-- A local journal and reflection handoff are also in iOS build 11; see [Journal storage and privacy](JOURNAL_PRIVACY.md) for its separate limits and device checks.
+- iOS build 12 permits a person-defined Sāmāyika / Samayik reminder label; it does not teach a ritual form or set a duration. Device and Jain-reader checks remain open.
+- A local journal and reflection handoff are also in iOS build 12; see [Journal storage and privacy](JOURNAL_PRIVACY.md) for its separate limits and device checks.
 - Notification listeners, DST/time-zone behavior, reboot, and Android channel behavior still need physical-device checks.
 - Unit checks cover reminder settings validation, daily/weekly plan creation, repeated replacement, each partial-schedule failure point, storage-write failure, cancellation retry, legacy schedule cleanup, and unrelated-notification protection. Run them with `npm run mobile:test:unit`. These injected JavaScript failures prove the orchestration contract; they do not simulate failure inside iOS or Android's native notification service.
 - The adapter operation has no platform-device test harness. Verify permission prompts, actual local delivery, DST/time-zone behavior, reboot recovery, Android channel behavior, and VoiceOver/TalkBack on devices before broad rollout.
