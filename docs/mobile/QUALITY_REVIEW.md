@@ -231,6 +231,23 @@ The preview gives a reader a concrete place to begin while preserving the distin
 
 The adjustment is a source-level density refinement. It does not claim pixel-accurate native appearance.
 
+### UI07 — Library search counts, bounds, and recovery (December 3, 2026)
+
+| Pass | Review question | Result |
+| --- | --- | --- |
+| 1. Exactness | Is the result total distinct from the displayed subset? | Search scans all 1,401 indexed topics for the exact count and stores only the first 80 matching rows. |
+| 2. Boundary | Is exactly 80 mislabeled as “80+”? | No. Exactly 80 reports 80 matching topics; only totals above 80 get “Showing the first 80 of N.” |
+| 3. Bounded rendering | Can a broad query mount every matching row? | No. A pure search helper caps rendered references at 80 while counting all matches. |
+| 4. Ordering | Does search reorder topics unexpectedly? | No. It preserves canonical catalog order. |
+| 5. Match semantics | Are accents and case handled predictably? | Matching normalizes diacritics and case in query, title, and subject text. |
+| 6. Query size | Can pasted text cause unbounded search work? | Text input and helper both limit search terms to 120 characters. |
+| 7. Clear path | Can users clear text on both iOS and Android? | A visible labeled 44-point clear control resets the query and returns to subject areas; native-only clear UI is no longer relied on. |
+| 8. Empty state | Does a no-match query give useful recovery? | It repeats the query and suggests trying a Jain term or subject name. Blank input shows categories instead of a false empty state. |
+| 9. Regression gate | What passed for the current code? | Mobile tests 49/49, mobile lint/typecheck/catalog check, all-platform export, root lint/typecheck, account tests 57/57, and Next build pass. |
+| 10. Device proof | Has the keyboard, clear affordance, and VoiceOver/TalkBack behavior been checked on phones? | No. Physical-device text-input, keyboard, and screen-reader checks remain required; build 9 predates this code. |
+
+The 80-row cap is a bounded presentation choice, not a claim that only 80 topics match.
+
 Keep device checks marked outstanding until someone tests the exact candidate on real hardware. The migration schema has been checked locally and the live production schema was read without changing it.
 
 Snapshot recorded at 12:02 UTC on December 3, 2026: `npm run mobile:typecheck`, `npm run mobile:lint`, `npm run lint`, `npm run build`, `npm run site:audit`, `npx expo install --check`, `npx expo-doctor`, and `npm audit` passed. The static audit checked 10,309 exported files, 1,468 HTML pages, 75,096 internal links, and 1,430 static API JSON files. The three localized home exports contain their Coming Soon section. English, Hindi, and Gujarati had matching message-key paths (335 paths); the six reading-path IDs matched across all three locales. At that snapshot, CSV checks found 18 unique backlog tasks and 14 release-tracker records. The preferences migration passed a local SQLite schema, JSON constraint, insert/read, and account-delete cascade check. A read-only production D1 schema check found no `reader_preferences` table, so this migration is not live and the account preference feature must not be described as available. At 11:59 UTC, Apple still showed iOS build 8 `VALID` and internal-only; the read-only EAS refresh confirmed the latest iOS build is 8 and Android build is 5, both from earlier commits than the current branch. The root override pins only Expo's build-time fingerprint tool to patched `minimatch` 11.0.8; `npm audit` reports zero vulnerabilities and local iOS fingerprint generation passes. This is outside Expo's declared 10.x range, so verify it in the next EAS build and remove the override when Expo publishes a patched supported version. Physical-device, accessibility, and tablet checks remain unverified. Production currently has the mobile section, but not the latest source body copy; this was checked on all three routes at 11:44 UTC. See [the release tracker](RELEASE_TRACKER.csv) and [dependency note](../../apps/mobile/README.md#dependency-security-note-december-3-2026).
