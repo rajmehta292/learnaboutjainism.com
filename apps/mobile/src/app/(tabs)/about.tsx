@@ -44,9 +44,15 @@ export default function AboutScreen() {
         ))}
       </View>
 
-      <Text style={styles.localData}>
-        Your saved topics, reading history, journal, and opened articles stay on this device. Export makes a temporary journal file for the share sheet; a place you choose may keep a copy. Reminders are optional. See the privacy policy for details about online article requests and device backups.
-      </Text>
+      <View style={styles.notice}>
+        <Text style={styles.noticeTitle}>Your app data and website account are separate</Text>
+        <Text style={styles.noticeText}>
+          Saved topics, reading progress, the article cache, journal entries, reflection choices, and reminders are kept by this app on this device. The app does not sign in to or sync with a website account. Using the same email for your phone and the website does not connect them; phone backup settings are separate.
+        </Text>
+        <Text style={styles.localData}>
+          Device backups are controlled by your phone settings. Journal export creates a temporary file for the share menu; a place you choose may keep a copy. See the privacy policy for details about online article requests and backups.
+        </Text>
+      </View>
     </Page>
   );
 }
@@ -64,6 +70,6 @@ function createStyles(palette: AppPalette) {
     linkPressed: { opacity: 0.65 },
     linkText: { color: palette.accent, fontSize: 15, fontWeight: "600" },
     arrow: { color: palette.accentWarm, fontSize: 17 },
-    localData: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: spacing.section },
+    localData: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 10 },
   });
 }

@@ -16,7 +16,7 @@ export default function SavedScreen() {
   return (
     <Page>
       <Text accessibilityRole="header" style={styles.title}>My study</Text>
-      <Text style={styles.intro}>Your saved topics and reading progress stay on this device.</Text>
+      <Text style={styles.intro}>Your saved topics and reading progress are kept in this app on this device. This app does not sign in to or sync with a website account. A website account is separate; device backups are controlled by your phone settings.</Text>
       {storageError ? (
         <View style={styles.errorCard}>
           <Text style={styles.errorText}>{storageError}</Text>

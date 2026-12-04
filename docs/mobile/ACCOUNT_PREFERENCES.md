@@ -10,6 +10,16 @@ These choices mean “I want to learn about this.” They do not prove a person'
 
 ## Where the information lives
 
+### The mobile app and website account are separate
+
+| Information | Where it is stored | What it follows |
+| --- | --- | --- |
+| Mobile saved topics and reading progress | In this app on this device, using its private SQLite-backed store | The website account does not sync it. Device backup behavior is controlled separately by Apple or Google. |
+| Mobile journal entries, reflection choices, Study-card choice, and reminders | In this app on this device | The app has no mobile sign-in or website sync. Journal export is a separate file-sharing action, not a full app backup. |
+| Website notes, reading history, and reading-path preferences | In the separate signed-in website account, when that feature is deployed and available | These website records do not read or update the mobile app's saved list, journal, or reminders. |
+
+Your Apple or Google device account and the website login are separate. Using the same email address for both does not connect their storage. This app does not have a Learn About Jainism mobile sign-in flow. Do not promise that app choices will appear on a second phone unless a future sync or device-backup feature is separately designed, released, and tested.
+
 - The website account page displays and edits the choices.
 - The Pages Function at `functions/api/account/preferences.js` requires a signed-in reader for every operation.
 - The D1 database stores one JSON list of allowed path IDs for each account. The table has a foreign key to the reader account, and deleting the account deletes the preference row.
