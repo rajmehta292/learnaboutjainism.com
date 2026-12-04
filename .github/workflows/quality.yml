@@ -43,6 +43,9 @@ jobs:
       - name: Bundle mobile app for all platforms
         run: npm run mobile:export
 
+      - name: Check mobile JavaScript bundle size budgets
+        run: npm run mobile:export:size:check
+
       - name: Lint
         run: npm run lint
 

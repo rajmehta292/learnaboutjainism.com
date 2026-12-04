@@ -23,6 +23,8 @@
     "mobile:catalog:generate": "node apps/mobile/scripts/generate-catalog.mjs",
     "mobile:catalog:check": "node apps/mobile/scripts/generate-catalog.mjs --check",
     "mobile:export": "npm run export --workspace=mobile",
+    "mobile:export:measure": "npm run export:measure --workspace=mobile",
+    "mobile:export:size:check": "npm run export:size:check --workspace=mobile",
     "website:test:account": "node --test functions/tests/*.test.mjs",
     "mobile:assets": "npm run assets:generate --workspace=mobile",
     "mobile:status": "node scripts/refresh-mobile-status.mjs",

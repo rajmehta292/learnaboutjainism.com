@@ -35,3 +35,31 @@ The script prints the Node version, operating system, catalog size, workload, me
 - It does not prove the same improvement on a specific iPhone or Android device.
 - The current screen still scans the pre-normalized index for each query; the speedup comes from removing repeated Unicode normalization, not from a more complex search engine.
 - Device measurements and visual checks remain part of the owner checklist for a signed TestFlight build.
+
+## Expo export size
+
+The export-size check measures JavaScript produced by Expo after `npm run mobile:export`. It is repeatable and runs in the quality workflow. Reproduce locally with:
+
+```powershell
+npm run mobile:export
+npm run mobile:export:measure
+npm run mobile:export:size:check
+```
+
+The December 4, 2026 baseline was captured from source after the prompt/practice reminder separation, using Expo SDK 58.1.1, Node v24.22.2, Windows x64, and the generated 1,401-topic catalog.
+
+| Measurement | Baseline bytes | CI review ceiling (+10%) | What it counts |
+| --- | ---: | ---: | --- |
+| iOS Hermes entry | 3,008,622 | 3,309,485 | One uncompressed `.hbc` JavaScript entry emitted for iOS. |
+| Android Hermes entry | 3,118,966 | 3,430,863 | One uncompressed `.hbc` JavaScript entry emitted for Android. |
+| Web JavaScript files combined | 1,758,429 | 1,934,272 | Every `.js` file under Expo's web JavaScript export directory. |
+| Web entry JavaScript (informational) | 1,131,190 | — | The web entry file only; route chunks and common/runtime files are separate. |
+| Combined Expo export | 11,032,957 | 12,136,253 | All 89 files in the export folder, including both native bundles, web output, HTML, and assets. |
+
+CI fails when any of the three JavaScript measurements or the combined export grows by more than 10% from the checked-in baseline. The aggregate catches large generated assets too, but does not say which platform install changed. That ceiling is a review trigger, not an optimization target. If a dependency, feature, content update, or asset intentionally crosses it, inspect the output change and update the baseline in a reviewed change; CI never rewrites the baseline. The report also lists the largest files to make an unexpectedly large asset visible.
+
+These byte counts are **not** the App Store IPA/AAB size, compressed download size, installed size, or the size of either platform's full signed app. The combined-export total contains two native platform bundles and may contain shared asset outputs; it must not be presented as one user's download. Web JavaScript is measured uncompressed and the aggregate does not infer which chunks a particular route will fetch. No timing threshold is used because shared CI timing is noisy.
+
+### App startup remains unmeasured
+
+An Expo export cannot show how quickly a specific iPhone or Android phone opens the app. This checkout has no connected phone or Mac/Xcode Instruments session, and there is no signed build containing the later source cycles. Do not call bundle bytes a startup measurement. Record native startup only after a device run with the exact build, phone model, OS version, power state, and repeated cold launches; until then startup latency and memory pressure remain unknown.
