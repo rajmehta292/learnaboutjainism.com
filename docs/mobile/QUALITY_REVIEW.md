@@ -2,9 +2,11 @@
 
 This is ten refinement passes over the current release work, with evidence separated from planned work. A “pass” can identify and fix an issue, or record a check that is still needed; it does not mean the entire mobile product is finished.
 
-## Latest release snapshot
+## Latest release update — December 7, 2026
 
-Read-only Apple/EAS status refreshed December 4, 2026 at 10:57 UTC (02:57 Pacific). The website/public-route and Cloudflare deployment details below are the earlier December 3 observation and have not been refreshed in this check. Source details are in [LOCAL_STATUS.md](LOCAL_STATUS.md) and [RELEASE_TRACKER.csv](RELEASE_TRACKER.csv). This snapshot supersedes earlier release snapshots in this review, which are kept as dated history.
+Apple status was refreshed read-only on December 7, 2026 at 18:51 Pacific: iOS build 13 is upload COMPLETE, TestFlight VALID, and assigned to internal Family. The owner still needs to install it and check the Journal migration on an iPhone. External Family and Friends has no build 13; beta review and public App Review have not been submitted. The detailed quality snapshot immediately below is historical (December 4); its website, Android, and store-listing facts were not refreshed by the Apple check. See LOCAL_STATUS.md and RELEASE_TRACKER.csv for current Apple status.
+
+## Historical release snapshot — December 4, 2026
 
 - Apple reports iOS 1.0.0 build 12 upload `COMPLETE` and TestFlight `VALID`; it is assigned to the internal Family group. External Family and Friends has no build assigned, and build 12 has not been submitted for beta review. No same-version beta review is currently reported in progress.
 - Android production build 6 (versionCode 6) finished at 15:10 UTC on EAS from mobile source commit `d8766b6679ce`. It is not uploaded to Google Play. The downloaded AAB was structurally read, but its signature was not cryptographically checked; no Android device check is recorded.

@@ -4,7 +4,7 @@ The app should help people learn and reflect without implying that one Jain trad
 
 ## Phase 0 — make the reading app dependable
 
-**Now:** install iOS build 12 on the owner's iPhone and verify Library navigation, larger text, light/dark appearance, Reduce Motion, offline behavior, journal pagination, and accessibility. Then offer the checked build to external TestFlight review so the 2018 iPad can test through its separate Apple Account. Keep articles clearly sourced and honest about variation across Jain communities.
+**Now:** update Learn About Jainism from TestFlight to iOS build 13 on the owner's iPhone without deleting the app. Verify existing Journal entries survive the schema-v2 upgrade, then check archive, reflection attachment, search, editing, export, larger text, appearance, Reduce Motion, offline reading, and accessibility. After these owner checks, decide whether to assign build 13 to external Family and Friends and submit it for TestFlight beta review so the 2018 iPad can test using its separate Apple Account. Keep articles clearly sourced and honest about variation across Jain communities.
 
 **Exit check:** no critical navigation or data-loss issue; store screenshots and privacy answers match this release.
 
@@ -16,7 +16,7 @@ The app should help people learn and reflect without implying that one Jain trad
 - Allow choosing themes and frequency, previewing an example, pausing, and turning reminders off without penalty.
 - Keep schedules, selected themes, the person's optional practice label, and notification identifiers on-device. The current source uses a generic notification; it never includes a selected theme, practice label, journal text, or full prompt in notification data.
 - The optional Study-home card is off until a person enables it. It uses the same saved theme choice and bundled daily reflection as Reflect, stays inside the app, and records no view, completion, or streak.
-- A prompt can open the journal with the same reflection selected. In-app navigation carries only a fixed prompt ID, and the person chooses whether to copy the prompt into their entry.
+- A prompt opens a separate journal entry screen with that question visibly attached as context. The prompt title/text are stored separately from the person's writing; no button copies text into the writing area. Direct Journal entry remains prompt-free unless the person chooses to attach today's question.
 - Use operating-system local notifications, not server push. No APNs/FCM key, Expo push token, backend job, exact-alarm permission, account, or network request is needed. Android's notification library adds `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED` for permission and schedule restoration after restart; do not add `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM`.
 - Do not use streaks, shame, claims of spiritual ranking, urgency, or default daily notifications.
 
@@ -37,10 +37,14 @@ The current source can schedule a general reminder for the practice a person fol
 
 ## Phase 3 — private journaling
 
-- The current working source and iOS build 12 include a local-only journal: optional title, free writing, a non-prescriptive reflection prompt, labels, edit/delete/export, cursor pagination, and a screen that hides its contents when the app backgrounds. Build 12 is assigned to internal Family; device and privacy review are still required before external testers.
-- Entries live in a standard SQLite database in the app sandbox. The app does not upload or sync them. This version adds no custom database encryption, journal passcode, account, or permission. Operating-system backup settings may include app data; tell people this before use. See [Journal storage and privacy](JOURNAL_PRIVACY.md).
-- Export uses the device share sheet only after the person taps Export. It creates a plain-text copy; the destination they choose may retain it.
-- Check app-switcher covering, edit/delete/export, backup and restore, accessibility, keyboard behavior, and local data removal on real devices before broad testing. Do not claim the app prevents another person with access to an unlocked device from reading entries.
+- **Current working source:** Journal is a direct bottom-navigation destination. A person moves from year overview to month overview to a read-first entry screen, or searches and filters entries. New writing, saved detail, and editing have distinct screens. Lists request a short excerpt and load full text only when an entry is opened.
+- Reflection handoff stores the selected, source-linked question in separate `reflection_id`, `reflection_title`, and `reflection_prompt` columns. It does not append prompt text to writing; an editor can remove the one attached question. The export labels the question separately too.
+- **Schema migration:** source schema version 2 adds nullable reflection fields, a captured local creation date, and archive indexes in a transaction. It preserves existing v1 entry text and does not try to parse previously copied prompts out of anyone's body. Legacy local dates are backfilled using the device timezone at migration time because v1 stored no original timezone. Migration and archive behavior have not yet been checked on an installed binary containing a real v1 journal.
+- **Build boundary:** iOS build 13 (1.0.0) is VALID and assigned to internal Family as of the December 7, 2026 18:51 Pacific Apple status check. Build 12 is the previous valid internal binary and has the earlier single-screen journal. Install build 13 over populated version 1 data and review it before calling the redesign beta-ready.
+- Entries remain in standard SQLite in the app sandbox. This source does not add server upload/sync, mobile sign-in, custom database encryption, a journal passcode, or a new permission. Apple/Android device backups may include app data. See [Journal storage and privacy](JOURNAL_PRIVACY.md) for the source audit, explicit sync decision, migration, and device checklist.
+- **Next reliability item:** unfinished new writing is not yet auto-saved. In-app navigation warns before discard, but force-closing the app can lose an unsaved composition. Add local draft recovery and promote a draft to an entry atomically before broad public release; keep it entirely on-device.
+- Export is a deliberate action through the system share sheet. It creates a temporary plain-text copy; a destination the person chooses may retain a separate copy.
+- Check migration over existing entries, entry search, year/month navigation, save confirmation, back/discard behavior, edit/delete/export, backup/restore, app-switcher covering, VoiceOver/TalkBack, larger text, keyboard behavior, and local data removal on real devices. Do not claim the app prevents another person with access to an unlocked device from reading entries.
 - Avoid generating advice from sensitive religious reflections. If later considered, require an explicit, informed opt-in and a privacy/security review.
 
 **Exit check:** privacy text matches the exact build, physical-device checks cover app-switcher behavior and backup settings, deletion and export work, and there is no journal content in notification payloads, telemetry, crash logs, or network requests.

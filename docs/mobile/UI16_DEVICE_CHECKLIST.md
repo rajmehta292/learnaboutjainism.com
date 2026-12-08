@@ -1,48 +1,54 @@
-# UI16: install and check the current iPhone build
+# UI16: owner device check for iOS build 13
 
-This is the first device-evidence cycle after the source refinements. It explains the short checks the app owner can do without programming or a Mac.
+This is a plain-language checklist for checking the current iPhone build. It does not require a Mac, simulator, or programming experience.
 
 ## Current status
 
-- EAS signed iOS build **1.0.0 (12)** from source commit `643622c080034667aa027ffa0a890320af53bee6` (build ID `c5f4f676-69be-4848-9ca7-d3a7e2aa0712`).
-- The IPA was downloaded to the protected local Builds folder and uploaded directly from this Windows computer to Apple with the local Developer-role API key. The `.p8` key stayed outside Git and was not sent to Expo.
-- At 10:57 UTC on December 4, 2026, Apple reported upload **COMPLETE**, TestFlight **VALID**, and assignment to internal Family.
-- iPhone and iPad Simulator are unavailable on this Windows computer. No Android device is connected. Build 12 is ready to install on the owner's iPhone for visual/accessibility checks.
+- Version 1.0.0, build 13, is Apple VALID and assigned to the internal Family TestFlight group.
+- Build 13 contains the redesigned Journal and SQLite schema version 2 migration.
+- The owner has not yet verified the migration or screens on a physical iPhone.
+- Build 12 is an earlier valid internal build and does not contain the Journal redesign.
+- The external Family and Friends group has no build 13; external beta review has not been submitted.
+- See [the owner's TestFlight instructions](TESTFLIGHT_OWNER_STEPS.md) for the iPad route.
 
-## First check: the owner's iPhone
+## Install without removing existing data
 
-Build 12 is already **VALID** and assigned to the existing internal **Family** group. The upload key is Developer-role and cannot manage group assignments; an authorized owner performed this assignment. No App Store Connect users were added. To install the build:
+1. Open TestFlight on the iPhone using the Apple Account already included in the internal Family group.
+2. Update Learn About Jainism to version 1.0.0, build 13.
+3. Do not delete/reinstall the app first. Existing journal entries are stored locally, and in-place update is how we verify the database migration.
+4. Confirm TestFlight lists build 13 before testing.
 
-1. Open the **TestFlight** app on the iPhone. Install it from the App Store if needed.
-2. Make sure TestFlight is signed in with the owner's Apple Account that is already an internal tester for this app.
-3. Open **Learn About Jainism** and install/update to **1.0.0 (12)**. Check the build number in TestFlight before testing. Build 11 is an earlier internal version and does not include Program 3 Cycles 13–15.
-4. In Library, expand a subject and check that each arrow stays beside its topic title. Try a long title and larger text; confirm the title can wrap without pushing the arrow onto another line.
-5. Scroll to the next subject and check that the open subject closes when the next one reaches the top, without an unexpected jump in the content.
-6. In Reflect, change a theme and confirm the controls stay in place. Choose another prompt and check the selected-theme text in both Light and Dark appearance.
-7. Read the “A practice I choose” explanation. Confirm it offers a reminder for a practice you name and does not claim to prescribe a ritual or duration.
-8. In iPhone **Settings → Accessibility → Motion**, turn on **Reduce Motion**. Return to Library and expand/collapse a subject. The list should change without an expansion animation. Turn the setting back to its original value afterward.
-9. In **Settings → Accessibility → Display & Text Size → Larger Text**, raise the text size. Check Library rows and the Reflect time/day/theme controls for clipped text, overlap, or controls moving off-screen. Restore your preferred text size afterward.
-10. In **Settings → Display & Brightness**, switch between Light and Dark. Reopen the app and check the screen, tab bar, and navigation bars. The launch splash is still a fixed light image; this cycle does not claim it changes with the theme.
-11. If you are comfortable using VoiceOver, enable it in **Settings → Accessibility → VoiceOver** and check that Library subject buttons announce whether they are expanded, and that Reflect controls announce their names and selected states. If you do not use VoiceOver, mark this check “not tested”; do not change settings you are uncomfortable with.
-12. Do not change reminder choices if you rely on your existing schedule. If you choose to test a reminder, record the current choices first, change only what you intend, and restore them after. Do not enter private journal text for testing.
-13. If you already have more than 50 journal entries, use **Load older entries** and check that entries do not repeat or disappear. Do not create private journal entries just for this check.
-14. Open a topic once while online, then turn on Airplane Mode and open it again. Confirm the saved article remains readable and, if refresh fails, the screen says that copy may be out of date. Turn Airplane Mode off afterward.
-15. Report a problem with **TestFlight → Send Beta Feedback**, ideally with a screenshot and a short note: what screen you were on, what you tapped, what happened, and what you expected. Include the iPhone model, iOS version, and build 12. Never include passwords, verification codes, journal content, or tester emails.
+## Journal checks
 
-It is fine to stop after any check. A short note like “Library arrows overlap at the largest text size” is enough; no technical terminology is needed.
+| Area | What to try | What should happen |
+| --- | --- | --- |
+| Access | Tap Journal in the bottom navigation | The journal opens directly; Reflect is not a required gateway |
+| Archive | Open a year, then a month, then an entry | Entries remain organized and easy to return to |
+| Existing data | Open entries saved before build 13 | Titles and writing are preserved; no entries disappear |
+| Reflection | From Reflect choose Write about this question | The question appears separately above a blank writing area |
+| Duplicate prevention | Remove and reattach a question; tap its action more than once | The question is attached once and never inserted into the person's writing |
+| Save and edit | Save a short non-private test entry, reopen it, edit, and save | A clear saved message appears; the entry remains findable in its month |
+| Search | Search for a title and a phrase; try punctuation and non-English text if relevant | Matching entries appear; clearing search returns to the archive |
+| Pagination | If there are over 50 entries, load older entries | There are no duplicates or missing entries |
+| Export | Export a test entry with an attached question | Entry writing and question appear in separate sections; canceling share does not alter the journal |
+| App switching | Background the app while Journal is visible and return | Journal text is hidden while the app is inactive |
+| Accessibility | Try larger text, dark appearance, landscape, and VoiceOver if comfortable | Text and controls remain understandable and reachable |
 
-## iPad and Android coverage
+Delete only a temporary test entry you created for this check. Do not use Delete all to test.
 
-- The 2018 iPad uses a different Apple Account from the owner's internal App Store Connect account. It cannot install the internal Family build without granting that account team access. The no-extra-access route is to use the existing external **Family and Friends** TestFlight group after the owner has checked the iPhone candidate and Apple approves the beta review. Then the iPad can accept the external invitation with its own Apple Account. Do not add that account as an internal team member just for this test.
-- No Android device or emulator is available on this Windows machine (`adb` is not installed). Android build 6 is also older than the current source. UI16 Android evidence needs a physical Android phone or a separate agreed test device, followed by a new Android build.
-- A web preview or Expo bundle export is not a substitute for these checks; neither proves native rendering or screen-reader behavior.
+## Other devices and boundaries
+
+- The 2018 iPad uses a separate Apple Account. It can receive build 13 through the existing external Family and Friends group after an authorized App Store Connect role assigns the build and Apple approves its beta review.
+- A 13-inch iPad is not required. Check that the iPad can run iOS/iPadOS 16.4 or later and accept the external TestFlight invitation.
+- Android has no current build containing this redesign. Do not use Android build 6 as evidence for these changes.
+- A web page or Expo export does not prove native device rendering, database migration, screen reader, backup, or share sheet behavior.
 
 ## Results record
 
-Record observations in the TestFlight feedback report or add a privacy-safe summary to [the feedback log](FEEDBACK_LOG.md). Do not commit emails, personal journal content, or account credentials.
+After checking, write down the device model, OS version, app build, and short result in TestFlight feedback or the release tracker. Do not commit tester email addresses, account details, credentials, or private journal text.
 
-| Device / OS | Build | Check | Result and short note |
-| --- | --- | --- | --- |
-| iPhone / iOS | 1.0.0 (12) | Feedback corrections, Library, Reflect, offline topic copy, Journal if already paginated, Reduce Motion, larger text, appearance, VoiceOver if comfortable | Apple VALID and assigned to internal Family; owner device testing pending |
-| 2018 iPad / iPadOS | 1.0.0 (12) | Responsive layout, navigation, offline reading, larger text, accessibility | Pending external TestFlight review/access |
-| Android phone / Android | New build needed | Layout, notification permission, dark appearance, TalkBack | Pending device and build |
+| Device / OS | Build | Result |
+| --- | --- | --- |
+| Owner iPhone | 1.0.0 (13) | Pending owner install and migration check |
+| 2018 iPad | 1.0.0 (13) | Pending external beta assignment and approval |
+| Android phone/tablet | New build needed | Pending a current build and device |

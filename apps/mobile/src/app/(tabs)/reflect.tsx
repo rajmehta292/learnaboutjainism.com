@@ -236,12 +236,13 @@ export default function ReflectScreen() {
             <Text style={styles.topicLinkText}>{reflection.topicLabel}  ›</Text>
           </Pressable>
         </Link>
-        <Link href={{ pathname: "/journal", params: { reflectionId: reflection.id } }} asChild>
+        <Link href={{ pathname: "/(tabs)/journal", params: { reflectionId: reflection.id } }} asChild>
           <Pressable accessibilityRole="link" style={styles.journalLink}>
-            <Text style={styles.journalLinkTitle}>Write about this reflection</Text>
+            <Text style={styles.journalLinkTitle}>Write about this question</Text>
             <Text style={styles.journalLinkArrow}>›</Text>
           </Pressable>
         </Link>
+        <Text style={styles.journalLinkHint}>The question appears above your writing and stays separate from it.</Text>
       </View> : null}
 
       <View style={styles.notice}>
@@ -421,6 +422,7 @@ function createStyles(palette: AppPalette) {
     journalLink: { minHeight: 52, alignItems: "center", flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderBottomColor: palette.divider, marginTop: spacing.section, paddingHorizontal: 4 },
     journalLinkTitle: { color: palette.accent, fontSize: 15, fontWeight: "700" },
     journalLinkArrow: { color: palette.accentWarm, fontSize: 24 },
+    journalLinkHint: { color: palette.textSecondary, fontSize: 12, lineHeight: 18, marginTop: 5 },
     cardEyebrow: { color: palette.accent, fontSize: 12, fontWeight: "700", letterSpacing: 0.4, textTransform: "uppercase" },
     reflectionTitle: { color: palette.textPrimary, fontFamily: "serif", fontSize: 23, lineHeight: 29, marginTop: 10 },
     prompt: { color: palette.textPrimary, fontSize: 17, lineHeight: 26, marginTop: 12 },

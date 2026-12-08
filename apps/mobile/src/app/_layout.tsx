@@ -57,7 +57,6 @@ export default function RootLayout() {
       {Platform.OS === "android" ? <NavigationBar style="auto" /> : null}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="journal" />
         <Stack.Screen name="path/[pathId]" />
         <Stack.Screen name="topic/[topicId]" />
       </Stack>

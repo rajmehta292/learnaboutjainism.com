@@ -1,5 +1,9 @@
 # TestFlight feedback log
 
+## Latest Apple status refresh — December 7, 2026
+
+A read-only App Store Connect check at 18:51 Pacific reports iOS 1.0.0 build 13 upload COMPLETE and TestFlight VALID, assigned to internal Family. External Family and Friends has no build 13; build 13 has not been submitted for external beta review. No same-version review is reported in progress. The December 4 feedback pull remains the latest feedback data: 12 screenshot reports across builds 4, 5, 9, and 10, no crash reports, and no reports on builds 11 or 12. No build 13 feedback can exist until a tester installs it and reports back.
+
 ## Read-only status refresh — December 4, 2026
 
 The latest TestFlight feedback read returned the same 12 screenshot reports across builds 4, 5, 9, and 10, no crash reports, and no build 11 reports. The six build 10 themes are fixed in build 11 and carried forward in build 12. A new build 12 was signed from the completed Program 3 source and uploaded directly to Apple with the local API key. Apple's 10:57 UTC status showed upload `COMPLETE`, TestFlight `VALID`, and assignment to internal Family. The owner can now install build 12. No UI fix is device-verified until the owner completes the iPhone check; there are no feedback reports yet on builds 11 or 12.
@@ -92,7 +96,7 @@ A fresh, read-only App Store Connect pull found six additional screenshot-feedba
 
 **Request:** The Reflect screen should offer a choice of several prompts.
 
-**Response in source:** A “Choose another prompt” control cycles through existing source-linked contemporary reflections within the selected themes. Clearing every theme includes the full five-prompt pool. The current selection is passed to the Journal by its fixed prompt ID. No new doctrinal claims or unsourced ritual directions were added.
+**Response in source:** A “Choose another prompt” control cycles through existing source-linked contemporary reflections within the selected themes. Clearing every theme includes the full five-prompt pool. The selected question opens the new-entry route by its fixed prompt ID and is stored separately from the person's writing. No new doctrinal claims or unsourced ritual directions were added.
 
 **Verification boundary:** The selection is currently a screen-level choice, not an account-synced or permanently saved preference. Jain-reader review of all prompt wording/translations remains open.
 
@@ -146,3 +150,11 @@ Build 12 is `VALID` and assigned to internal Family. Install that exact build an
 Use the build-specific **What to Test** note in [`TESTFLIGHT_OWNER_STEPS.md`](TESTFLIGHT_OWNER_STEPS.md). These instructions are documented for the owner to enter in App Store Connect; the direct local upload did not save them.
 
 The text describes only features that are in the current app. Add any new test instruction only after the corresponding feature exists in that build.
+
+## December 7, 2026 — owner-observed journal usability issues
+
+The owner reported that Journal was difficult to find and that the writing/reflection flow was confusing. The reported issues were: the editor appeared before the archive, saved entries were hard to revisit, the purpose of a reflection action was unclear, and tapping it inserted the question into the bottom of the writing without clear confirmation or reliable duplicate prevention. The December 4 read-only App Store Connect pull had no new build 11 or 12 screenshot reports; this is product feedback from the owner, not a newly retrieved App Store Connect report.
+
+**Response in working source:** Journal is now a direct bottom-navigation destination. Archive navigation is year → month → entry; search and label filters work across local entry summaries. New entry, saved detail, and edit screens are separate. Reflection questions are stored in nullable prompt fields beside the writing and appear above it; one optional question can be attached to an entry, removed, or replaced. Saving opens the detail view with an explicit result. List queries load short excerpts, not whole writing bodies. Existing rows are preserved by an additive SQLite schema migration.
+
+**Verification boundary:** mobile TypeScript and lint checks pass. EAS build bfc65915-3cdd-453b-83c7-699e1e7a082f is Apple VALID and assigned to internal Family per the December 7 18:51 Pacific read-only check. The owner has not yet installed it or verified behavior on a device or against populated schema-v1 data. Android has no build with the redesign yet. Do not report device verification until those checks are complete.

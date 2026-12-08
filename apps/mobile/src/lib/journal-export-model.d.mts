@@ -5,13 +5,16 @@ export type JournalExportEntry = {
   body: string;
   category: string;
   createdAt: number;
+  createdLocalDate?: string;
+  reflectionTitle?: string | null;
+  reflectionPrompt?: string | null;
 };
 
 export function formatJournalExportIntro(createdAt: string): string;
 export function formatJournalExportEntry(
   entry: JournalExportEntry,
   labels: {
-    formatDate: (timestamp: number) => string;
+    formatDate: (timestamp: number, localDate?: string) => string;
     categoryLabel: (category: string) => string;
   },
 ): string;
