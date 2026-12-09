@@ -6,6 +6,12 @@ This is ten refinement passes over the current release work, with evidence separ
 
 Apple status was refreshed read-only on December 7, 2026 at 18:51 Pacific: iOS build 13 is upload COMPLETE, TestFlight VALID, and assigned to internal Family. The owner still needs to install it and check the Journal migration on an iPhone. External Family and Friends has no build 13; beta review and public App Review have not been submitted. The detailed quality snapshot immediately below is historical (December 4); its website, Android, and store-listing facts were not refreshed by the Apple check. See LOCAL_STATUS.md and RELEASE_TRACKER.csv for current Apple status.
 
+## Study home follow-up — December 9, 2026
+
+The latest TestFlight feedback pull found one build 13 Study-home screenshot report and no crash reports. The screenshot shows a repeated path title and an “Or open one topic” label with no visible topic rows, followed by visually similar path cards. Five IDs in the current first reading path resolve in the bundled catalog, so the screenshot does not match the data/source condition expected by the current implementation.
+
+Cycle 17 now groups the guided start once, exposes up to three actual topic links, identifies the full path count and destination, makes “Browse all topics” a separate action, and uses compact rows for the remaining paths. A no-topics fallback points to Library without leaving an empty heading. Mobile lint, TypeScript, generated-catalog, and iOS/Android/web export checks pass. Build 13 remains unchanged; dark mode, large-text wrapping, link activation, iPad behavior, and the screenshot discrepancy still require a new signed build and a device check.
+
 ## Historical release snapshot — December 4, 2026
 
 - Apple reports iOS 1.0.0 build 12 upload `COMPLETE` and TestFlight `VALID`; it is assigned to the internal Family group. External Family and Friends has no build assigned, and build 12 has not been submitted for beta review. No same-version beta review is currently reported in progress.

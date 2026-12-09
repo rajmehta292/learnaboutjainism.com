@@ -11,7 +11,7 @@ Make the Learn About Jainism app calmer to scan, easier to use with larger text,
 - Expo SDK 58, React Native 0.88, and Expo Router provide one native app codebase for iOS/iPadOS and Android.
 - `apps/mobile/src/app` contains Study, Library, My study, Reflect, About, Topic, Path, Journal, and not-found screens. `Page`, `TopicRow`, and `SectionHeading` are shared UI components.
 - Website `src/data/ontology.json` and `src/data/learningPaths.json` remain canonical. The mobile app reads a generated local projection, checked by CI and the EAS pre-install hook.
-- Build 9 was the initial feedback artifact. iOS build 11 contains source refinements through UI15. The current candidate is build 13, which contains the Journal redesign and is VALID in internal Family; UI16 is the owner device/migration check. UI01–UI15 made source changes only; UI16 does not submit a public App Store version.
+- Build 9 was the initial feedback artifact. iOS build 13 contains the Journal redesign and is VALID in internal Family, but a December 9 report identifies a Study-home rendering problem on that build. UI17 has redesigned Study in source; the signed build does not contain that change. UI16 is the exact-build iPhone/iPad verification step after a new candidate is produced. UI01–UI15 were source refinements; no public App Store release is implied.
 - Existing website/account backend, local journal, saved-state, reminder, offline article, and privacy boundaries must remain intact.
 
 ## Phase 0 findings
@@ -19,6 +19,10 @@ Make the Learn About Jainism app calmer to scan, easier to use with larger text,
 ### Evidence from Build 9
 
 On December 4, 2026, a read-only App Store Connect pull found one new Build 9 screenshot-feedback report with two images. It says expanded Library rows feel cramped, chevrons appear on the wrong line, subject areas need brief descriptions, and the reading-path sequence still looks boxed in. Both screenshots confirm the misaligned list rows and the heavy border around the path sequence. A privacy-safe summary is in [the feedback log](FEEDBACK_LOG.md); screenshots remain in local app data and are not stored in Git. The same pull found no crash reports.
+
+### Evidence from build 13
+
+On December 9, 2026, the read-only feedback pull found one new screenshot report for the Study home; 13 screenshot reports now span builds 4, 5, 9, 10, and 13, with no crash reports. The screenshot shows a repeated path title, competing labels/actions, an “Or open one topic” label with no visible topic rows, and large path cards that all have similar visual weight. The generated first path contains five topic IDs that resolve in the current catalog, so the empty preview in the signed build is a rendering/build discrepancy rather than missing canonical topics. Keep the screenshot in local user data; see the privacy-safe [feedback log](FEEDBACK_LOG.md).
 
 ### Code-level causes and issues to check
 
@@ -35,7 +39,7 @@ On December 4, 2026, a read-only App Store Connect pull found one new Build 9 sc
 
 The earlier [engineering strategy report](../ENGINEERING_STRATEGY_REPORT.md) already compares Jain eBooks, Jain eLibrary, Jainism World, Jain Sadhana, Sefaria, YouVersion, and SuttaCentral using published product descriptions; it does not claim hands-on testing. For this pass, the useful category standard is a readable, clearly grouped learning list with predictable navigation and honest source context. Learn About Jainism can distinguish itself with concise Jain-specific subject orientation, transparent review status, and user-controlled study tools without copying devotional or streak mechanics.
 
-Implementation decisions follow current first-party guidance: Apple's [layout guidance](https://developer.apple.com/design/human-interface-guidelines/layout) says layouts should adapt to window size and larger text, and that adjacent elements may need to stack; Apple's [typography guidance](https://developer.apple.com/design/human-interface-guidelines/typography) advises preserving hierarchy and minimizing truncation as Dynamic Type grows; Apple's [lists and tables guidance](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables) recommends rows for scan-friendly text and disclosure indicators for hierarchy. React Native documents how row direction and `flexShrink` affect wrapping in [Flexbox](https://reactnative.dev/docs/flexbox) and how `allowFontScaling` and `maxFontSizeMultiplier` behave in [Text](https://reactnative.dev/docs/text). These are design inputs; final native rendering still needs a device check.
+Implementation decisions follow current first-party guidance: Apple's [layout guidance](https://developer.apple.com/design/human-interface-guidelines/layout) recommends hierarchy, alignment, grouping, and progressive disclosure; its [typography guidance](https://developer.apple.com/design/human-interface-guidelines/typography) says layouts should remain legible at larger Dynamic Type settings. Category references support clear discovery choices: [Khan Academy groups courses by subject in Explore](https://support.khanacademy.org/hc/en-us/articles/39586522176909-Update-New-and-improved-Explore-menu), while [Sefaria presents library and topic destinations](https://www.sefaria.org/app). These are product-published patterns, not hands-on usability findings. Expo Router's [SDK 58 Link reference](https://docs.expo.dev/versions/v58.0.0/sdk/router/link/) confirms that `Link asChild` forwards navigation props to its first child; the redesign keeps the existing Expo Router pattern. These sources guided the hierarchy and link affordances; exact native rendering still needs a device check.
 
 ## Ranked 20-item backlog
 
@@ -70,39 +74,40 @@ Completed work is excluded below. Scores were reassessed after notification reco
 
 | Rank | Remaining work | Pillar | Leverage | Architecture | Risk | Score | Planned cycle |
 | ---: | --- | :---: | ---: | ---: | ---: | ---: | :---: |
-| 1 | Test current candidate with VoiceOver, TalkBack, Reduce Motion, large text, contrast, and tablet layouts | C | 5 | 4 | 3 | 6.7 | UI16; build 13 ready in internal TestFlight, needs devices |
-| 2 | Make large-text layout behavior intentional across navigation and forms | E | 4 | 4 | 3 | 5.3 | UI17; use UI16 findings |
+| 1 | Verify the redesigned Study home and Journal migration on the next current-source iOS candidate | C | 5 | 4 | 3 | 6.7 | UI16; source fix is ready, build/device evidence pending |
+| 2 | Make large-text layout behavior intentional across navigation and forms | E | 4 | 4 | 3 | 5.3 | UI18; use UI16 findings |
 | 3 | Measure largest category expansion/search cost before considering virtualization | D | 3 | 3 | 2 | 4.5 | UI18; needs phone performance evidence |
 | 4 | Establish design tokens for spacing, row shape, separators, and typography | B | 4 | 3 | 3 | 4.0 | UI19; consolidate only repeated patterns |
-| 5 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 | UI20; check iPhone SE-class width and iPad first |
+| 5 | Improve Reflect controls and optional-reminder explanations at narrow widths | A | 3 | 3 | 3 | 3.0 | UI21; check iPhone SE-class width and iPad first |
 
-## Recommended roadmap: UI16–UI30
+## Recommended roadmap: UI16–UI31
 
 These are proposed follow-on cycles, not completed work. The order begins with tests that need a new signed build and real devices. Do not mark those checks complete from source inspection or an Expo JavaScript export. Each cycle should keep its scope small, preserve the app's local-first and Jain-informed boundaries, and add evidence before making performance or release claims.
 
 | Cycle | Pillar | Focus and exit evidence |
 | ---: | :---: | --- |
-| UI16 | C | **In progress:** iOS build 13 is VALID and assigned to internal Family. Owner iPhone Journal migration/accessibility check is next; iPad awaits external beta approval and Android awaits a new build/device. Record device/OS/build and check archive migration, VoiceOver, TalkBack, Reduce Motion, dark appearance, large text, safe areas, navigation, and screenshots. Do not use tester email addresses in Git. |
-| UI17 | E | Use UI16 findings to fix Dynamic Type and Android font-scale layout across tabs, forms, settings, and long topic text; verify at the largest practical system sizes. |
-| UI18 | A | Review phone/tablet window widths, keyboard insets, orientation/resizing, and focus order for Library, Reflect, and Journal; fix only observed layout defects. |
-| UI19 | D | Benchmark Library search and the largest subject expansion on a lower-end target phone. Keep the current bounded rendering unless measurements justify changing it; record time and memory evidence before selecting virtualization. |
-| UI20 | B | Consolidate only repeated spacing, type, row, and control values into tokens; add tests that preserve the currently verified palettes and minimum targets. |
-| UI21 | C | Test notification opt-in/denial, system-settings revocation, failed scheduling, cancellation recovery, reboot, channel changes, time zones, and daylight-saving transitions on iOS and Android. Keep copy honest about approximate delivery and avoid exact-alarm access. |
-| UI22 | C | Review upgrade, backup/restore, reinstall, and malformed-storage behavior for reading progress, reminders, and journal. Document which local records can be recovered and avoid destructive automatic repair. |
-| UI23 | D | Exercise offline article reads, stale copies, request timeout, retry, and reconnect on devices with controlled network conditions; preserve valid readable content through refresh failures. |
-| UI24 | C | Re-audit mobile data flows, operating-system permissions, notification payloads, backup/export behavior, and App Store/Play disclosures against the exact candidate and current provider configuration. |
-| UI25 | A | Conduct structured review of reflection prompts and source presentation with Jain readers from more than one community; log disagreements and revise copy without flattening tradition-specific practice. |
-| UI26 | E | Decide whether to localize the mobile app beyond English. Add Hindi or Gujarati only with human-reviewed translations and parity checks for labels, accessibility names, empty/error states, and source terminology. |
-| UI27 | E | Recheck contrast, disabled states, touch targets, focus/announcement order, and native platform conventions after UI17–UI26 changes; record VoiceOver/TalkBack outcomes. |
-| UI28 | D | Measure cold start, memory, catalog size, article response, and journal export on representative devices. Set budgets only from measured baselines; avoid speculative dependencies or caching layers. |
-| UI29 | B | Build repeatable visual evidence for key screen states and appearance/size variants; choose a stable native screenshot workflow before introducing snapshot tooling. Keep device/build metadata with each evidence set. |
-| UI30 | C | Run a release-candidate audit across product behavior, content/source review, accessibility, privacy labels, permissions, backup/export, offline recovery, store assets, and support instructions. Submit only after owner review of the exact signed build. |
+| UI16 | C | **In progress:** build 13 is still the latest signed source candidate but does not contain the Study fix. Produce the next candidate, then have the owner check Study and Journal migration on iPhone; check iPad after approved access. Record exact build/device/OS, VoiceOver, TalkBack, Reduce Motion, dark appearance, large text, safe areas, navigation, and screenshots. |
+| UI17 | E | **Complete in source:** address the build 13 Study-home report with one guided-start group, visible topic links, a no-empty-preview fallback, an explicit library route, and compact secondary path rows. Lint, typecheck, catalog consistency, and iOS/Android/web export pass; exact native rendering is part of UI16. |
+| UI18 | E | Use UI16 findings to fix Dynamic Type and Android font-scale layout across tabs, forms, settings, and long topic text; verify at the largest practical system sizes. |
+| UI19 | A | Review phone/tablet window widths, keyboard insets, orientation/resizing, and focus order for Library, Reflect, and Journal; fix only observed layout defects. |
+| UI20 | D | Benchmark Library search and the largest subject expansion on a lower-end target phone. Keep the current bounded rendering unless measurements justify changing it; record time and memory evidence before selecting virtualization. |
+| UI21 | B | Consolidate only repeated spacing, type, row, and control values into tokens; preserve the semantic palettes and minimum targets. |
+| UI22 | C | Test notification opt-in/denial, system-settings revocation, failed scheduling, cancellation recovery, reboot, channel changes, time zones, and daylight-saving transitions on iOS and Android. Keep copy honest about approximate delivery and avoid exact-alarm access. |
+| UI23 | C | Review upgrade, backup/restore, reinstall, and malformed-storage behavior for reading progress, reminders, and journal. Document which local records can be recovered and avoid destructive automatic repair. |
+| UI24 | D | Exercise offline article reads, stale copies, request timeout, retry, and reconnect on devices with controlled network conditions; preserve valid readable content through refresh failures. |
+| UI25 | C | Re-audit mobile data flows, operating-system permissions, notification payloads, backup/export behavior, and App Store/Play disclosures against the exact candidate and current provider configuration. |
+| UI26 | A | Conduct structured review of reflection prompts and source presentation with Jain readers from more than one community; log disagreements and revise copy without flattening tradition-specific practice. |
+| UI27 | E | Decide whether to localize the mobile app beyond English. Add Hindi or Gujarati only with human-reviewed translations and parity checks for labels, accessibility names, empty/error states, and source terminology. |
+| UI28 | C | Recheck contrast, disabled states, touch targets, focus/announcement order, and native platform conventions after UI18–UI27 changes; record VoiceOver/TalkBack outcomes. |
+| UI29 | D | Measure cold start, memory, catalog size, article response, and journal export on representative devices. Set budgets only from measured baselines; avoid speculative dependencies or caching layers. |
+| UI30 | B | Build repeatable visual evidence for key screen states and appearance/size variants; choose a stable native screenshot workflow before introducing snapshot tooling. Keep device/build metadata with each evidence set. |
+| UI31 | C | Run a release-candidate audit across product behavior, content/source review, accessibility, privacy labels, permissions, backup/export, offline recovery, store assets, and support instructions. Submit only after owner review of the exact signed build. |
 
 ## 15-cycle workspace-specific sequence
 
 Use cycle IDs `UI01`–`UI15` so this program remains distinct from the completed engineering cycles 1–15. Rotate pillars, record an exact rationale and blast radius before each change, add regression coverage where practical, run relevant checks, update `.agent-cycles.md`, and commit focused changes. Before closing each cycle, perform and record ten separate refinement checks covering user evidence, layout, large text, accessibility, state/error behavior, data/privacy boundaries, and claims supported by actual verification. Do not repeat store submission or production deployment as part of source-level UI work.
 
-**Progress:** UI01–UI15 source cycles are complete. UI16 is in progress: iOS build 13 is Apple-validated and assigned to internal Family; the owner still needs to install it and report native-device checks. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed purpose, and the generated projection now excludes it again. UI11 improved the Journal editor and keyboard flow. UI12 enables automatic appearance across source screens. UI13 protects unreadable/uncertain local reading state. UI14 makes cached/refresh/error states explicit and keeps valid network content readable when cache storage fails. UI15 prevents unreadable reminder settings from being treated as a new empty schedule, protects existing scheduled notifications until a reload succeeds, prevents concurrent save taps, and fails closed while Reduce Motion is being read. iPad evidence still needs external TestFlight approval and the second Apple Account; Android needs a new build and an Android device. Wider Dynamic Type, device performance, notification delivery, and native-device accessibility evidence remain.
+**Progress:** UI01–UI15 source cycles are complete. UI17 has fixed the newest Study-home feedback in source; mobile lint, typecheck, and catalog consistency pass. UI16 now requires a new current-source signed build before the owner can confirm the Study screenshot and Journal migration. UI04 is a corrective safety and content-boundary cycle for UI02: no screen had displayed purpose, and the generated projection now excludes it again. UI11 improved the Journal editor and keyboard flow. UI12 enables automatic appearance across source screens. UI13 protects unreadable/uncertain local reading state. UI14 makes cached/refresh/error states explicit and keeps valid network content readable when cache storage fails. UI15 prevents unreadable reminder settings from being treated as a new empty schedule, protects existing scheduled notifications until a reload succeeds, prevents concurrent save taps, and fails closed while Reduce Motion is being read. iPad evidence still needs approved TestFlight access; Android needs a current build and an Android device. Wider Dynamic Type, device performance, notification delivery, and native-device accessibility evidence remain.
 
 | Cycle | Pillar | Focus |
 | ---: | :---: | --- |
@@ -121,6 +126,7 @@ Use cycle IDs `UI01`–`UI15` so this program remains distinct from the complete
 | UI13 | C | Preserve malformed or uncertain local reading state, lock writes until a successful reload, and make recovery clear. **Complete.** |
 | UI14 | E | Improve Topic loading/offline/source scanability; keep text wrapping and offline-cache outcomes honest. **Complete.** |
 | UI15 | C | Preserve reminder schedules when settings cannot be read; prevent concurrent saves; audit Reduce Motion, focus, accessibility state, and 44-point reminder targets. **Complete.** |
+| UI17 | E | Redesign Study home after build 13 feedback: show visible topic links and a clear guided path, with an intentional fallback and compact secondary paths. **Complete in source; device check pending.** |
 
 ## Hard constraints
 
