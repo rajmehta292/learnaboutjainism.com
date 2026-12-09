@@ -4,7 +4,7 @@
 
 The read-only feedback command returned 13 screenshot reports across builds 4, 5, 9, 10, and 13, and no crash reports. The newest report is on build 13 and concerns the Study home screen. The screenshot and privacy-safe summary are recorded below; the report itself and image stay in App Store Connect/local user data and are not copied into Git.
 
-The latest separately recorded App Store status read remains December 7: build 13 was upload COMPLETE and TestFlight VALID in internal Family. That status was not refreshed by this feedback pull. Build 13 is now known to have a Study-screen report; the redesign in this source is not in that signed build.
+The December 9, 2026 09:56 UTC App Store Connect refresh reports build 14 upload COMPLETE and TestFlight VALID, assigned to internal Family. EAS build `165f5c3d-313e-4273-8182-7de50eb533d8` is FINISHED from source commit `e9f824c63309`. Family and Friends has no build 14; no external beta review has been submitted. The Study redesign is now available to the internal tester, but device verification remains pending.
 
 ## December 9, 2026 — build 13 Study home
 
@@ -16,9 +16,13 @@ The latest separately recorded App Store status read remains December 7: build 1
 
 **Response in source:** Cycle 17 simplifies the Study hierarchy, shows up to three topic links within one guided-start group, removes the duplicate title/empty-heading pattern, and makes the full-library choice explicit. If the local catalog cannot resolve preview topics, the screen shows a clear Library route instead of an empty heading. Secondary paths are compact, scannable choices. The content descriptions and route order remain unchanged.
 
-**Verification boundary:** Mobile lint, TypeScript, and catalog-consistency checks pass; Expo export succeeds for iOS, Android, and web. Build 13 is unchanged and does not contain these source edits. Native rendering, dark-mode contrast, Dynamic Type wrapping, and link activation remain unverified until a new signed build is installed on a device.
+**Verification boundary:** Mobile lint, TypeScript, and catalog-consistency checks pass; Expo export succeeds for iOS, Android, and web. Build 14 includes the redesign and is VALID in internal Family. Native rendering, dark-mode contrast, Dynamic Type wrapping, iPad layout, and link activation remain unverified until the owner installs and checks this exact build.
 
-## Latest App Store status refresh — December 7, 2026
+## Latest App Store status refresh — December 9, 2026
+
+The December 9 09:56 UTC read-only check reports build 14 upload COMPLETE, TestFlight VALID, and assigned to internal Family. Family and Friends has no build 14; no beta review or public App Store submission has been made.
+
+## Previous App Store status refresh — December 7, 2026
 
 A read-only App Store Connect check at 18:51 Pacific reports iOS 1.0.0 build 13 upload COMPLETE and TestFlight VALID, assigned to internal Family. External Family and Friends has no build 13; build 13 has not been submitted for external beta review. No same-version review was reported in progress on that date. This status read preceded the December 9 build 13 screenshot report above.
 

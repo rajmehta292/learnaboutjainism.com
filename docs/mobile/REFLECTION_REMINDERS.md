@@ -1,6 +1,6 @@
 # Daily reflection and reminder feature
 
-This guide describes optional local reminders in two release stages. Signed iOS build 13 (1.0.0) is Apple VALID and assigned to internal Family as of December 7, 2026. It includes theme-based reflections, a user-labeled Sāmāyika / Samayik reminder, the optional Study prompt, and the redesigned Journal. Build 13 is installable by the internal tester, but owner device checks remain. Build 12 is a previous valid internal build.
+This guide describes optional local reminders in two release stages. Signed iOS build 14 (1.0.0) is Apple VALID and assigned to internal Family as of December 9, 2026 at 09:56 UTC. It includes theme-based reflections, a user-labeled Sāmāyika / Samayik reminder, the optional Study prompt, the redesigned Journal, and the Study-home feedback fix. The owner still needs to check build 14 on a device. Build 13 is the previous valid internal build.
 
 For an implementation-ready explanation of why the app currently supports one user-named practice reminder, and what would need to change before supporting several routines, see [Practice reminders and a future planner](PRACTICE_PLANNER_SCOPE.md).
 
@@ -80,7 +80,7 @@ Apple requires privacy answers to include third-party partners and remain accura
 
 ## Device test checklist
 
-Test iOS build 13 on the owner's physical iPhone before external review. Do not uninstall the app first: updating in place is necessary to check whether existing Journal data survives the schema migration. Build 12 remains a previous valid internal fallback. The 2018 iPad uses a separate Apple Account and can receive build 13 only after an authorized owner assigns it to the external group and Apple approves the beta review.
+Test iOS build 14 on the owner's physical iPhone before external review. Do not uninstall the app first: updating in place is necessary to check whether existing Journal data survives the schema migration. Build 13 remains a previous valid internal fallback. The 2018 iPad uses a separate Apple Account and can receive build 14 only after an authorized owner assigns it to the external group and Apple approves the beta review.
 
 | Check | Expected result |
 | --- | --- |

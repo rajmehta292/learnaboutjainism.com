@@ -12,7 +12,7 @@ There are three separate choices in the current source:
 
 The two notification types share the same selected days and local clock time. The app schedules one generic notification per selected day. It does not put the personal label or selected theme in the notification. It does not explain a ritual, track whether a practice happened, show a timer, build a streak, or sync this information to the website account.
 
-The latest iOS candidate is build 13, VALID and assigned to internal Family as of December 7. It includes the source change that separates prompt themes from reminder type. The owner still needs to check build 13 on a physical iPhone before wider testing. See [TestFlight feedback](FEEDBACK_LOG.md) and [owner steps](TESTFLIGHT_OWNER_STEPS.md).
+The latest iOS candidate is build 14, VALID and assigned to internal Family as of December 9, 2026 at 09:56 UTC. It includes the source change that separates prompt themes from reminder type and the Study-home feedback fix. The owner still needs to check build 14 on a physical iPhone before wider testing. See [TestFlight feedback](FEEDBACK_LOG.md) and [owner steps](TESTFLIGHT_OWNER_STEPS.md).
 
 ## Three possible product sizes
 

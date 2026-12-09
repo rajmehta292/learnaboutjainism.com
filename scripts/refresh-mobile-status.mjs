@@ -284,7 +284,7 @@ const secretLikeTracked = trackedFiles.filter((file) =>
 const changes = runGit(["status", "--short"]).split(/\r?\n/).filter(Boolean)
   .filter((line) => !line.endsWith("docs/mobile/LOCAL_STATUS.md"));
 const tracker = await readFile(path.join(root, "docs/mobile/RELEASE_TRACKER.csv"), "utf8");
-const lastRecordDate = tracker.split(/\r?\n/).slice(1).find(Boolean)?.split(",")[0] ?? "unknown";
+const lastRecordDate = tracker.split(/\r?\n/).filter(Boolean).at(-1)?.split(",")[0] ?? "unknown";
 const hasNotificationsPackage = Boolean(mobilePackage.dependencies?.["expo-notifications"]);
 const hasSqlite = Boolean(mobilePackage.dependencies?.["expo-sqlite"]);
 const androidPermissions = expo.android?.permissions ?? [];
@@ -298,7 +298,7 @@ const remoteNotificationsEnabled = Array.isArray(notificationPlugin)
   : true;
 const localReminderSourceExists = await readFile(path.join(root, "apps/mobile/src/lib/reflection-reminders.ts"), "utf8")
   .then(() => true, () => false);
-const journalSourceExists = await readFile(path.join(root, "apps/mobile/src/app/journal.tsx"), "utf8")
+const journalSourceExists = await readFile(path.join(root, "apps/mobile/src/app/(tabs)/journal/index.tsx"), "utf8")
   .then(() => true, () => false);
 const websitePreferencesSourceExists = await readFile(path.join(root, "functions/api/account/preferences.js"), "utf8")
   .then(() => true, () => false);

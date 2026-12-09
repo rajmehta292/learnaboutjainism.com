@@ -2,15 +2,19 @@
 
 This is ten refinement passes over the current release work, with evidence separated from planned work. A “pass” can identify and fix an issue, or record a check that is still needed; it does not mean the entire mobile product is finished.
 
-## Latest release update — December 7, 2026
+## Previous release update — December 7, 2026
 
 Apple status was refreshed read-only on December 7, 2026 at 18:51 Pacific: iOS build 13 is upload COMPLETE, TestFlight VALID, and assigned to internal Family. The owner still needs to install it and check the Journal migration on an iPhone. External Family and Friends has no build 13; beta review and public App Review have not been submitted. The detailed quality snapshot immediately below is historical (December 4); its website, Android, and store-listing facts were not refreshed by the Apple check. See LOCAL_STATUS.md and RELEASE_TRACKER.csv for current Apple status.
+
+## Current release update — December 9, 2026
+
+Apple read-only status at 09:56 UTC reports build 14 upload `COMPLETE` and TestFlight `VALID`, assigned to internal Family. EAS build `165f5c3d-313e-4273-8182-7de50eb533d8` is `FINISHED` from commit `e9f824c63309`. Owner device checks have not happened. Family and Friends has no build 14; external beta review and public App Review remain unsubmitted.
 
 ## Study home follow-up — December 9, 2026
 
 The latest TestFlight feedback pull found one build 13 Study-home screenshot report and no crash reports. The screenshot shows a repeated path title and an “Or open one topic” label with no visible topic rows, followed by visually similar path cards. Five IDs in the current first reading path resolve in the bundled catalog, so the screenshot does not match the data/source condition expected by the current implementation.
 
-Cycle 17 now groups the guided start once, exposes up to three actual topic links, identifies the full path count and destination, makes “Browse all topics” a separate action, and uses compact rows for the remaining paths. A no-topics fallback points to Library without leaving an empty heading. Mobile lint, TypeScript, generated-catalog, and iOS/Android/web export checks pass. Build 13 remains unchanged; dark mode, large-text wrapping, link activation, iPad behavior, and the screenshot discrepancy still require a new signed build and a device check.
+Cycle 17 now groups the guided start once, exposes up to three actual topic links, identifies the full path count and destination, makes “Browse all topics” a separate action, and uses compact rows for the remaining paths. A no-topics fallback points to Library without leaving an empty heading. Mobile lint, TypeScript, generated-catalog, and iOS/Android/web export checks pass. The Study fix is included in signed build 14, now VALID in internal Family. Dark mode, large-text wrapping, link activation, iPad behavior, and resolution of the screenshot discrepancy still require the owner to install and check that exact build.
 
 ## Historical release snapshot — December 4, 2026
 

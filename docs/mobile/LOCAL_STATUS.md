@@ -1,6 +1,6 @@
 # Local mobile project status
 
-Generated locally: 2026-12-08T02:51:13.875Z
+Generated locally: 2026-12-09T10:12:40.596Z
 
 This snapshot reads project files and Git by default. Optional --apple reads iOS build and TestFlight status from App Store Connect with the existing local Developer-role key. Optional --eas reads the latest iOS and Android builds through the signed-in EAS CLI. Optional --website fetches the public localized home and privacy pages and compares visible copy with this branch. These checks use GET requests only; website checks do not access Cloudflare credentials, deployment settings, or databases. The Expo check discards temporary signed artifact/log links and stores only status, version, build, SDK, timestamp, and source commit.
 
@@ -20,7 +20,7 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 - expo-notifications config plugin: present
 - Expo remote-notification entitlement: disabled
 - Local reminder implementation in source: present; verify the exact build includes it
-- Journal implementation in source: not found
+- Journal implementation in source: present; verify the exact build and privacy disclosures before distribution
 - Website account reading-path preferences: API source present; D1 migration file present. Live migration/deployment state is not queried and must be checked in Cloudflare before saying this feature is available.
 - Android notification library permissions: Expo may add runtime notification and reboot-rescheduling entries to the generated manifest; inspect the merged manifest for the actual binary. The JSON list above is not the whole native permission set.
 - iOS usage-description prompts declared by the app: none
@@ -30,12 +30,12 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 
 ## Live Apple read-only check
 
-- Apple reports iOS 1.0.0 build 13 upload state COMPLETE and TestFlight build state VALID at 2026-12-08T02:51:13.875Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
+- Apple reports iOS 1.0.0 build 14 upload state COMPLETE and TestFlight build state VALID at 2026-12-09T10:12:40.596Z. Assigned groups: Family. External Family and Friends: not assigned. This build's beta review: not submitted. Same-version reviews still in progress: none reported
 - This check reads build/group assignment and beta-review state. Only an Account Holder, Admin, or App Manager can assign the external group; use docs/mobile/TESTFLIGHT_OWNER_STEPS.md for the owner workflow.
 
 ## Live Expo/EAS read-only check
 
-- Not queried; run npm run mobile:status -- --eas to read the latest iOS and Android builds.
+- Latest ios build: 1.0.0 (14), FINISHED, Expo SDK 58.0.0, updated 2026-12-09T09:41:56.176Z; built from current Git commit [e9f824c63309]. Latest android build: 1.0.0 (6), FINISHED, Expo SDK 58.0.0, updated 2026-12-03T21:10:02.932Z; mobile source, assets, dependencies, or build configuration differ from the build commit [d8766b6679ce].
 - This check never creates, uploads, or submits a build. EAS signing-credential expiry and Android Play publication state are not included.
 
 ## Live public website read-only check
@@ -46,8 +46,8 @@ This snapshot reads project files and Git by default. Optional --apple reads iOS
 ## Source-control snapshot
 
 - Branch: codex/mobile-product-phase
-- Changed or untracked paths: 25
-- Last date present in the release tracker: 2026-12-03
+- Changed or untracked paths: 15
+- Last date present in the release tracker: 2026-12-09
 - Credential-like files tracked in Git: 0
 
 ## Checks this snapshot does not refresh
