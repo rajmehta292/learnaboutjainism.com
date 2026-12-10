@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Link } from "@/i18n/routing";
 import { englishHref, getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import learningPaths from "@/data/learningPaths.json";
 import ontology from "@/data/ontology.json";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
@@ -45,11 +45,11 @@ export default async function StartHerePage({ params }: { params: Promise<{ loca
 
       <section className="site-container start-paths" aria-label={copy.ariaLabel}>
         {learningPaths.paths.map((readingPath, pathIndex) => {
-          const localizedPath = copy.paths[pathIndex];
+          const localizedPath = copy.paths.find((path) => path.id === readingPath.id) ?? copy.paths[pathIndex];
           if (!localizedPath) return null;
 
           return (
-            <article className="reading-path" key={readingPath.id}>
+            <article className="reading-path" id={readingPath.id} key={readingPath.id}>
               <header className="reading-path__header">
                 <span className="reading-path__number">{String(pathIndex + 1).padStart(2, "0")}</span>
                 <div>

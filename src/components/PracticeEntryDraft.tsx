@@ -1,6 +1,6 @@
 import { Link } from "@/i18n/routing";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 
 export default function PracticeEntryDraft({
   slug,

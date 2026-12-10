@@ -1,5 +1,11 @@
 import Storage from "expo-sqlite/kv-store";
-import { topicById } from "../data/catalog";
+import { isCatalogTopicId, topicById } from "../data/catalog";
+import {
+  fetchTopicSources,
+  persistTopicCacheSafely,
+  resolveTopicArticle,
+  sanitizeCachedTopicArticle,
+} from "./content-model.mjs";
 
 const API_ROOT = process.env.EXPO_PUBLIC_API_ROOT || "https://learnaboutjainism.com/api";
 
@@ -38,12 +44,12 @@ export type TopicArticle = {
   editorialStatus: "draft" | "reviewed";
 };
 
-type StaticTopicResponse = {
-  success: boolean;
-  topic: { id: string; title: string; domain: string };
-  content: TopicContent;
-  editorialStatus: string;
+export type TopicFetchResult = {
+  article: TopicArticle;
+  savedOffline: boolean;
 };
+
+export type TopicFetchOptions = { signal?: AbortSignal };
 
 function cacheKey(topicId: string) {
   return `learn-about-jainism:topic:${topicId}`;
@@ -52,70 +58,30 @@ function cacheKey(topicId: string) {
 export async function getCachedTopic(topicId: string): Promise<TopicArticle | null> {
   try {
     const raw = await Storage.getItem(cacheKey(topicId));
-    return raw ? JSON.parse(raw) as TopicArticle : null;
+    if (!raw) return null;
+    const cached: unknown = JSON.parse(raw);
+    return sanitizeCachedTopicArticle(cached, topicId);
   } catch {
     return null;
   }
 }
 
-function isCompleteReview(review?: TopicContent["editorial_review"]) {
-  return Boolean(
-    review?.status === "reviewed" &&
-      review.reviewed_by?.trim() &&
-      review.reviewer_qualification?.trim() &&
-      /^\d{4}-\d{2}-\d{2}$/.test(review.reviewed_on ?? "") &&
-      Array.isArray(review.sources) &&
-      review.sources.length > 0 &&
-      review.sources.every((source) => {
-        try {
-          return Boolean(
-            source.title?.trim() &&
-              new URL(source.url ?? "").protocol === "https:" &&
-              source.source_type?.trim() &&
-              source.locator?.trim(),
-          );
-        } catch {
-          return false;
-        }
-      }),
-  );
-}
-
-export async function fetchTopic(topicId: string): Promise<TopicArticle> {
+export async function fetchTopic(topicId: string, options: TopicFetchOptions = {}): Promise<TopicFetchResult> {
+  if (!isCatalogTopicId(topicId)) throw new Error("This topic is not in the library index.");
   const metadata = topicById.get(topicId);
   if (!metadata) throw new Error("This topic is not in the library index.");
 
-  const response = await fetch(`${API_ROOT}/topics/${encodeURIComponent(topicId)}`);
-  if (!response.ok) throw new Error("The article could not be loaded.");
-  const result = await response.json() as StaticTopicResponse;
-  if (!result.success || !result.content) throw new Error("The article could not be loaded.");
+  const { staticArticle, publishedArticle } = await fetchTopicSources(topicId, {
+    staticUrl: `${API_ROOT}/topics/${encodeURIComponent(topicId)}`,
+    publishedUrl: `${API_ROOT}/content/${encodeURIComponent(topicId)}`,
+    signal: options.signal,
+  });
+  const article: TopicArticle = resolveTopicArticle(topicId, metadata, staticArticle, publishedArticle);
 
-  let content = result.content;
-  let title = result.topic?.title || metadata.title;
-  let editorialStatus: TopicArticle["editorialStatus"] = result.editorialStatus === "reviewed" ? "reviewed" : "draft";
-
-  try {
-    const publishedResponse = await fetch(`${API_ROOT}/content/${encodeURIComponent(topicId)}`);
-    if (publishedResponse.ok) {
-      const published = await publishedResponse.json() as { publishedContent?: TopicContent };
-      if (published.publishedContent && typeof published.publishedContent === "object") {
-        content = published.publishedContent;
-        title = content.title?.trim() || title;
-        editorialStatus = isCompleteReview(content.editorial_review) ? "reviewed" : "draft";
-      }
-    }
-  } catch {
-    // Keep the static article if the optional published-content service is unavailable.
-  }
-
-  const article: TopicArticle = {
-    id: topicId,
-    title,
-    domain: result.topic?.domain || metadata.domainTitle,
-    content,
-    editorialStatus,
-  };
-
-  await Storage.setItem(cacheKey(topicId), JSON.stringify(article));
-  return article;
+  const savedOffline = await persistTopicCacheSafely(
+    cacheKey(topicId),
+    article,
+    (key: string, value: string) => Storage.setItem(key, value),
+  );
+  return { article, savedOffline };
 }

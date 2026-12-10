@@ -17,9 +17,11 @@ The iOS and Android apps share their screens, article catalog, and local reading
 2. [The mobile app guide](../apps/mobile/README.md) explains the phone app and its local data.
 3. [The mobile project center](mobile/README.md) is the up-to-date hub for Apple readiness, beta feedback, the product roadmap, and release status.
 4. [The mobile release checklist](MOBILE_STORE_RELEASE.md) explains signing and store submission in plain language.
-5. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains the app descriptions to review before submission.
-6. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
-7. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
+5. [Build quota safety](BUILD_QUOTA_SAFETY.md) shows which service builds the app and how to protect monthly allowances.
+6. [Service management](operations/SERVICE_MANAGEMENT.md) explains every connected provider, shared quota, credential boundary, and monthly review.
+7. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains the app descriptions to review before submission.
+8. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
+9. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
 
 ## Folder map
 
@@ -37,6 +39,7 @@ The iOS and Android apps share their screens, article catalog, and local reading
 | `public` | Files copied directly into the live website | Adding website icons, redirects, headers, or static files |
 | `messages` | Website English, Hindi, and Gujarati text | Updating website labels and translated pages |
 | `docs` | Project guides, editorial standards, and release checklists | Learning how the project works or documenting a decision |
+| `config/service-operations.json` | Last checked usage limits and credential locations for connected services | Refreshing account information without saving passwords or keys |
 | `scripts` | Current build, content-audit, and site-audit helpers | See [the scripts guide](../scripts/README.md) before running a helper |
 | `research` | Source links, research notes, rights notes, and reference texts | Finding and checking sources before an editor reviews content |
 | `archive` | Old planning, prototype database files, and one-off tools | Looking up project history; these files do not power the live site or mobile app |
@@ -44,6 +47,7 @@ The iOS and Android apps share their screens, article catalog, and local reading
 | `AGENTS.md`, `CLAUDE.md`, `BRAND_GUIDELINES.md` | Project-specific coding and brand instructions | Checking project rules before changing code or public-facing design |
 | `README.md` | Main project overview and common commands | Starting local development or finding the next guide |
 | `.github/workflows` | Automated GitHub checks and site availability checks | Updating the actions that run after a pull request or deployment |
+| `codemagic.yaml` | Manual-only iOS and Android build recipes with per-run time limits | Adjusting the quota-controlled mobile builds |
 
 The web app stays at the repository root because Cloudflare Pages already builds it from there. Keeping that location avoids breaking the live website while the mobile app is added beside it.
 
@@ -59,7 +63,7 @@ https://learnaboutjainism.com/api/topics/D01.T001
 
 The phone app reads article text from that public endpoint and stores opened articles on the device so previously opened pages remain available without a connection. It can also ask the existing Cloudflare function for a newer, reviewed edition of a topic.
 
-The website's Google sign-in uses secure website cookies. The mobile app does not reuse that login or connect to reader accounts. Saved topics, completed reading, cached articles, and optional reflection-reminder settings are stored locally on the phone. The reminder feature is in iOS build 8, which Apple marked valid for TestFlight processing on December 3; physical-device checks remain.
+The website's Google sign-in uses secure website cookies. The mobile app does not reuse that login or connect to reader accounts. Saved topics, completed reading, cached articles, and optional reflection-reminder settings are stored locally on the phone. The current iOS candidate is build 14; physical-device checks remain.
 
 ## Secrets and permissions
 
@@ -69,7 +73,7 @@ The app requests internet access to load articles. It does not ask for location,
 
 ## Current publishing setup
 
-The current Apple and Google status changes frequently, so the detailed source of truth lives in the [mobile project center](mobile/README.md), especially the [Apple release audit](mobile/APPLE_RELEASE_AUDIT.md) and [release tracker](mobile/RELEASE_TRACKER.csv). As of December 3, 2026, build 4 remains in the external TestFlight review queue. Build 8, with the latest feedback fixes and local reminders, is valid and available to the internal Family group. Physical-device checks remain. The public App Store version is still a draft.
+The current Apple and Google status changes frequently, so the detailed source of truth lives in the [mobile project center](mobile/README.md), especially the [Apple release audit](mobile/APPLE_RELEASE_AUDIT.md) and [release tracker](mobile/RELEASE_TRACKER.csv). The current iOS candidate is build 14, which was reported VALID and assigned to the internal Family group on December 9, 2026. Owner device checks and App Store listing work remain. The public App Store version is still a draft.
 
-The Apple upload credential and app-signing credentials are kept outside Git. Never copy them into the repository or send them through email or chat. The app does not need a private API key to read public articles.
+The Apple and Google store-upload keys stay on the owner's computer. Expo holds the iOS certificate/profile and Android signing keystore; if Codemagic is connected, EAS retrieves the signing credentials onto its temporary Mac runner for that build. Never copy any of these secrets into Git, chat, or email. The app does not need a private API key to read public articles. The [build quota guide](BUILD_QUOTA_SAFETY.md) explains which protected credentials each service needs and which must stay on the owner's computer.
 Do not assume a store review has passed just because a build uploads. Apple and Google each review their own listing and app binary.

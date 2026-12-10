@@ -1,29 +1,31 @@
 import { Tabs } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { colors } from "../../lib/theme";
+import { useAppPalette } from "../../lib/theme";
 
 const tabSymbols = {
   index: { ios: "book.closed.fill", android: "auto_stories", web: "auto_stories" },
   library: { ios: "square.grid.2x2", android: "grid_view", web: "grid_view" },
   saved: { ios: "bookmark", android: "bookmark", web: "bookmark" },
+  journal: { ios: "square.and.pencil", android: "edit_note", web: "edit_note" },
   about: { ios: "info.circle", android: "info", web: "info" },
   reflect: { ios: "sparkles", android: "auto_awesome", web: "auto_awesome" },
 } as const;
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const palette = useAppPalette();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.leaf,
-        tabBarInactiveTintColor: colors.quiet,
+        tabBarActiveTintColor: palette.accent,
+        tabBarInactiveTintColor: palette.textSecondary,
         tabBarIconStyle: { marginTop: 1 },
         tabBarStyle: {
-          backgroundColor: colors.paper,
-          borderTopColor: colors.line,
+          backgroundColor: palette.surface,
+          borderTopColor: palette.divider,
           height: 62 + insets.bottom,
           paddingTop: 6,
           paddingBottom: Math.max(8, insets.bottom),
@@ -35,6 +37,7 @@ export default function TabLayout() {
       <Tabs.Screen name="library" options={{ title: "Library", tabBarIcon: ({ color }) => <SymbolView name={tabSymbols.library} size={21} tintColor={color} /> }} />
       <Tabs.Screen name="saved" options={{ title: "My study", tabBarIcon: ({ color }) => <SymbolView name={tabSymbols.saved} size={21} tintColor={color} /> }} />
       <Tabs.Screen name="reflect" options={{ title: "Reflect", tabBarIcon: ({ color }) => <SymbolView name={tabSymbols.reflect} size={21} tintColor={color} /> }} />
+      <Tabs.Screen name="journal" options={{ title: "Journal", tabBarIcon: ({ color }) => <SymbolView name={tabSymbols.journal} size={21} tintColor={color} /> }} />
       <Tabs.Screen name="about" options={{ title: "About", tabBarIcon: ({ color }) => <SymbolView name={tabSymbols.about} size={21} tintColor={color} /> }} />
     </Tabs>
   );

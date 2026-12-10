@@ -1,6 +1,15 @@
+import { fetchAuthProvider } from "./provider-fetch.js";
+
 let cachedKeys = null;
 let cachedKeysUntil = 0;
 let cachedIssuer = "";
+
+export class AccessKeysUnavailableError extends Error {
+  constructor() {
+    super("Cloudflare Access signing keys are temporarily unavailable.");
+    this.name = "AccessKeysUnavailableError";
+  }
+}
 
 function base64UrlToBytes(value) {
   const padded = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
@@ -10,10 +19,15 @@ function base64UrlToBytes(value) {
 
 async function getKeys(issuer) {
   if (cachedKeys && cachedIssuer === issuer && Date.now() < cachedKeysUntil) return cachedKeys;
-  const response = await fetch(`${issuer}/cdn-cgi/access/certs`, { headers: { accept: "application/json" } });
-  if (!response.ok) throw new Error("Cloudflare Access signing keys could not be loaded.");
-  const data = await response.json();
-  if (!Array.isArray(data.keys)) throw new Error("Cloudflare Access signing keys were not valid.");
+  let data;
+  try {
+    const response = await fetchAuthProvider(`${issuer}/cdn-cgi/access/certs`, { headers: { accept: "application/json" } });
+    if (!response.ok) throw new AccessKeysUnavailableError();
+    data = await response.json();
+    if (!Array.isArray(data.keys)) throw new AccessKeysUnavailableError();
+  } catch {
+    throw new AccessKeysUnavailableError();
+  }
   cachedKeys = data.keys;
   cachedIssuer = issuer;
   cachedKeysUntil = Date.now() + 10 * 60 * 1000;
@@ -48,10 +62,10 @@ export async function verifyEditor(request, env) {
   if (typeof claims.exp !== "number" || claims.exp <= now || (typeof claims.nbf === "number" && claims.nbf > now + 30)) return null;
   if (typeof claims.email !== "string" || !claims.email.includes("@")) return null;
 
+  const keys = await getKeys(issuer);
+  const jwk = keys.find((key) => key.kid === header.kid && key.kty === "RSA");
+  if (!jwk) return null;
   try {
-    const keys = await getKeys(issuer);
-    const jwk = keys.find((key) => key.kid === header.kid && key.kty === "RSA");
-    if (!jwk) return null;
     const publicKey = await crypto.subtle.importKey(
       "jwk",
       jwk,

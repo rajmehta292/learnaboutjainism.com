@@ -3,11 +3,16 @@
 import { useSyncExternalStore } from "react";
 import { Link } from "@/i18n/routing";
 import type { SiteCopy } from "@/i18n/messages";
+import { hasTopicIdShape } from "@/lib/content-id-schema.mjs";
 
-const sourcePattern = /^\/(ontology\/D\d{2}\.T\d{3}|aradhana\/[a-z0-9-]+)\/?$/;
+function isSafeSourcePath(value: string) {
+  const topicMatch = /^\/ontology\/([^/]+)\/?$/.exec(value);
+  if (topicMatch && hasTopicIdShape(topicMatch[1])) return true;
+  return /^\/aradhana\/[a-z0-9-]+\/?$/.test(value);
+}
 
 function getSafeSource(value: string | null | undefined) {
-  return value && sourcePattern.test(value) ? value : null;
+  return value && isSafeSourcePath(value) ? value : null;
 }
 
 function subscribeToHistory(onChange: () => void) {

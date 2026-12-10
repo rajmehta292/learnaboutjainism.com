@@ -20,6 +20,8 @@ Keep the allow policy limited to specific people. A page assignment by itself do
 
 The service records the reviewer, date, notes, content revision, and status. A verified article is visible on its public page and is added to the live sitemap. Every save uses a page version, so an editor is asked to reload if someone else has saved a newer version. Previous content snapshots can be restored from page history.
 
+The page change and its matching activity-history entry are saved together. If either write fails, the database keeps neither one, so the history cannot silently fall behind the page state. The version check still prevents two editors from overwriting each other's newer work.
+
 ## Preview and production data
 
 Cloudflare Pages uses separate D1 databases for preview deployments and production. Preview assignments and decisions stay in the preview database; production uses its own review history. The database binding is named `LIBRARY_DB` in both environments.

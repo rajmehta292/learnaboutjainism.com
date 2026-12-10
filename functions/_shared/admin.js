@@ -1,5 +1,6 @@
-import { verifyEditor } from "./access.js";
-import { currentUser } from "./reader-auth.js";
+import { AccessKeysUnavailableError, verifyEditor } from "./access.js";
+import { currentUser, readJsonBody } from "./reader-auth.js";
+import { isCatalogTopicId } from "./topic-catalog.mjs";
 
 const MAX_BODY_BYTES = 240_000;
 
@@ -11,8 +12,8 @@ export function json(data, status = 200) {
 }
 
 export function topicIdFrom(context) {
-  const topicId = String(context.params?.topic_id || "");
-  return /^D\d{2}\.T\d{3}$/.test(topicId) ? topicId : "";
+  const topicId = context.params?.topic_id;
+  return isCatalogTopicId(topicId) ? topicId : "";
 }
 
 export async function editorContext(context) {
@@ -30,7 +31,15 @@ export async function editorContext(context) {
   if (readerAccount?.user?.role === "librarian") {
     return { db: readerAccount.db, actor: readerAccount.user.email, authMethod: "Google" };
   }
-  const claims = await verifyEditor(request, context.env);
+  let claims;
+  try {
+    claims = await verifyEditor(request, context.env);
+  } catch (error) {
+    if (error instanceof AccessKeysUnavailableError) {
+      return { response: json({ error: "Librarian sign-in is temporarily unavailable. Please try again shortly." }, 503) };
+    }
+    throw error;
+  }
   if (!claims) {
     const status = readerAccount?.user ? 403 : 401;
     const message = status === 403
@@ -43,15 +52,8 @@ export async function editorContext(context) {
   return { db, actor: claims.email.toLowerCase(), authMethod: "Cloudflare Access" };
 }
 
-export async function readBody(request) {
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) return { error: "This page is larger than the editor can save." };
-  try {
-    const value = JSON.parse(text);
-    return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "The request body must be an object." };
-  } catch {
-    return { error: "The request body must contain valid JSON." };
-  }
+export function readBody(request) {
+  return readJsonBody(request, MAX_BODY_BYTES, "This page is larger than the editor can save.");
 }
 
 export async function getTask(db, topicId, create = false) {
@@ -65,7 +67,15 @@ export async function writeTask(db, topicId, actor, expectedVersion, updates, ev
   if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
     return { response: json({ error: "A current page version is required." }, 400) };
   }
-  const current = await getTask(db, topicId, true);
+  const current = await getTask(db, topicId) ?? {
+    topic_id: topicId,
+    status: "needs_review",
+    assignee: "",
+    notes: "",
+    draft_content: null,
+    published_content: null,
+    version: 0,
+  };
   if (current.version !== expectedVersion) {
     return { response: json({ error: "Another editor updated this page. Reload it before saving again.", currentVersion: current.version }, 409) };
   }
@@ -76,20 +86,24 @@ export async function writeTask(db, topicId, actor, expectedVersion, updates, ev
   const notes = updates.notes ?? current.notes;
   const draftContent = updates.draftContent === undefined ? current.draft_content : updates.draftContent;
   const publishedContent = updates.publishedContent === undefined ? current.published_content : updates.publishedContent;
-  const result = await db.prepare(`
-    UPDATE review_tasks
-    SET status = ?, assignee = ?, notes = ?, draft_content = ?, published_content = ?,
-        version = version + 1, updated_at = ?, updated_by = ?
-    WHERE topic_id = ? AND version = ?
-  `).bind(status, assignee, notes, draftContent, publishedContent, updatedAt, actor, topicId, expectedVersion).run();
-  if (result.meta?.changes !== 1) {
+  const results = await db.batch([
+    db.prepare("INSERT OR IGNORE INTO review_tasks (topic_id) VALUES (?)").bind(topicId),
+    db.prepare(`
+      UPDATE review_tasks
+      SET status = ?, assignee = ?, notes = ?, draft_content = ?, published_content = ?,
+          version = version + 1, updated_at = ?, updated_by = ?
+      WHERE topic_id = ? AND version = ?
+    `).bind(status, assignee, notes, draftContent, publishedContent, updatedAt, actor, topicId, expectedVersion),
+    db.prepare(`
+      INSERT INTO review_history (topic_id, actor, action, status, note, content_snapshot, version, created_at)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?
+      WHERE changes() = 1
+    `).bind(topicId, actor, event.action, status, event.note ?? "", event.contentSnapshot ?? null, expectedVersion + 1, updatedAt),
+  ]);
+  if (results[1]?.meta?.changes !== 1) {
     return { response: json({ error: "Another editor updated this page. Reload it before saving again." }, 409) };
   }
 
   const nextVersion = expectedVersion + 1;
-  await db.prepare(`
-    INSERT INTO review_history (topic_id, actor, action, status, note, content_snapshot, version, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).bind(topicId, actor, event.action, status, event.note ?? "", event.contentSnapshot ?? null, nextVersion, updatedAt).run();
   return { task: await getTask(db, topicId), version: nextVersion };
 }

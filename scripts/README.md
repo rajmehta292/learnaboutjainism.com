@@ -16,6 +16,10 @@ This folder contains helpers for the website, content review, and mobile release
 
 Apple signing files and the App Store Connect API key are stored outside this repository. Never copy them into Git, email, chat, or a public issue.
 
+## Service account audit
+
+Run `npm run services:audit` to print the latest checked provider usage and credential-location snapshot. The command reads only `config/service-operations.json`; it makes no network calls, does not inspect environment variables, and cannot consume provider credits.
+
 ## Website and content helpers
 
 | File | What it does | How it is used |

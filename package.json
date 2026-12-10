@@ -6,7 +6,7 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "prebuild": "node scripts/generate-review-index.mjs",
@@ -19,17 +19,29 @@
     "mobile:android": "npm run android --workspace=mobile",
     "mobile:lint": "npm run lint --workspace=mobile",
     "mobile:typecheck": "npm run typecheck --workspace=mobile",
+    "mobile:test:unit": "npm run test:unit --workspace=mobile",
+    "mobile:catalog:generate": "node apps/mobile/scripts/generate-catalog.mjs",
+    "mobile:catalog:check": "node apps/mobile/scripts/generate-catalog.mjs --check",
+    "mobile:reflection:sources:check": "node apps/mobile/scripts/check-reflection-sources.mjs",
+    "mobile:export": "npm run export --workspace=mobile",
+    "mobile:export:measure": "npm run export:measure --workspace=mobile",
+    "mobile:export:size:check": "npm run export:size:check --workspace=mobile",
+    "website:test:account": "node --test functions/tests/*.test.mjs",
     "mobile:assets": "npm run assets:generate --workspace=mobile",
     "mobile:status": "node scripts/refresh-mobile-status.mjs",
     "mobile:feedback": "node scripts/read-testflight-feedback.mjs",
     "mobile:beta:check": "node scripts/distribute-ios-beta.mjs",
-    "mobile:build:ios": "npm run build:ios --workspace=mobile",
-    "mobile:build:android": "npm run build:android --workspace=mobile",
+    "mobile:candidate:check": "node scripts/mobile-candidate-docs.mjs",
+    "mobile:candidate:test": "node --test scripts/tests/mobile-candidate-docs.test.mjs",
+    "mobile:build:ios": "node apps/mobile/scripts/run-hosted-eas-build.mjs ios production",
+    "mobile:build:android": "node apps/mobile/scripts/run-hosted-eas-build.mjs android production",
+    "mobile:build:preview": "node apps/mobile/scripts/run-hosted-eas-build.mjs all preview",
     "mobile:submit:ios": "npm run submit:ios --workspace=mobile",
     "mobile:submit:android": "npm run submit:android --workspace=mobile",
     "content:audit": "node scripts/audit-content.mjs",
     "content:voice-audit": "node scripts/audit-content.mjs --voice-csv docs/content-voice-review-queue.csv",
-    "site:audit": "node scripts/audit-static-site.mjs"
+    "site:audit": "node scripts/audit-static-site.mjs",
+    "services:audit": "node scripts/service-operations-audit.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",
@@ -41,13 +53,15 @@
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
-    "@types/react-dom": "^19",
+    "@types/react-dom": "~19.3.0",
     "eslint": "^9",
     "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "~6.0.3"
   },
   "overrides": {
+    "react-native-reanimated": "4.7.1",
+    "react-native-worklets": "0.13.0",
     "@expo/fingerprint": {
       "minimatch": "11.0.8"
     },

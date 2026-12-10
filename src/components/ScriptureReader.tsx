@@ -57,7 +57,9 @@ export default function ScriptureReader({
       locator?.trim() &&
       reviewedBy?.trim() &&
       reviewedOn &&
-      /^\d{4}-\d{2}-\d{2}$/.test(reviewedOn),
+      /^\d{4}-\d{2}-\d{2}$/.test(reviewedOn) &&
+      !Number.isNaN(Date.parse(`${reviewedOn}T00:00:00Z`)) &&
+      new Date(`${reviewedOn}T00:00:00Z`).toISOString().slice(0, 10) === reviewedOn,
   );
 
   return (
@@ -87,7 +89,6 @@ export default function ScriptureReader({
           >
             {title}
           </p>
-          {!hasVerifiedSource && <span className="scripture-review-status">Needs review</span>}
           {author && (
             <p
               style={{
@@ -103,9 +104,9 @@ export default function ScriptureReader({
             </p>
           )}
           {hasVerifiedSource && <p style={{ fontFamily: "var(--font-inter), sans-serif", fontSize: "0.68rem", color: "var(--color-leaf)", margin: "0.45rem 0 0" }}>
-            Reviewed {reviewedOn} by {reviewedBy} · {edition} · {locator}
+            Source checked {reviewedOn} · {edition} · {locator}
           </p>}
-          {sourceUrl && <p style={{ margin: "0.4rem 0 0", fontFamily: "var(--font-inter), sans-serif", fontSize: "0.68rem" }}>
+          {hasVerifiedSource && sourceUrl && <p style={{ margin: "0.4rem 0 0", fontFamily: "var(--font-inter), sans-serif", fontSize: "0.68rem" }}>
             <a href={sourceUrl} target="_blank" rel="noreferrer" style={{ color: "var(--color-saffron)" }}>
               View the cited source
             </a>
@@ -113,7 +114,7 @@ export default function ScriptureReader({
         </div>
 
         {/* View tabs — only show if there's more than one view */}
-        {availableViews.length > 1 && (
+        {hasVerifiedSource && availableViews.length > 1 && (
           <div style={{ display: "flex", gap: "0" }}>
             {availableViews.map((view) => (
               <button
@@ -145,7 +146,7 @@ export default function ScriptureReader({
 
       {/* Content */}
       <div style={{ padding: "1.5rem" }}>
-        {segments.map((segment) => {
+        {hasVerifiedSource ? segments.map((segment) => {
           const content =
             activeView === 'original'       ? segment.original :
             activeView === 'transliteration' ? segment.transliteration :
@@ -173,11 +174,13 @@ export default function ScriptureReader({
               {content}
             </p>
           );
-        })}
+        }) : <p style={{ margin: 0, color: "var(--color-ink-muted)", fontSize: "0.9rem", lineHeight: 1.7 }}>
+          A checked source edition is not available here yet. Please consult a published Jain text or a teacher in your community.
+        </p>}
       </div>
 
       {/* Notes — as marginalia */}
-      {notes && (
+      {hasVerifiedSource && notes && (
         <div
           style={{
             borderTop: "1px solid var(--color-border)",

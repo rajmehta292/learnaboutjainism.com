@@ -1,9 +1,11 @@
+import { siteLocales } from "./locale";
+
 export const routing = {
-  locales: ['en', 'hi', 'gu'],
-  publishedLocales: ['en', 'hi', 'gu'],
+  locales: siteLocales,
+  publishedLocales: siteLocales,
   defaultLocale: 'en',
 } as const;
 
-export type SiteLocale = (typeof routing.locales)[number];
+export type { SiteLocale } from "./locale";
 
 export { LocalizedLink as Link } from './LocalizedLink';

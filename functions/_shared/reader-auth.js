@@ -1,3 +1,5 @@
+import { isCatalogTopicId } from "./topic-catalog.mjs";
+
 const SESSION_COOKIE = "__Host-laj_session";
 const OAUTH_COOKIE = "__Host-laj_oauth";
 const encoder = new TextEncoder();
@@ -144,13 +146,40 @@ export async function requireReader(context) {
 }
 
 export function topicIdFrom(context) {
-  const topicId = String(context.params?.topic_id || "");
-  return /^D\d{2}\.T\d{3}$/.test(topicId) ? topicId : "";
+  const topicId = context.params?.topic_id;
+  return isCatalogTopicId(topicId) ? topicId : "";
 }
 
-export async function readJsonBody(request, maxBytes = 24_000) {
-  const raw = await request.text();
-  if (encoder.encode(raw).byteLength > maxBytes) return { error: "This note is too long to save." };
+export async function readJsonBody(request, maxBytes = 24_000, tooLargeMessage = "This request is too large.") {
+  const contentLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) return { error: tooLargeMessage };
+
+  let raw;
+  if (request.body) {
+    const reader = request.body.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { error: tooLargeMessage };
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    raw = new TextDecoder().decode(bytes);
+  } else {
+    raw = "";
+  }
+
   try {
     const value = JSON.parse(raw);
     return value && typeof value === "object" && !Array.isArray(value) ? { value } : { error: "The request body must be an object." };

@@ -8,189 +8,217 @@
     },
     "homeLabel": "Learn About Jainism home",
     "brand": "Jainism",
-    "brandTagline": "Learning library",
+    "brandTagline": "Ideas & traditions",
     "skip": "Skip to content",
     "navLabel": "Main navigation",
-    "start": "Start here",
+    "start": "Reading paths",
     "library": "Topics",
     "practice": "Ārādhana",
-    "method": "About the library",
+    "method": "About",
     "statusLabel": "",
     "status": "",
     "statusLink": "",
     "translationNote": "",
-    "footerBlurb": "Read about Jain beliefs, texts, history, and practices.",
+    "footerBlurb": "Explore Jain ideas about the soul, karma, ahimsa, liberation, texts, and daily practice.",
     "footerExplore": "Browse",
     "footerAbout": "About the library",
     "footerDiversity": "Diversity among Jain communities",
     "footerFeedback": "Suggest a correction or accessibility fix",
     "editionStatus": "",
-    "footerLine": "Information about Jainism.",
-    "needsReview": "More to explore",
+    "footerLine": "Jain thought, ethics, history, and practice.",
+    "needsReview": "A starting point",
+    "topicIntroNotice": "This introduction has not yet completed the library’s source review. Jain communities may explain some topics differently. References appear after we confirm the text, edition, and exact passage.",
     "adminLogin": "Librarian sign-in",
-    "account": "Sign in",
+    "account": "My reading",
     "footerPrivacy": "Privacy"
   },
   "Home": {
-    "metadataTitle": "Learn about Jainism",
-    "metadataDescription": "Read about Jain beliefs, ethics, history, texts, communities, and practices. Browse by topic or follow a reading path.",
-    "eyebrow": "Introduction",
-    "edition": "English edition",
-    "title": "Learn about Jainism",
-    "lead": "This library covers Jain beliefs, ethics, history, texts, communities, and practices. Start with a topic or choose a reading path.",
-    "startButton": "Start learning",
-    "browseButton": "Browse topics",
-    "guideLabel": "Using this library",
-    "guideAria": "How to use this library",
+    "metadataTitle": "Jainism: the soul, karma, and liberation",
+    "metadataDescription": "Learn how Jain traditions understand the soul, karma, ahimsa, and liberation. Explore Jain teachings, prayers, texts, and history.",
+    "eyebrow": "Jain thought",
+    "title": "Jainism: the soul, karma, and liberation",
+    "lead": "Jain traditions teach that each living being has a soul and that karmic matter binds the soul to rebirth. The path to moksha (liberation) calls for right faith, knowledge, conduct, and ahimsa.",
+    "startButton": "Follow a reading path",
+    "browseButton": "Explore Jain topics",
+    "guideLabel": "Key Jain ideas",
+    "guideAria": "Key ideas in Jain traditions",
+    "guideNote": "Explore each topic on its own. This is a reading map, not a sequence of spiritual steps.",
     "steps": [
       {
-        "title": "Start with a question",
-        "description": "Open a topic that interests you."
+        "id": "D04.T001",
+        "title": "Jīva · soul",
+        "description": "Every living being has a soul, distinct and capable of liberation."
       },
       {
-        "title": "Follow a reading path",
-        "description": "Move through related ideas in a clear sequence."
-      },
-      {
-        "title": "Browse more topics",
-        "description": "Choose another subject from the topic list."
-      }
-    ],
-    "sourceLink": "About the library",
-    "questionsEyebrow": "Start here",
-    "questionsTitle": "Start with a question",
-    "pathsLink": "See the reading paths",
-    "readDraft": "Read this topic",
-    "readEnglish": "Read this topic",
-    "questions": [
-      {
-        "id": "D01.T001",
-        "title": "What is Jainism?",
-        "description": "Learn about Jain beliefs, ethics, and practices."
+        "id": "D06.T001",
+        "title": "Karma",
+        "description": "Karma binds the soul and shapes its experience of rebirth."
       },
       {
         "id": "D13.T002",
         "title": "Ahimsa",
-        "description": "Read about ahimsa, the Jain principle of nonviolence, and its place in daily life."
-      },
-      {
-        "id": "D01.T005",
-        "title": "Differences among Jain communities",
-        "description": "Jain communities share many beliefs and practices. Learn where their views differ."
+        "description": "Nonviolence guides conduct toward living beings."
       },
       {
         "id": "D02.T001",
         "title": "Moksha",
-        "description": "Learn what moksha means in Jainism and how it relates to knowledge and conduct."
+        "description": "Liberation is release from karma and rebirth."
       }
     ],
-    "pathwaysEyebrow": "Ways to read",
-    "pathwaysTitle": "Browse the library",
-    "pathwaysNote": "Choose a subject, a practice, or information about the library.",
+    "questionsEyebrow": "Core teachings",
+    "questionsTitle": "Four ideas to begin with",
+    "pathsLink": "See all six reading paths",
+    "readTopic": "Explore this idea",
+    "questions": [
+      {
+        "id": "D04.T001",
+        "title": "Jīva: the soul",
+        "description": "In Jain thought, every living being has an individual, conscious soul."
+      },
+      {
+        "id": "D13.T002",
+        "title": "Ahimsa",
+        "description": "Nonviolence is a central Jain vow and a guide to everyday conduct."
+      },
+      {
+        "id": "D06.T001",
+        "title": "Karma",
+        "description": "Jain philosophy describes karma as subtle matter that binds to the soul."
+      },
+      {
+        "id": "D09.T001",
+        "title": "Anekāntavāda",
+        "description": "Reality has many aspects; a single description may leave some out."
+      }
+    ],
+    "pathwaysEyebrow": "Read further",
+    "pathwaysTitle": "Jain ideas in practice, history, and texts",
+    "pathwaysNote": "Choose a guided sequence, a devotional practice, or a subject to explore.",
     "pathways": [
       {
-        "index": "01 / Topics",
-        "title": "Browse the topic library",
-        "description": "Browse topics on Jain philosophy, ethics, history, literature, and other subjects.",
-        "action": "Browse topics"
+        "index": "01 / Reading paths",
+        "title": "Follow a path through Jain thought",
+        "description": "Read connected topics on the soul, karma, ahimsa, cosmology, and liberation in sequence.",
+        "action": "Choose a path"
       },
       {
         "index": "02 / Ārādhana",
-        "title": "Prayers and practice",
-        "description": "Read about Jain prayers, festivals, and daily observances.",
-        "action": "View practices"
+        "title": "Prayer and observance",
+        "description": "Learn about the Navkar Mantra, pratikraman, Paryushan, and Jain devotional life.",
+        "action": "Explore practices"
       },
       {
-        "index": "03 / About",
-        "title": "About the library",
-        "description": "See what this library covers and how its topics are organized.",
-        "action": "Read about the library"
+        "index": "03 / Topics",
+        "title": "Search Jain subjects",
+        "description": "Find topics on philosophy, vows, texts, history, festivals, art, and community life.",
+        "action": "Browse topics"
       }
     ],
+    "studyEyebrow": "Study as you read",
+    "studyTitle": "Keep your place as you learn",
+    "studyBody": "Sign in with Google to save topics, track what you have read, and keep personal notes with the articles you study.",
+    "studyFeatures": [
+      {
+        "title": "Save topics",
+        "description": "Build a reading list for the ideas you want to return to."
+      },
+      {
+        "title": "Track your reading",
+        "description": "Mark articles as read and pick up where you left off."
+      },
+      {
+        "title": "Keep notes",
+        "description": "Write private notes alongside individual topics."
+      }
+    ],
+    "studyLink": "Sign in to save your reading",
+    "heroStudyLink": "Save your reading and notes",
     "mobile": {
       "eyebrow": "Coming soon",
       "title": "A Jain companion for your day",
-      "body": "We are shaping a mobile experience for thoughtful daily learning and practice, with gentle reminders you control, optional reflection prompts, and a private journal.",
-      "featureOne": "Choose which practices you want to include in your day.",
-      "featureTwo": "Set reminders for a reflection or a samayik practice that fits your tradition.",
-      "featureThree": "Keep personal journal entries private on your device.",
-      "availability": "The mobile app is being prepared for iPhone and Android. Store links will appear here when testing is complete.",
-      "button": "Explore the topic library"
-    },
-    "closingEyebrow": "More to read",
-    "closingTitle": "Browse more topics",
-    "closingBody": "Open a topic page or follow a reading path.",
-    "closingLink": "Browse all topics"
+      "body": "We are preparing a mobile companion for thoughtful daily learning and practice, with reflections you choose, optional reminders, and a journal that stays on your device.",
+      "featureOne": "Choose which themes and practices you want to make space for.",
+      "featureTwo": "Set an optional reminder for reflection or a samayik practice that fits your tradition.",
+      "featureThree": "Keep your journal on your device.",
+      "availability": "The iPhone and Android apps are being prepared. Public store links will appear here when testing and store review are complete.",
+      "button": "Explore Jain topics"
+    }
   },
   "Start": {
-    "metadataTitle": "Start here",
-    "metadataDescription": "Read about ahimsa, karma, liberation, Jain cosmology, texts, and communities. Topic articles are in English.",
-    "eyebrow": "Reading paths",
-    "title": "Choose a reading path",
-    "lead": "Read the topics in a path in order, or open any topic that interests you.",
-    "browse": "Browse all subjects",
-    "ariaLabel": "Reading paths",
-    "topicLanguageNote": "Topic articles are currently available in English.",
-    "questionsLabel": "Questions to consider",
-    "draftEntry": "Read topic",
-    "entryProgress": "Coming soon",
+    "metadataTitle": "Six reading paths through Jain thought",
+    "metadataDescription": "Follow reading paths on Jain ideas about the soul, karma, ahimsa, liberation, cosmology, history, and texts.",
+    "eyebrow": "Jain ideas",
+    "title": "Six paths through Jain thought",
+    "lead": "Begin with the soul and karma, then follow the ideas that connect ethics, liberation, cosmology, stories, and Jain texts.",
+    "browse": "Browse all Jain topics",
+    "ariaLabel": "Reading paths through Jain topics",
+    "topicLanguageNote": "Topic articles are in English.",
+    "questionsLabel": "Key questions",
+    "draftEntry": "Read article",
+    "entryProgress": "Article coming soon",
     "paths": [
       {
-        "title": "Jainism: the basics",
-        "description": "Read about Jain beliefs, ahimsa, differences among Jain communities, and the path to liberation.",
+        "id": "first-questions",
+        "title": "Jainism: core ideas",
+        "description": "An introduction to jīva, karma, ahimsa, Mahavira, and the communities that carry Jain teachings forward.",
         "questions": [
-          "Which ideas do Jain communities share, and where do their teachings differ?",
-          "How are knowledge, ethics, and spiritual practice related?"
+          "What are jīva and ajīva?",
+          "How are knowledge, conduct, and liberation connected?"
         ]
       },
       {
-        "title": "Soul, karma, and liberation",
-        "description": "Read about the soul, karma, and Jain teachings on liberation from rebirth.",
+        "id": "soul-and-karma",
+        "title": "Soul, karma, and moksha",
+        "description": "Jain philosophy describes the soul as conscious and karma as subtle matter that binds to it. Moksha is release from karma and rebirth.",
         "questions": [
-          "What does Jain philosophy mean when it describes karma as subtle matter?",
-          "Why is a favorable rebirth different from liberation?"
+          "Why is karma called subtle matter in Jain philosophy?",
+          "How does moksha differ from a favorable rebirth?"
         ]
       },
       {
-        "title": "Jain cosmology and cycles of time",
-        "description": "Read Jain accounts of loka, aloka, and the cycles of time.",
+        "id": "cosmos-and-time",
+        "title": "Jain cosmology and time",
+        "description": "Explore loka, aloka, and the repeating cycles of time in Jain cosmology.",
         "questions": [
-          "How do Jain texts describe loka and aloka?",
-          "What do the six eras describe in Jain cosmology?"
+          "What do Jain texts mean by loka and aloka?",
+          "What do the six eras in a time cycle describe?"
         ]
       },
       {
-        "title": "Ahimsa and Jain vows",
-        "description": "Read about ahimsa, Jain vows, and anekāntavāda, the idea that reality has many aspects.",
+        "id": "nonviolence-and-many-sidedness",
+        "title": "Ahimsa and the vows",
+        "description": "Ahimsa shapes Jain vows. Anekāntavāda asks how a subject can be understood from different standpoints.",
         "questions": [
           "How do mendicant vows differ from lay vows?",
-          "How can different standpoints help explain why people disagree?"
+          "How does anekāntavāda make room for more than one standpoint?"
         ]
       },
       {
+        "id": "stories-and-history",
         "title": "Jain stories and history",
-        "description": "Read Jain stories about Rishabha, Bahubali, Mahavira, and Malli alongside historical accounts.",
+        "description": "Meet figures such as Ṛṣabha, Bāhubali, Mahavira, and Malli through Jain narratives and historical study.",
         "questions": [
-          "What do Jain stories say about these figures, and what can historians establish?",
-          "Why do Jain accounts of Malli differ?"
+          "What do Jain narratives and historical sources tell us about these figures?",
+          "How do Śvetāmbara and Digambara accounts of Malli differ?"
         ]
       },
       {
+        "id": "texts-teachers-and-community",
         "title": "Jain texts and communities",
-        "description": "Read about Jain scriptures, teachers, and community life.",
+        "description": "Learn about Jain scriptures, commentaries, languages, teachers, and the fourfold community.",
         "questions": [
-          "Why do Jain communities preserve different collections of scriptures?",
-          "How do monks, nuns, and lay Jains form the fourfold community?"
+          "How do Śvetāmbara and Digambara textual traditions differ?",
+          "Who makes up the fourfold Jain community?"
         ]
       }
     ]
   },
   "Library": {
-    "metadataTitle": "Jain topic library",
-    "metadataDescription": "Search or browse topics on Jain philosophy, ethics, history, texts, and communities. Topic titles and articles are in English.",
-    "eyebrow": "Topic list",
-    "title": "Jain topic library",
-    "lead": "Browse by subject area or search for an English topic title.",
+    "metadataTitle": "Jain topics",
+    "metadataDescription": "Explore Jain ideas about the soul, karma, knowledge, and liberation, alongside ahimsa, vows, texts, history, festivals, and community life.",
+    "eyebrow": "Jain thought and life",
+    "title": "Jain topics",
+    "lead": "From the soul and karma to ahimsa, vows, texts, and festivals: search or browse 50 subject areas.",
     "statsLabel": "Library contents",
     "subjectAreas": "subject areas",
     "topics": "topics",
@@ -276,7 +304,7 @@
     "showMore": "Show more results",
     "browseBySubject": "Browse by subject",
     "topicCountLabel": "listed topics",
-    "topicLanguageNote": "Topic articles are currently available in English."
+    "topicLanguageNote": "Topic articles are in English."
   },
   "Editorial": {
     "metadataTitle": "About this library",
@@ -291,6 +319,11 @@
     "reviewedRecords": "reading paths",
     "draftHeading": "Topics covered",
     "draftCopy": "Topics include Jain philosophy, ethics, history, texts, and community life.",
+    "sourceReviewHeading": "How we check references",
+    "sourceReviewCopy": "A topic shows checked references after a reviewer records their background and review date and confirms the text, edition, and exact passage. This helps readers follow the material; it does not mean every Jain community shares one interpretation. A topic marked “A starting point” has not yet completed this process.",
+    "topicSourcesHeading": "Sources and further reading",
+    "reviewedByLabel": "Reviewed by",
+    "reviewDateLabel": "Review date",
     "reviewedHeading": "Reading paths",
     "reviewedPoints": [],
     "sourcesHeading": "Further reading",
@@ -304,32 +337,32 @@
     "openCatalogue": "Browse the topic library"
   },
   "Practice": {
-    "metadataTitle": "Jain prayers and practices",
+    "metadataTitle": "Jain prayers and observances",
     "eyebrow": "Ārādhana",
-    "title": "Prayers and observances",
-    "description": "Read about Jain prayers, festivals, and daily observances. Practices vary among communities.",
-    "sectionTitle": "Prayers and observances",
+    "title": "Prayer, reflection, and observance",
+    "description": "Jain devotional life includes recitation, worship, repentance, study, and annual observances. Explore the Navkar Mantra, pratikraman, Paryushan, Dashalakshana, and more.",
+    "sectionTitle": "Texts and practices",
     "openEntry": "Read more",
     "entries": [
       {
         "slug": "navkar-mantra",
         "title": "Navkar Mantra",
-        "description": "A Jain prayer that honors the five supreme beings."
+        "description": "A Jain prayer honoring the five supreme beings: the arihants, siddhas, acharyas, upadhyayas, and sadhus."
       },
       {
         "slug": "chattari-mangalam",
         "title": "Chattari Mangalam",
-        "description": "A Jain verse that names four auspicious refuges."
+        "description": "A Prakrit verse naming four auspicious refuges: the arihants, siddhas, sadhus, and dharma."
       },
       {
         "slug": "logassa-sutra",
         "title": "Logassa Sutra",
-        "description": "A prayer praising the Tirthankaras."
+        "description": "A Prakrit hymn praising the twenty-four Tirthankaras."
       },
       {
         "slug": "bhaktamar-stotra",
         "title": "Bhaktamar Stotra",
-        "description": "A Sanskrit hymn used in Jain devotional practice."
+        "description": "A Sanskrit hymn in praise of Ṛṣabhanātha, the first Tirthankara."
       },
       {
         "slug": "uvassagharam",
@@ -339,17 +372,17 @@
       {
         "slug": "khamemi-savva-jive",
         "title": "Khamemi Savva Jive",
-        "description": "A verse asking forgiveness and expressing goodwill toward living beings."
+        "description": "A verse of forgiveness and goodwill toward all living beings."
       },
       {
         "slug": "pratikraman",
         "title": "Pratikraman",
-        "description": "A practice of reviewing one’s actions, asking forgiveness, and resolving to do better."
+        "description": "A practice of reviewing one’s conduct, expressing repentance, and asking forgiveness."
       },
       {
         "slug": "paryushana",
         "title": "Paryushana and Das Lakshana",
-        "description": "Annual observances in Śvetāmbara and Digambara communities."
+        "description": "Paryushan among Śvetāmbaras and Dashalakshana among Digambaras: annual periods of study, restraint, and reflection."
       }
     ],
     "contextLabel": "Practice varies",
@@ -361,7 +394,7 @@
     "entryBody": "Read related topics in the library.",
     "howReviewWorks": "Browse topics",
     "browseTopics": "Browse topics",
-    "needsReview": "More to explore"
+    "needsReview": "Overview"
   },
   "Pending": {
     "metadataTitle": "Article language",
@@ -410,10 +443,10 @@
     "signOut": "Sign out",
     "librarianHint": "Library staff? Use the librarian sign-in link at the bottom of the page.",
     "deleteAccount": "Delete my account",
-    "deleteConfirm": "Delete your account, reading history, saved topics, and notes? This cannot be undone.",
+    "deleteConfirm": "Delete your account, reading history, saved topics, reading paths, and notes? This cannot be undone.",
     "deleteError": "Your account could not be deleted. Try again.",
-    "configurationError": "Google sign-in is not available right now. Please try again later.",
-    "databaseError": "Your reading account is unavailable right now. Please try again later.",
+    "configurationError": "Google sign-in is temporarily unavailable. Please try again later.",
+    "databaseError": "Your reading account is temporarily unavailable. Please try again later.",
     "cancelledError": "Google sign-in was cancelled.",
     "expiredError": "That sign-in link expired. Please start again.",
     "googleError": "Google could not complete sign-in. Please try again.",
@@ -423,8 +456,23 @@
     "librarianDenied": "This Google account does not have librarian access.",
     "returnToAccount": "Go to your reading account",
     "openWorkspace": "Open librarian workspace",
-    "showAll": "Show all",
-    "showRecent": "Show recent"
+    "loadMore": "Load more",
+    "loadingMore": "Loading…",
+    "paginationError": "More account activity could not be loaded. Try again.",
+    "showRecent": "Show recent",
+    "personalizationTitle": "Choose your reading paths",
+    "personalizationSelectedTitle": "Your selected paths",
+    "personalizationIntro": "Choose up to three paths to feature in your account.",
+    "personalizationPrivacy": "These optional choices are saved to your account and are not public. They show what you want to learn; they do not describe your beliefs or practice, and we do not infer them from what you read.",
+    "personalizationLimit": "Choose up to three paths.",
+    "personalizationSave": "Save choices",
+    "personalizationSaving": "Saving…",
+    "personalizationSaved": "Your reading choices are saved.",
+    "personalizationClear": "Clear choices",
+    "personalizationCleared": "Your reading choices have been cleared.",
+    "personalizationLoadError": "Your reading choices could not be loaded. Your other account information is still available.",
+    "personalizationSaveError": "Your reading choices could not be saved. Please try again.",
+    "personalizationEmpty": "Choose a path to see it here."
   },
   "Privacy": {
     "eyebrow": "Reader accounts",
@@ -433,16 +481,53 @@
     "signinTitle": "Google sign-in",
     "signin": "Google provides this site with a stable account ID, your verified email address, and your display name. The site does not receive your Google password and does not ask for access to other Google services.",
     "readingTitle": "Reading activity",
-    "reading": "When you are signed in, the library stores topics you open, mark complete, or save for later. This information is used to show your reading history and saved list in your account.",
+    "reading": "When you are signed in, the library stores topics you open, mark complete, or save for later. This information is used to show your reading history and saved list in your account. You may also choose up to three reading paths to highlight in your account. We use only the choices you make; they do not describe your beliefs or practice, and we do not infer them from your reading.",
     "notesTitle": "Your notes",
-    "notes": "Notes are saved with the topic you wrote them about. They are private to your account and are not shown to other readers or librarians. Notes are stored as plain text.",
+    "notes": "Notes are saved with the topic you wrote them about. They are private to your account and are not shown to other readers or librarians. They are stored as readable text and do not have a separate password or extra encryption layer.",
     "storageTitle": "Storage and sign-in sessions",
-    "storage": "Account details, reading activity, saved topics, and notes are stored in the library's Cloudflare D1 database. A secure, HttpOnly cookie keeps your browser signed in for up to 30 days. The database stores a hash of the session token.",
+    "storage": "Account details, reading activity, saved topics, chosen reading paths, and notes are stored in the library’s online account service, hosted by Cloudflare. Your browser keeps a protected sign-in cookie for up to 30 days. For security, we store a one-way hash (a form that cannot be turned back into the original) of your sign-in token instead of the token itself.",
     "manageTitle": "Manage or remove your data",
-    "manage": "You can sign out from your account page to revoke the current browser session. You can also delete your account there; this removes the account record, active sessions, reading history, saved topics, and notes from the live database.",
+    "manage": "You can sign out from your account page to end the current browser session. You can clear your chosen reading paths there. You can also delete your account there; this removes your account, active sign-in sessions, reading history, saved topics, reading-path choices, and notes from our active account records.",
     "staffTitle": "Librarian access",
     "staff": "Librarians can use the separate library review workspace. Reader notes and reading activity are not included in that workspace.",
     "googleTitle": "Google's privacy policy",
-    "google": "Google handles the sign-in step under its own privacy policy. The library only requests the basic OpenID Connect profile and email information needed to create and secure your account."
+    "google": "Google handles the sign-in step under its own privacy policy. The library asks Google only for the basic profile and email information needed to create and protect your account.",
+    "mobileTitle": "Mobile app",
+    "mobile": "Saved topics, reading progress, article copies kept for offline use, reminder choices, and journal entries stay in the app on your device. The optional daily reflection card appears only inside the app, stays on this device, and does not record whether you read it. They do not sync to a reader account or the website. Journal entries are not uploaded. Anyone who can unlock your device may be able to read them, and device backups may include app data. When you export the journal, the app creates a temporary plain-text file in its private storage and opens your device's share sheet. After the sheet closes, the app tries to remove that file. A destination you choose may keep its own copy. The app does not add a separate password or extra encryption for journal entries. Reminders are optional; the app asks for permission only after you save a schedule. Messages stay general and do not show your themes, practice label, or journal writing. The app has no reader account, ads, or analytics software, and it does not ask for your location, camera, microphone, or contacts.",
+    "mobileConnectionsTitle": "Connections from the app",
+    "mobileConnections": "When you open or refresh an article, your device connects securely to learnaboutjainism.com. Cloudflare, our website host, receives your IP address and request details such as the article link, approximate country, time, and result. On our current plan, Cloudflare keeps records for some requests for at least 31 days; it may not record every request, and details and retention can vary by plan. Cloudflare also provides live troubleshooting logs, which are not stored. This information helps deliver and protect the website and investigate service problems. An article link may show which topic you opened.",
+    "readingLinksTitle": "Links to readings",
+    "readingLinks": "When you open a reading link in the mobile app, the link opens in your device's browser. The destination website may receive basic connection details, such as your IP address, under its own privacy policy. The app uses set reading links and does not include your selected themes, reminder schedule, practice label, or journal text in them.",
+    "deleteMobileTitle": "Delete mobile app data",
+    "deleteMobile": "Saved topics, completed reading, opened article copies, reminder settings, and journal entries are stored on your device. Deleting Learn About Jainism removes the app's copies from that device, including your journal entries. It does not remove entries you exported or copies in a device backup; backup providers set their own retention and deletion rules. On Android, clear the app's data in Android Settings; menu names vary by device. You can turn off reminders from the Reflect screen at any time. The app has no reader account or online reading history or journal to delete. Cloudflare may keep connection records for some website requests for at least 31 days, including an IP address and the article link, depending on the hosting plan. We cannot find or erase one person's record from these provider-held records. To ask about a privacy request, email raj.dmehta292@gmail.com with the subject “Mobile data deletion request.” We will review what information is available and explain the next step. Please do not send passwords or unnecessary sensitive information."
+  },
+  "Feedback": {
+    "eyebrow": "Help improve the library",
+    "title": "Suggest a correction or accessibility fix",
+    "intro": "Tell us what needs attention. You do not need an account.",
+    "typeLabel": "What is this about?",
+    "typeCorrection": "Correction or source issue",
+    "typeAccessibility": "Accessibility barrier",
+    "typeSuggestion": "Other suggestion",
+    "pageLabel": "Page link (optional)",
+    "pageHint": "We will fill in the page you came from when we can.",
+    "detailsLabel": "What should we review?",
+    "detailsHint": "Describe the sentence, source, or problem. A short quote or steps to reproduce can help.",
+    "contextLabel": "Source or additional context (optional)",
+    "contextHint": "You can include a book edition and page, a community perspective, or assistive technology used.",
+    "publicNoticeTitle": "Your suggestion may be shared publicly",
+    "publicNotice": "We may share suggestions to help improve the library. Please do not include your name, contact information, or anything private.",
+    "submit": "Send suggestion",
+    "submitting": "Sending…",
+    "successTitle": "Thank you",
+    "success": "Your suggestion was received.",
+    "successPending": "We saved your suggestion. It may take a little while to appear.",
+    "successPreview": "Your suggestion was received.",
+    "reference": "Reference number",
+    "issueLink": "View shared suggestion",
+    "errorTitle": "We could not send your suggestion",
+    "back": "Back to the library",
+    "required": "Please complete this field.",
+    "honeypot": "Leave this field empty"
   }
 }

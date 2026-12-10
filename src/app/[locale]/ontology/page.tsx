@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import LibraryExplorer, { type LibraryDomain } from "@/components/LibraryExplorer";
 import ontology from "@/data/ontology.json";
 import { getMessages } from "@/i18n/messages";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { openGraphImages, twitterImages } from "@/lib/socialMetadata";
 
 const domainGroups = [

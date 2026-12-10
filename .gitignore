@@ -56,6 +56,7 @@ next-env.d.ts
 
 # Expo mobile workspace
 **/.expo/
+.wrangler/
 apps/mobile/ios/
 apps/mobile/android/
 apps/mobile/credentials.json

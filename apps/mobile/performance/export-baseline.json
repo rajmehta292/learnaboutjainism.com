@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-04",
+  "toolchain": "Expo SDK 58.1.1 export on Windows x64 with Node v24.22.2",
+  "topicCount": 1401,
+  "reviewThresholdPercent": 10,
+  "baseline": {
+    "iosHermesEntryBytes": 3008622,
+    "androidHermesEntryBytes": 3118966,
+    "webJavaScriptBytes": 1758429,
+    "totalExportBytes": 11032957
+  }
+}

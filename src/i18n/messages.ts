@@ -1,7 +1,7 @@
 import en from "../../messages/en.json";
 import hi from "../../messages/hi.json";
 import gu from "../../messages/gu.json";
-import type { SiteLocale } from "./routing";
+import type { SiteLocale } from "./locale";
 
 export type SiteCopy = typeof en;
 

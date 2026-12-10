@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AccountDashboard from "@/components/AccountDashboard";
-import type { SiteLocale } from "@/i18n/routing";
+import type { SiteLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
 
 export const metadata: Metadata = {

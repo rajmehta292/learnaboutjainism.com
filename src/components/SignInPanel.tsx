@@ -42,12 +42,12 @@ export default function SignInPanel() {
     fetch("/api/auth/session", { cache: "no-store" })
       .then(async (response) => {
         const value = await response.json();
-        if (!response.ok) throw new Error(value.error || copy.genericError);
+        if (!response.ok) throw new Error(copy.genericError);
         setReturnTo(safeDestination(query.get("return_to") || "/" + locale + "/account", locale));
         setError(errorCopy[errorCode] || (errorCode ? copy.genericError : ""));
         setUser(value.user || null);
       })
-      .catch((reason: unknown) => setError(reason instanceof Error ? reason.message : copy.genericError))
+      .catch(() => setError(copy.genericError))
       .finally(() => setLoading(false));
   }, [copy, locale]);
 
