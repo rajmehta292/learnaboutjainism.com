@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "snapshotDate": "2026-12-09",
+  "staleAfterDays": 7,
+  "thresholds": {
+    "watchPercentRemaining": 25,
+    "criticalPercentRemaining": 10
+  },
+  "services": [
+    {
+      "id": "github-actions",
+      "name": "GitHub Actions",
+      "state": "exhausted",
+      "checkedAt": "2026-12-09",
+      "cycleEnd": "2027-01-01",
+      "scope": "Included compute is shared across eligible private repositories in the rajmehta292 account.",
+      "measurements": [{"name":"Included Actions compute","unit":"USD","limit":12,"used":12,"remaining":0}],
+      "controls": [
+        "Account Actions budget is $0 with stop-usage enabled.",
+        "Included-usage alerts are enabled.",
+        "This repository uses pull-request or manual quality checks and a daily site check."
+      ],
+      "nextAction": "Wait for the allowance reset. Review the separate meht4 repository before the next billing month; it consumed most of this month's Actions allowance.",
+      "billingUrl": "https://github.com/settings/billing/usage",
+      "docsUrl": "https://docs.github.com/en/billing/concepts/product-billing/github-actions"
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl research tools",
+      "state": "tracked",
+      "checkedAt": "2026-12-09",
+      "cycleStart": "2026-12-01T14:30:13.888Z",
+      "cycleEnd": "2027-01-01T14:30:13.888Z",
+      "scope": "One connected Firecrawl team balance shared by requests made through its enabled integrations and API keys. Not used by the live website or mobile app.",
+      "measurements": [{"name":"Monthly research credits","unit":"credits","limit":1000,"used":971,"remaining":29}],
+      "controls": [
+        "The current credit balance endpoint reported 29 remaining out of 1,000 plan credits.",
+        "Do not spend credits on optional research, repeat scraping, or broad crawls until the next reset.",
+        "For future agent jobs, set a small maxCredits value; it caps that job only and is not an account-wide limit."
+      ],
+      "nextAction": "Pause nonessential Firecrawl calls now. Use the regular web search tool for public research and check the Firecrawl billing page before the next task that needs scraping.",
+      "billingUrl": "https://www.firecrawl.dev/app/settings?tab=billing",
+      "docsUrl": "https://www.firecrawl.dev/pricing"
+    },
+    {
+      "id": "codemagic",
+      "name": "Codemagic",
+      "state": "setup_pending",
+      "checkedAt": "2026-12-09",
+      "scope": "The personal account's free macOS M2 allowance is shared by all its apps.",
+      "measurements": [{"name":"Free macOS M2 build minutes","unit":"minutes","limit":500,"used":0,"remaining":500}],
+      "controls": [
+        "Paid billing is not enabled.",
+        "The repository workflows have no automatic triggers and each build is capped at 45 minutes.",
+        "The repository is not connected and the encrypted EXPO_TOKEN is not configured, so builds cannot start yet."
+      ],
+      "nextAction": "After the owner approves the scoped connection, connect only this repository and add the Expo token as a protected Codemagic secret. Keep the account on its personal free plan.",
+      "billingUrl": "https://codemagic.io/billing/user",
+      "docsUrl": "https://docs.codemagic.io/billing/pricing/"
+    },
+    {
+      "id": "expo-eas",
+      "name": "Expo EAS",
+      "state": "tracked",
+      "checkedAt": "2026-12-09",
+      "cycleEnd": "2027-01-01",
+      "scope": "Hosted build allowances and signing credentials are associated with the Expo account and are shared by its projects.",
+      "measurements": [
+        {"name":"iOS hosted builds (email alert snapshot)","unit":"builds","limit":15,"used":12,"remaining":3},
+        {"name":"Android hosted builds","unit":"builds","limit":null,"used":null,"remaining":null,"note":"Not checked in the account dashboard for this snapshot."}
+      ],
+      "controls": [
+        "Repository npm build commands require an explicit opt-in before starting an Expo-hosted build.",
+        "Codemagic workflows use EAS local-build mode to avoid Expo-hosted build workers.",
+        "The account's free build allowance stops at its limit; paid-plan behavior is different."
+      ],
+      "nextAction": "Do not spend the remaining hosted iOS builds on routine iteration. Use Codemagic local builds after its setup is complete.",
+      "billingUrl": "https://expo.dev/accounts/djmehta-team/settings/billing",
+      "docsUrl": "https://docs.expo.dev/billing/faq/"
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Pages, Functions, and D1",
+      "state": "reauth_required",
+      "checkedAt": "2026-12-09",
+      "scope": "Hosts the website, server functions, D1 reader database, and production domain. Account spend controls can affect more than this project.",
+      "measurements": [],
+      "controls": [
+        "Current live usage and account spend controls could not be checked because the connected Cloudflare session requires reauthentication.",
+        "Pages and D1 configuration is primarily held in the Cloudflare dashboard; this repository does not contain a Wrangler account token.",
+        "For pay-as-you-go usage, alerts report spend but do not stop it. Product spending limits can interrupt supported Workers or Durable Objects operations."
+      ],
+      "nextAction": "Reconnect the Cloudflare account, then review Billable Usage, budget alerts, Workers and Durable Objects spending limits, and D1 daily read/write usage. Do not create or change a limit until its impact on the live website is understood.",
+      "billingUrl": "https://dash.cloudflare.com/",
+      "docsUrl": "https://developers.cloudflare.com/billing/manage/spend-management/"
+    },
+    {
+      "id": "google-oauth",
+      "name": "Google Cloud OAuth",
+      "state": "credential_boundary",
+      "checkedAt": "2026-12-09",
+      "scope": "Website sign-in only. The site requests OpenID Connect identity scopes, not access to other Google services.",
+      "measurements": [],
+      "controls": [
+        "OAuth client settings and the client secret are held in Cloudflare Pages configuration, not in source files.",
+        "The OAuth client needs the exact production origin and callback; Preview sign-in is optional."
+      ],
+      "nextAction": "Review authorized origins, callback URLs, consent-screen status, and test users whenever the website hostname or sign-in behavior changes.",
+      "consoleUrl": "https://console.cloud.google.com/apis/credentials"
+    },
+    {
+      "id": "apple-app-store",
+      "name": "Apple App Store Connect",
+      "state": "credential_boundary",
+      "checkedAt": "2026-12-09",
+      "scope": "iOS TestFlight and App Store metadata, review, testing, and uploads. Separate from source control and build minutes.",
+      "measurements": [],
+      "controls": [
+        "The Apple App Store Connect .p8 upload key is kept in local OS-protected storage outside the repository.",
+        "The iOS signing certificate and provisioning profile are managed by Expo; Codemagic retrieves signing credentials only during an approved build."
+      ],
+      "nextAction": "Keep the .p8 upload key on the owner's computer. Never put it in GitHub, Expo, or Codemagic; inspect each artifact before an owner-controlled upload.",
+      "consoleUrl": "https://appstoreconnect.apple.com/"
+    },
+    {
+      "id": "google-play",
+      "name": "Google Play Console",
+      "state": "credential_boundary",
+      "checkedAt": "2026-12-09",
+      "scope": "Android internal testing and Play Store metadata, review, and uploads. Separate from source control and build minutes.",
+      "measurements": [],
+      "controls": [
+        "The Google Play service-account upload key is kept in local OS-protected storage outside the repository and Codemagic.",
+        "The Android app-signing keystore is managed by Expo; Codemagic retrieves signing credentials only during an approved build."
+      ],
+      "nextAction": "Keep the service-account key on the owner's computer. Inspect each Android App Bundle before an owner-controlled upload.",
+      "consoleUrl": "https://play.google.com/console/"
+    },
+    {
+      "id": "npm-registry",
+      "name": "npm package registry",
+      "state": "credential_boundary",
+      "checkedAt": "2026-12-09",
+      "scope": "Supplies public JavaScript dependencies installed from the package lockfile; it is not called by the live website or mobile app at runtime.",
+      "measurements": [],
+      "controls": [
+        "The repository uses package-lock.json to pin dependency resolution.",
+        "No npm publish token or private-package token is required by the current project."
+      ],
+      "nextAction": "Do not add an npm access token unless publishing a package or using a private registry becomes a real requirement.",
+      "consoleUrl": "https://www.npmjs.com/"
+    }
+  ],
+  "credentialInventory": [
+    {"name":"GITHUB_TOKEN","storedIn":"Short-lived GitHub Actions job token","scope":"Workflow permissions are declared per workflow; no personal access token is required for the current checks.","state":"configured-by-platform"},
+    {"name":"EXPO_TOKEN","storedIn":"Codemagic encrypted secret group expo-build-auth","scope":"Dedicated Expo robot with the least role needed on @djmehta-team; account-level access may include other projects in that Expo account.","state":"not-configured"},
+    {"name":"GOOGLE_CLIENT_SECRET","storedIn":"Cloudflare Pages Variables and Secrets for Preview and Production","scope":"Google sign-in server-side OAuth exchange.","state":"documented; live secret presence not checked in this session"},
+    {"name":"GOOGLE_CLIENT_ID","storedIn":"Cloudflare Pages environment variable","scope":"Google sign-in OAuth client; not a private secret by itself.","state":"documented; live value not checked in this session"},
+    {"name":"GOOGLE_REDIRECT_URI","storedIn":"Cloudflare Pages environment variable","scope":"Exact Google sign-in callback for each configured hostname.","state":"documented; live value not checked in this session"},
+    {"name":"LIBRARIAN_EMAILS","storedIn":"Cloudflare Pages environment variable","scope":"Controls which signed-in website accounts can use librarian tools; contains personal email addresses.","state":"documented; live value not checked in this session"},
+    {"name":"ACCESS_TEAM_DOMAIN and ACCESS_API_AUD","storedIn":"Cloudflare Pages variables","scope":"Cloudflare Access editor-token validation.","state":"used in source; live values not checked in this session"},
+    {"name":"LIBRARY_DB","storedIn":"Cloudflare Pages D1 binding","scope":"Connects website server functions to the selected Preview or Production database.","state":"documented; live binding not checked in this session"},
+    {"name":"App Store Connect .p8","storedIn":"Owner's OS-protected local AppleKeys folder outside the repository","scope":"Developer-role Team API key used by the local Apple uploader; team-level credential.","state":"local-only"},
+    {"name":"Google Play service-account upload key","storedIn":"Owner's OS-protected local storage outside the repository","scope":"Google Play upload only.","state":"local-only"},
+    {"name":"Firecrawl integration credential","storedIn":"Connected Firecrawl tool integration, not this repository","scope":"Research usage against the connected Firecrawl team's shared credit balance.","state":"configured-outside-repository"}
+  ],
+  "securityRules": [
+    "Never record secret values, private keys, access tokens, passwords, or one-time codes in this file or in Git.",
+    "Store cloud runtime secrets in the provider's protected secret store and store local signing/upload files outside the repository.",
+    "After any suspected exposure, revoke or rotate the affected credential at its provider and update only the intended secret store.",
+    "Review the scope and owner of a credential before adding a service; prefer short-lived, project-specific, read-only access when supported."
+  ]
+}

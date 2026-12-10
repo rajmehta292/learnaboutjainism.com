@@ -35,11 +35,13 @@ npm run mobile:assets        # regenerate the app icon and splash PNGs from the 
 npm run assets:store --workspace=mobile # generate Google Play store artwork
 npm run mobile:build:ios     # guarded: use the manual Codemagic iOS workflow
 npm run mobile:build:android # guarded: use the manual Codemagic Android workflow
+npm run services:audit       # show the last checked account quota and credential snapshot
 ```
 
 Uploading a finished iOS build to Apple is a separate step. See the [iOS upload guide](docs/MOBILE_STORE_RELEASE.md) before running the guarded uploader; the default command refers to an older build and must not be reused for a new upload.
 
 See [build quota safety](docs/BUILD_QUOTA_SAFETY.md) for the monthly Codemagic, Expo, and GitHub limits and the safe release workflow.
+See [service management](docs/operations/SERVICE_MANAGEMENT.md) for the account map, current usage snapshot, credential locations, and monthly review steps. Run `npm run services:audit` for a local summary that uses no provider credits and reads no secrets.
 
 The automated audits check structure and flag potential review priorities. Voice-pattern matches point editors to generic contrasts, superlatives, and other phrases that may sound formulaic. They do not establish AI authorship, check facts, or replace qualified human review. Do not mark a page reviewed just to clear a check.
 
@@ -55,6 +57,7 @@ The automated audits check structure and flag potential review priorities. Voice
 - `functions` — Cloudflare Pages Functions for web reader accounts, feedback, and editorial workflows.
 - `functions/migrations` — SQL migrations for Cloudflare D1.
 - `scripts` — current build, content-audit, and site-audit helpers; see [the scripts guide](scripts/README.md).
+- `config/service-operations.json` — dated quota and credential-location snapshot; never put secret values here.
 - `research` — source and rights reference material for editorial research; see [the research guide](research/README.md).
 - `archive` — historical planning notes, prototype databases, and one-off tools that are not used by the live app; see [the archive guide](archive/README.md).
 - `docs/content-voice-review-queue.csv` — current phrase-pattern candidates for human editing.

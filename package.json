@@ -40,7 +40,8 @@
     "mobile:submit:android": "npm run submit:android --workspace=mobile",
     "content:audit": "node scripts/audit-content.mjs",
     "content:voice-audit": "node scripts/audit-content.mjs --voice-csv docs/content-voice-review-queue.csv",
-    "site:audit": "node scripts/audit-static-site.mjs"
+    "site:audit": "node scripts/audit-static-site.mjs",
+    "services:audit": "node scripts/service-operations-audit.mjs"
   },
   "dependencies": {
     "next": "^16.4.6",

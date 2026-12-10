@@ -2,6 +2,8 @@
 
 This guide explains which services spend build time, how this repository avoids automatic build runs, and how to make the monthly allowances last across your projects.
 
+For Firecrawl, Cloudflare, Apple, Google, credential boundaries, the dated provider snapshot, and the repeatable audit command, see [service management](operations/SERVICE_MANAGEMENT.md). Run `npm run services:audit` from the repository root to review the last checked account snapshot without contacting providers or using credits.
+
 ## The three separate allowances
 
 | Service | What it is used for | Account information checked |

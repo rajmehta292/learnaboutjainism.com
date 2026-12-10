@@ -18,9 +18,10 @@ The iOS and Android apps share their screens, article catalog, and local reading
 3. [The mobile project center](mobile/README.md) is the up-to-date hub for Apple readiness, beta feedback, the product roadmap, and release status.
 4. [The mobile release checklist](MOBILE_STORE_RELEASE.md) explains signing and store submission in plain language.
 5. [Build quota safety](BUILD_QUOTA_SAFETY.md) shows which service builds the app and how to protect monthly allowances.
-6. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains the app descriptions to review before submission.
-7. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
-8. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
+6. [Service management](operations/SERVICE_MANAGEMENT.md) explains every connected provider, shared quota, credential boundary, and monthly review.
+7. [The mobile store listing draft](MOBILE_STORE_LISTING.md) contains the app descriptions to review before submission.
+8. [The editorial playbook](CONTENT_EDITORIAL_PLAYBOOK.md) explains how to research and review Jainism content. The [research folder guide](../research/README.md) explains the source library and its rights notes.
+9. [The hosting plan](HOSTING_AND_STUDY_GUIDE_PLAN.md) and [website launch checklist](LAUNCH_CHECKLIST.md) explain how the live site is hosted.
 
 ## Folder map
 
@@ -38,6 +39,7 @@ The iOS and Android apps share their screens, article catalog, and local reading
 | `public` | Files copied directly into the live website | Adding website icons, redirects, headers, or static files |
 | `messages` | Website English, Hindi, and Gujarati text | Updating website labels and translated pages |
 | `docs` | Project guides, editorial standards, and release checklists | Learning how the project works or documenting a decision |
+| `config/service-operations.json` | Last checked usage limits and credential locations for connected services | Refreshing account information without saving passwords or keys |
 | `scripts` | Current build, content-audit, and site-audit helpers | See [the scripts guide](../scripts/README.md) before running a helper |
 | `research` | Source links, research notes, rights notes, and reference texts | Finding and checking sources before an editor reviews content |
 | `archive` | Old planning, prototype database files, and one-off tools | Looking up project history; these files do not power the live site or mobile app |
