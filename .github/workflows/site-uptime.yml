@@ -2,17 +2,19 @@ name: Live site availability
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 14 * * *'
   workflow_dispatch:
-  pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   check-production-routes:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - name: Check public production routes
@@ -30,11 +32,11 @@ jobs:
             https://learnaboutjainism.com/api/data/ontology \
             https://learnaboutjainism.com/api/topics/D01.T001
           do
-            curl --fail --silent --show-error --retry 3 --retry-delay 5 --output /dev/null "$url"
+            curl --fail --silent --show-error --connect-timeout 5 --max-time 15 --retry 2 --retry-delay 2 --output /dev/null "$url"
             echo "OK $url"
           done
 
-          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://learnaboutjainism.com/en/ontology/D99.T999)
+          status=$(curl --silent --show-error --connect-timeout 5 --max-time 15 --output /dev/null --write-out '%{http_code}' https://learnaboutjainism.com/en/ontology/D99.T999)
           if [[ "$status" != "404" ]]; then
             echo "Expected unknown topic to return 404; received $status" >&2
             exit 1

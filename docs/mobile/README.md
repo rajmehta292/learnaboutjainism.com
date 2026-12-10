@@ -24,6 +24,8 @@ This folder is the plain-language home for the iPhone and Android app plan. Star
 
 ## Read in this order
 
+For build-service limits, manual-only triggers, and credential boundaries, read the [build quota guide](../BUILD_QUOTA_SAFETY.md) before requesting a new build.
+
 1. [Apple release audit](APPLE_RELEASE_AUDIT.md): what is required, what is done, and what remains.
 2. [TestFlight owner steps](TESTFLIGHT_OWNER_STEPS.md): how to select the processed, device-checked candidate for external review.
 3. [TestFlight feedback log](FEEDBACK_LOG.md): all 12 screenshot reports and the changes made.

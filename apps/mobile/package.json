@@ -47,9 +47,9 @@
     "export:size:check": "node scripts/measure-export-size.mjs --check",
     "assets:generate": "node scripts/generate-assets.mjs",
     "assets:store": "node scripts/generate-store-assets.mjs",
-    "build:ios": "npx eas-cli@latest build --platform ios --profile production",
-    "build:android": "npx eas-cli@latest build --platform android --profile production",
-    "build:preview": "npx eas-cli@latest build --platform all --profile preview",
+    "build:ios": "node scripts/run-hosted-eas-build.mjs ios production",
+    "build:android": "node scripts/run-hosted-eas-build.mjs android production",
+    "build:preview": "node scripts/run-hosted-eas-build.mjs all preview",
     "submit:ios": "npx eas-cli@latest submit --platform ios --profile production",
     "submit:android": "npx eas-cli@latest submit --platform android --profile production"
   },

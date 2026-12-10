@@ -29,10 +29,13 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Building with Codemagic and EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+Use the manual Codemagic workflows in the root `codemagic.yaml` for iOS and Android release-candidate builds. They run EAS in local mode on Codemagic's free macOS M2 runner, each has a 45-minute cap, and they produce an IPA or AAB without uploading it to either store. The Mac minutes are shared by both workflows and every other app in the personal Codemagic account. Do not add push, pull-request, tag, or scheduled triggers.
+
+The Expo-hosted EAS build scripts are guarded. Do not call `eas build` directly or bypass the guard. A hosted build is allowed only when the user deliberately opts in with `--allow-expo-hosted` after checking the account quota. Read [the build quota guide](../../docs/BUILD_QUOTA_SAFETY.md) before changing a release workflow or its secrets.
+
+Store `EXPO_TOKEN` only as an encrypted, app-level Codemagic secret. Use a dedicated Expo robot user with Developer access to `@djmehta-team` only; that access is account-level and may cover other projects in the Expo account. EAS downloads Expo-managed signing credentials to the temporary Mac worker while signing. Never provide Codemagic with the Apple App Store Connect `.p8` or Google Play service-account upload key; store uploads happen separately. See the [store release guide](../../docs/MOBILE_STORE_RELEASE.md).
 
 ## Rules
 
